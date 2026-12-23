@@ -1197,6 +1197,23 @@
     return inView.slice(0, MAX_POLL_STOPS).map(x => x[1]);
   }
 
+  // Arrivals for all polled stops in one request, shaped like Promise.allSettled(). Falls back to one request
+  // per stop when the deployed Worker has no BusArrivals endpoint (it answers 400).
+  let batchArrivals = true;
+  async function fetchArrivals(codes) {
+    if (batchArrivals && codes.length > 1) {
+      try {
+        const res = await fetch(`${PROXY_URL}?endpoint=BusArrivals&stops=${codes.join(',')}`, { headers: await getProxyHeaders() });
+        if (res.status !== 400) {
+          const got = res.ok ? (await res.json()).stops : {};
+          return codes.map(c => got[c]?.Services ? { status: 'fulfilled', value: { Services: got[c].Services } } : { status: 'rejected' });
+        }
+        batchArrivals = false;
+      } catch (e) { return codes.map(() => ({ status: 'rejected' })); }
+    }
+    return Promise.allSettled(codes.map(c => fetchLTA(c)));
+  }
+
   async function poll() {
     if (!M.open || !M.ready || M.polling || document.hidden || M.offscreen) return;
     if (M.map.getZoom() < BUS_MIN_ZOOM) {
@@ -1213,7 +1230,7 @@
       const stops = pickStops();
       const c = M.map.getCenter();
       const [ltaRes, campus] = await Promise.all([
-        Promise.allSettled(stops.map(st => fetchLTA(st.code))),
+        fetchArrivals(stops.map(st => st.code)),
         collectCampus({ lat: c.lat, lng: c.lng }).catch(() => []),
       ]);
       if (!M.open) return;
