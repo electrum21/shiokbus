@@ -468,7 +468,6 @@ function _mrtApply() {
     let lastDist = 0;
     let dragStartX = 0, dragStartY = 0, panStartX = 0, panStartY = 0;
     let isDragging = false;
-    let dragMoved = false;
 
     function getTouchDist(e) {
       const t = e.touches;
@@ -477,7 +476,6 @@ function _mrtApply() {
 
     wrap.addEventListener('touchstart', e => {
       _mrtDragged = false;
-      dragMoved = false;
       if (e.touches.length === 2) {
         lastDist = getTouchDist(e);
         isDragging = false;

@@ -22,8 +22,6 @@ function formatMins(m) {
 
 async function renderPlanResults(itineraries) {
   const resultsEl = document.getElementById('plan-results');
-  const fromName = document.getElementById('planFromInput').value.trim();
-  const toName = document.getElementById('planToInput').value.trim();
   const planFavKey = 'plan_' + (planFromCode||'') + '_' + (planToCode||'');
   const isSaved = !!(window._favs && window._favs[planFavKey]);
   let html = `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px">
@@ -34,9 +32,6 @@ async function renderPlanResults(itineraries) {
   </div>`;
   itineraries.forEach((itin, idx) => {
     const totalMins = Math.round(itin.duration / 60);
-    const walkMins = Math.round(itin.walkTime / 60);
-    const transitLegs = itin.legs.filter(l => l.mode === 'BUS' || l.mode === 'SUBWAY' || l.mode === 'TRAM');
-    const transfers = Math.max(0, transitLegs.length - 1);
     let legHtml = '';
     let busLegIdx = 0;
     itin.legs.forEach(leg => {
@@ -64,7 +59,7 @@ async function renderPlanResults(itineraries) {
       } else if (leg.mode === 'SUBWAY' || leg.mode === 'TRAM') {
         const code = leg.routeShortName || leg.route || '?';
         const legMins = Math.round(leg.duration / 60);
-        const { name: lineName, color: lineColor, abbr } = mrtLineName(code);
+        const { name: lineName, color: lineColor } = mrtLineName(code);
         const fromCode = leg.from?.stopCode;
         const toCode = leg.to?.stopCode;
         const stationPill = (c) => {

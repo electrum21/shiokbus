@@ -269,8 +269,7 @@ function buildServiceRowInner(svc) {
     || (info1?._isNus && info1.Color) || (info2?._isNus && info2.Color) || ''; // NTU / NUS route colour
   const nusFg = (info1?._isNus && info1.TextColor) || (info2?._isNus && info2.TextColor) || '';
   const pillStyle = ntuColor ? `style="background:${ntuColor}${nusFg ? `;color:${nusFg}` : ''}"` : '';
-  const pbsBadge = isPrivate ? `<span style="font-size:9px;background:#1A2C5B20;color:#1A2C5B;border:1px solid #1A2C5B40;border-radius:4px;padding:1px 4px;margin-left:4px;font-weight:700;flex-shrink:0">Private</span>` : '';
-  return { opCls, route, pbsBadge, pillStyle };
+  return { opCls, route, pillStyle };
 }
 
 function allServiceNumbersSorted() {
@@ -324,7 +323,7 @@ function renderServiceBrowseList(filter) {
     return;
   }
   box.innerHTML = svcNos.map(svc => {
-    const { opCls, route, pbsBadge, pillStyle } = buildServiceRowInner(svc);
+    const { opCls, route, pillStyle } = buildServiceRowInner(svc);
     return `<div class="svc-browse-item" onclick="selectService('${svc}')">
       <span class="svc-drop-num ${opCls}" ${pillStyle}>${formatSvcNo(svc)}</span>
       <span class="svc-drop-cat" style="display:flex;align-items:center;gap:0">${route}</span>

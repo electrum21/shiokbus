@@ -1277,13 +1277,6 @@
     ring.push(ring[0]);
     return ring;
   }
-  function roundedRect(L, W, r) {
-    const hx = L / 2 - r, hy = W / 2 - r, pts = [];
-    for (const [cx, cy, a0] of [[hx, hy, 0], [-hx, hy, 90], [-hx, -hy, 180], [hx, -hy, 270]]) {
-      for (let i = 0; i <= 3; i++) { const a = toRad(a0 + i * 30); pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); }
-    }
-    return pts;
-  }
   function box(cx, cy, l, w) { return [[cx + l / 2, cy + w / 2], [cx - l / 2, cy + w / 2], [cx - l / 2, cy - w / 2], [cx + l / 2, cy - w / 2]]; }
   function tint(hex, amt) {
     const n = parseInt(hex.slice(1), 16);

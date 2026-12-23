@@ -75,7 +75,7 @@ function computeRouteSeating(stops, stopMap) {
 
 function buildRouteSeatingPanel(analysis) {
   if (!analysis) return '';
-  const { recSide, sunSide, avoidPct, totalMins, segResults } = analysis;
+  const { recSide, avoidPct, totalMins, segResults } = analysis;
 
   // Mini route strip — each segment coloured by sun exposure
   const stripSegs = segResults.map(seg => {
@@ -150,10 +150,6 @@ function renderRoute(rd, allStops) {
   const dir = rd.directions[rd.currentDir];
   const stopMap = paddedStopMap(allStops);
 
-  const firstStop = dir.stops[0];
-  const lastStop = dir.stops[dir.stops.length - 1];
-  const fromName = stopMap[padCode(firstStop?.BusStopCode)]?.Description || firstStop?.BusStopCode || '—';
-  const toName = stopMap[padCode(lastStop?.BusStopCode)]?.Description || lastStop?.BusStopCode || '—';
 
   // Look up service metadata for this direction
   const svcNormKey = normalizeServiceNo(rd.svc.toUpperCase());
@@ -725,10 +721,6 @@ function updateSunDirectionOnTripMap() {
 
   // Sun azimuth: direction sun is coming FROM (opposite of where it shines TO)
   const az = sun.az; // degrees clockwise from north
-  const rad = az * Math.PI / 180;
-  // Direction vector FROM sun toward center (sun shines in this direction)
-  const dLat = -Math.cos(rad); // negative = sun is in opposite direction
-  const dLng = -Math.sin(rad);
 
   const bounds = tripMap.getBounds();
   const north = bounds.getNorth(), south = bounds.getSouth();

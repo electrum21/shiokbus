@@ -494,7 +494,7 @@ function injectPrivateIntoServices() {
   if (!PRIVATE_SERVICES || !ALL_SERVICES) return;
   _privateInjects++;
   PRIVATE_STOP_INDEX = {}; ntuResetIndex(); nusResetIndex(); // rebuild indexes on each injection
-  for (const [key, svc] of Object.entries(PRIVATE_SERVICES)) {
+  for (const svc of Object.values(PRIVATE_SERVICES)) {
     for (const [dirKey, dir] of Object.entries(svc.Directions)) {
       const serviceKey = normalizeServiceNo(svc.ServiceNo.toUpperCase()) + '-' + dirKey;
       ALL_SERVICES[serviceKey] = {

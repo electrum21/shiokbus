@@ -357,7 +357,6 @@ function render(code, data) {
 
   svcs.sort((a,b) => parseInt(a.ServiceNo) - parseInt(b.ServiceNo) || a.ServiceNo.localeCompare(b.ServiceNo));
 
-  const loadLabels = {SEA:'Seats Avail',SDA:'Standing',LSD:'Crowded'};
   let html = `
     <div class="stop-hero">
       <div style="min-width:0;flex:1">
