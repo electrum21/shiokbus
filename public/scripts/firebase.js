@@ -65,7 +65,7 @@ onAuthStateChanged(auth, user => {
             snap.forEach(d => { window._favs[d.id] = d.data(); });
             window.renderFavourites && window.renderFavourites();
             window.updateFavButtons && window.updateFavButtons();
-        });
+        }, e => logError('syncing favourites', e));
         });
     } else {
         document.getElementById('auth-btn').innerHTML = '<span style="font-size:16px;margin-right:4px"><i class="fa-solid fa-user"></i></span><span class="auth-name"> Sign in</span>';
@@ -106,11 +106,18 @@ window.authAction = async () => {
 window.toggleFav = async (key, data) => {
     if (!window._currentUser) { toast('Sign in to save favourites'); return; }
     const ref = doc(db, 'users', window._currentUser.uid, 'favourites', key);
-    if (window._favs && window._favs[key]) {
-        await deleteDoc(ref);
-        toast('Removed from favourites');
-    } else {
-        await setDoc(ref, data);
-        toast('Added to favourites <i class="fa-solid fa-star"></i>');
+    try {
+        if (window._favs && window._favs[key]) {
+            await deleteDoc(ref);
+            toast('Removed from favourites');
+        } else {
+            await setDoc(ref, data);
+            toast('Added to favourites <i class="fa-solid fa-star"></i>');
+        }
+        return true;
+    } catch (e) {
+        logError('updating favourites', e);
+        toast('Could not update favourites. Please try again.');
+        return false;
     }
 };

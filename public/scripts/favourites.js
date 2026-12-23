@@ -255,7 +255,8 @@ function addPlanFav() {
     toCode: planToCode,
   };
   const isSaved = !!(window._favs && window._favs[key]);
-  window.toggleFav(key, data).then(() => {
+  window.toggleFav(key, data).then(ok => {
+    if (!ok) return;
     const btn = document.getElementById('plan-fav-btn');
     if (!btn) return;
     const nowSaved = !isSaved;
@@ -368,7 +369,7 @@ function addStopFav(code, name, road) {
 }
 
 function viewStopOnMap(code, _name, _road, svcFilter) {
-  const stop = (ALL_STOPS || []).find(s => s.BusStopCode === code);
+  const stop = stopByCode(code);
   if (!stop) return;
 
   const lat = parseFloat(stop.Latitude);
