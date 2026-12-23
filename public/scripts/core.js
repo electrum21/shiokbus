@@ -165,6 +165,7 @@ function getSunAtTime(date) {
 function calcSun() {
   const { az, alt } = getSunAtTime(new Date());
   SUN_AZ = az; SUN_ALT = alt;
+  if (tripMap?.getContainer().isConnected) updateSunDirectionOnTripMap(); // keep the trip map's sun marker current
 }
 
 function card(az) { return ['N','NE','E','SE','S','SW','W','NW'][Math.round(az/45)%8]; }
