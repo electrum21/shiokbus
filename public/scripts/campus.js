@@ -1,6 +1,6 @@
 /* ── CAMPUS SHUTTLES: SHARED HELPERS (campus.js) ──────────────────────────────
  * Code that NTU (ntu.js) and NUS (nus.js) have in common. Loaded as a plain <script> BEFORE ntu.js,
- * nus.js and app.js; it only defines things, nothing runs until they call it.
+ * nus.js and the main app scripts; it only defines things, nothing runs until they call it.
  *
  * What lives here: static-data loading and the stop index, timetable status (first/last bus), the
  * crowd ranking and colours, request caching, the shared stop-map modal (live map base, bus markers,

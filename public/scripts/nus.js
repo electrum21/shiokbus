@@ -1,10 +1,10 @@
 /* ── NUS INTERNAL SHUTTLES (nus.js) ───────────────────────────────────────────
  * Everything NUS-specific lives here (the NUS counterpart of ntu.js); code shared with NTU is in
- * campus.js. Loaded as a plain <script> AFTER campus.js and BEFORE app.js; it only defines things,
- * nothing runs until app.js calls it.
+ * campus.js. Loaded as a plain <script> AFTER campus.js and BEFORE the main app scripts; it only defines things,
+ * nothing runs until the main app scripts calls it.
  *
  * Data: ./assets/nus-shuttle.json (built by helper_scripts/nus/build_nus_assets.py) is merged into
- * PRIVATE_SERVICES by app.js (fetchPBSServices). A stop NUS shares with public buses uses its real LTA
+ * PRIVATE_SERVICES by the main app scripts (fetchPBSServices). A stop NUS shares with public buses uses its real LTA
  * code; NUS-only stops use a synthetic "NUS-<n>" code (NUS-1, NUS-2, ...). Either way the live lookup
  * uses NusStopName (the name the feed is queried with), never the code.
  *
@@ -16,7 +16,7 @@
  * an estimate: each active bus is snapped to its nearest stop and ranked by stops-to-go (campus.js).
  * The same feed drives the Live map (nusLiveOpen).
  *
- * app.js calls into this file through:
+ * the main app scripts calls into this file through:
  *   loadNusServices()                 fetch + parse nus-shuttle.json ({} on failure)
  *   nusResetIndex() / nusIndexStop()  build NUS_STOP_INDEX while injecting private services
  *   hasNus(code) / isNusCode(code)    "NUS serves this code" / "NUS code, no LTA data"

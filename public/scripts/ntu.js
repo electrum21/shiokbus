@@ -1,16 +1,16 @@
 /* ── NTU CAMPUS SHUTTLES (ntu.js) ─────────────────────────────────────────────
  * Everything NTU-specific lives here; code shared with NUS is in campus.js. Loaded as a plain <script>
- * AFTER campus.js and BEFORE app.js; it only defines things, nothing runs until app.js calls it.
+ * AFTER campus.js and BEFORE the main app scripts; it only defines things, nothing runs until the main app scripts calls it.
  *
  * Data: ./assets/ntu-shuttle.json (built by helper_scripts/ntu/build_ntu_assets.py) is merged
- * into PRIVATE_SERVICES by app.js (loadNtuServices). A stop NTU shares with public buses uses its
+ * into PRIVATE_SERVICES by the main app scripts (loadNtuServices). A stop NTU shares with public buses uses its
  * real LTA code; NTU-only stops use a synthetic "NTU-…" code. Either way the ETA lookup uses
  * NtuStopName, never the code.
  *
  * NTU's ETA call is per (stop, route) and returns minutes; its bus feed has no vehicle id, so live-map
  * markers are matched between polls by nearest distance.
  *
- * app.js calls into this file through:
+ * the main app scripts calls into this file through:
  *   loadNtuServices()                 fetch + parse ntu-shuttle.json ({} on failure)
  *   ntuResetIndex() / ntuIndexStop()  build NTU_STOP_INDEX while injecting private services
  *   hasNtu(code) / isNtuCode(code)    "NTU serves this code" / "NTU-only code, no LTA data"

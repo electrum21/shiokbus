@@ -1,0 +1,113 @@
+// mrt-names.js: Stop names, MRT pills, saved theme.
+// ── HELPERS ──
+function stopName(stopCode) {
+  if (!stopCode || !ALL_STOPS) return null;
+  const padded = String(stopCode).padStart(5, '0');
+  return (stopByCode(padded) || stopByCode(String(stopCode)))?.Description || null;
+}
+// ── MRT STATION PILLS ──
+let MRT_LOOKUP = {};
+let MRT_CODE_LOOKUP = {}; // stn_code -> { name, codes: [all codes for this station] }
+
+async function loadMrtData() {
+  try {
+    const res = await fetch(`${PROXY_URL}?endpoint=static&file=mrt-stations.json`, { headers: await getProxyHeaders() });
+    if (!res.ok) return;
+    const data = await res.json();
+    data.forEach(({ stn_code, mrt_station, mrt_line }) => {
+      const key = mrt_station.toLowerCase();
+      if (!MRT_LOOKUP[key]) MRT_LOOKUP[key] = [];
+      MRT_LOOKUP[key].push({ stn_code, mrt_line });
+      // Build reverse lookup
+      MRT_CODE_LOOKUP[stn_code] = { name: mrt_station, nameKey: key };
+    });
+    // Now attach all codes for each station
+    Object.entries(MRT_LOOKUP).forEach(([key, entries]) => {
+      entries.forEach(({ stn_code }) => {
+        if (MRT_CODE_LOOKUP[stn_code]) MRT_CODE_LOOKUP[stn_code].codes = entries.map(e => e.stn_code);
+      });
+    });
+  } catch(e) { logError('loading MRT stations', e); }
+}
+
+// Format a station code or "CODE1|CODE2" group into "Name (CODE1 | CODE2)"
+function stationLabel(codeOrGroup) {
+  const codes = codeOrGroup.split('|').map(c => c.trim());
+  const info = MRT_CODE_LOOKUP[codes[0]];
+  const name = info ? info.name : null;
+  const codeStr = codes.join(' | ');
+  return name ? `${name} (${codeStr})` : codeStr;
+}
+
+// Format a comma-separated list of station codes into labelled names
+function formatStationList(raw) {
+  if (!raw) return '';
+  return raw.split(',').map(s => stationLabel(s.trim())).join(', ');
+}
+
+function mrtLineColor(line) {
+  if (line === 'East West Line' || line === 'Changi Airport Branch Line') return '#009645';
+  if (line === 'North South Line') return '#D42E12';
+  if (line === 'North East Line') return '#7B2D8B';
+  if (line === 'Circle Line' || line === 'Circle Line Extension') return '#FA9E0D';
+  if (line === 'Downtown Line') return '#005EC4';
+  if (line === 'Thomson-East Coast Line') return '#9D5B25';
+  return '#4A4A4A'; // all LRT lines
+}
+
+function mrtPills(name, small = false) {
+  if (!name || !Object.keys(MRT_LOOKUP).length) return '';
+  // Only attempt MRT lookup if the stop name explicitly references a station
+  if (!/\b(Stn|Lrt|Int)\b/i.test(name)) return '';
+  const core = normalizeMrtStopName(name);
+
+  const matches = MRT_LOOKUP[core];
+  if (matches && matches.length) {
+    return matches.map(({ stn_code, mrt_line }) => {
+      const c = mrtLineColor(mrt_line);
+      const s = small
+        ? `display:inline-block;vertical-align:middle;background:${c};color:#fff;font-family:'LTAIdentity',sans-serif;font-weight:700;font-size:11px;letter-spacing:.3px;padding:1px 5px;border-radius:3px;line-height:1.4;flex-shrink:0`
+        : `display:inline-block;vertical-align:middle;margin-left:5px;background:${c};color:#fff;font-family:'LTAIdentity',sans-serif;font-weight:700;font-size:14px;letter-spacing:.5px;padding:3px 8px;border-radius:4px;line-height:1.4;flex-shrink:0`;
+      return `<span style="${s}">${stn_code}</span>`;
+    }).join('');
+  }
+
+  // LRT fallback: if the stop name explicitly says "Lrt", show a line pill based on known LRT stations
+  if (/\bLrt\b/i.test(name)) {
+    const lrtMap = {
+      'punggol': { abbr: 'PGL', color: '#748477' },
+      'sengkang': { abbr: 'SKL', color: '#748477' },
+    };
+    const lrtLine = lrtMap[core];
+    if (lrtLine) {
+      const s = small
+        ? `display:inline-block;vertical-align:middle;background:${lrtLine.color};color:#fff;font-family:'LTAIdentity',sans-serif;font-weight:700;font-size:11px;letter-spacing:.3px;padding:1px 5px;border-radius:3px;line-height:1.4;flex-shrink:0`
+        : `display:inline-block;vertical-align:middle;margin-left:5px;background:${lrtLine.color};color:#fff;font-family:'LTAIdentity',sans-serif;font-weight:700;font-size:14px;letter-spacing:.5px;padding:3px 8px;border-radius:4px;line-height:1.4;flex-shrink:0`;
+      return `<span style="${s}">${lrtLine.abbr}</span>`;
+    }
+  }
+  // Fuzzy fallback
+  const fuzzyKey = Object.keys(MRT_LOOKUP).find(k => k.length >= 5 && core === k);
+  if (!fuzzyKey) return '';
+  return MRT_LOOKUP[fuzzyKey].map(({ stn_code, mrt_line }) => {
+    const c = mrtLineColor(mrt_line);
+    const s = small
+      ? `display:inline-block;vertical-align:middle;background:${c};color:#fff;font-family:'LTAIdentity',sans-serif;font-weight:700;font-size:11px;letter-spacing:.3px;padding:1px 5px;border-radius:3px;line-height:1.4;flex-shrink:0`
+      : `display:inline-block;vertical-align:middle;margin-left:5px;background:${c};color:#fff;font-family:'LTAIdentity',sans-serif;font-weight:700;font-size:14px;letter-spacing:.5px;padding:3px 8px;border-radius:4px;line-height:1.4;flex-shrink:0`;
+    return `<span style="${s}">${stn_code}</span>`;
+  }).join('');
+}
+
+function stopLabel(name, showPills = false) {
+  if (!name) return name;
+  let label = name;
+  const pills = mrtPills(name);
+  if (/\bInt\b/.test(name)) label += ' <i class="fa-solid fa-bus" style="margin-left:3px;opacity:.85;font-size:11px"></i>';
+  else if ((/\bStn\b/.test(name) || /\bLrt\b/.test(name)) && pills) label += ' <i class="fa-solid fa-train-subway" style="margin-left:3px;opacity:.85;font-size:11px"></i>';
+  if (showPills) label += pills;
+  return label;
+}
+// Restore saved theme
+try { if (localStorage.getItem('shiokbus_theme') === 'light') { document.body.classList.add('light'); } } catch(e) { logError('restoring theme', e); }
+// Restore alert banner setting
+try { if (localStorage.getItem('shiokbus_alert_banner') === 'off') alertBannerEnabled = false; } catch(e) { logError('restoring alert setting', e); }
