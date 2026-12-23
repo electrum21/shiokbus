@@ -63,6 +63,7 @@ function renderUnifiedResults() {
 function selectUnifiedStop(i) {
   const s = unifiedMatches[i];
   if (!s) return;
+  const req = ++_stopReq;
   document.getElementById('stopInput').value = s.Description;
   lastStopCode = s.BusStopCode;
   closeUnified();
@@ -71,10 +72,12 @@ function selectUnifiedStop(i) {
   document.getElementById('results-stop').innerHTML =
     `<div class="loading-state"><div class="bus-loader"><i class="fa-solid fa-bus"></i></div><div class="loading-txt">Fetching arrivals…</div></div>`;
   fetchLTA(s.BusStopCode).then(data => {
+    if (req !== _stopReq) return;
     render(s.BusStopCode, data);
     rememberStopHistory(s.BusStopCode);
     updateFavButtons();
   }).catch(e => {
+    if (req !== _stopReq) return;
     document.getElementById('results-stop').innerHTML = `<div class="error-card"><i class="fa-solid fa-triangle-exclamation"></i> ${e.message}</div>`;
   });
 }
@@ -91,6 +94,7 @@ function closeUnified() {
 }
 
 function clearStopSearch() {
+  _stopReq++;
   document.getElementById('stopInput').value = '';
   lastStopCode = null;
   closeUnified();
@@ -100,6 +104,7 @@ function clearStopSearch() {
 }
 
 function clearServiceSearch() {
+  _svcReq++;
   document.getElementById('serviceInput').value = '';
   document.getElementById('results-service').innerHTML = '';
   setServiceBrowseVisible(true);

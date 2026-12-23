@@ -119,12 +119,14 @@ function clearPlanInput(which) {
 // We pass today's date and current time so the results reflect live timetables.
 // Each bus leg in the result also gets a sun seat pill computed client-side
 // from the leg's geometry and the sun's position at the estimated travel time.
+let _planReq = 0;
 async function doPlanSearch() {
   if (!planFromCode || !planToCode) { toast('<i class="fa-solid fa-triangle-exclamation"></i> Please select both a From and To stop'); return; }
   if (planFromCode === planToCode) { toast('<i class="fa-solid fa-triangle-exclamation"></i> From and To stops are the same'); return; }
   const fromStop = stopByCode(planFromCode);
   const toStop = stopByCode(planToCode);
   if (!fromStop || !toStop) { toast('<i class="fa-solid fa-triangle-exclamation"></i> Stop coordinates not found. Try again shortly.'); return; }
+  const req = ++_planReq;
   const resultsEl = document.getElementById('plan-results');
   resultsEl.innerHTML = `<div class="loading-state"><div class="bus-loader"><i class="fa-solid fa-bus"></i></div><div class="loading-txt">Finding routes…</div></div>`;
   try {
@@ -133,11 +135,13 @@ async function doPlanSearch() {
     const res = await fetch(url, { headers: await getProxyHeaders() });
     if (!res.ok) throw new Error('OneMap API error ' + res.status);
     const data = await res.json();
+    if (req !== _planReq) return;
     const itineraries = data.plan?.itineraries;
     if (!itineraries?.length) { resultsEl.innerHTML = `<div class="error-card">No routes found between these stops.</div>`; return; }
     window._lastPlanItineraries = itineraries;
     renderPlanResults(itineraries);
   } catch(e) {
+    if (req !== _planReq) return;
     resultsEl.innerHTML = `<div class="error-card"><i class="fa-solid fa-triangle-exclamation"></i> ${e.message}</div>`;
   }
 }

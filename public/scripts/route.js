@@ -664,6 +664,7 @@ function initTripMap(sliced, boardIdx, alightIdx, segOverride) {
   });
 
   // Fetch road-snapped geometry from OSRM in chunks of 25 waypoints
+  const map = tripMap;
   (async () => {
     const pairs = stopCoords.map((c, i) => ({ c, i })).filter(x => x.c);
     const CHUNK = 25;
@@ -675,6 +676,7 @@ function initTripMap(sliced, boardIdx, alightIdx, segOverride) {
       try {
         const res = await fetch(url);
         const data = await res.json();
+        if (tripMap !== map) return; // another trip was opened meanwhile
         if (data.code !== 'Ok' || !data.routes?.[0]?.legs) throw new Error('no route');
         data.routes[0].legs.forEach((leg, j) => {
           const color = segColor(chunk[j].i);
@@ -682,17 +684,18 @@ function initTripMap(sliced, boardIdx, alightIdx, segOverride) {
             step.geometry.coordinates.map(([lng, lat]) => [lat, lng])
           );
           if (legCoords.length >= 2) {
-            if (tripMap) L.polyline(legCoords, { color, weight: 5, opacity: 0.9 }).addTo(tripMap);
+            L.polyline(legCoords, { color, weight: 5, opacity: 0.9 }).addTo(map);
           } else {
             const a = chunk[j].c, b = chunk[j + 1].c;
-            if (tripMap) L.polyline([a, b], { color, weight: 5, opacity: 0.7, dashArray: '6 4' }).addTo(tripMap);
+            L.polyline([a, b], { color, weight: 5, opacity: 0.7, dashArray: '6 4' }).addTo(map);
           }
         });
       } catch {
+        if (tripMap !== map) return;
         chunk.slice(0, -1).forEach((a, j) => {
           const b = chunk[j + 1];
           const color = segColor(a.i);
-          if (tripMap) L.polyline([a.c, b.c], { color, weight: 5, opacity: 0.7, dashArray: '6 4' }).addTo(tripMap);
+          L.polyline([a.c, b.c], { color, weight: 5, opacity: 0.7, dashArray: '6 4' }).addTo(map);
         });
       }
     }

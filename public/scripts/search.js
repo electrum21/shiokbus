@@ -353,12 +353,15 @@ document.addEventListener('click', e => {
   if (!e.target.closest('#mode-service')) closeServiceDropdown();
 });
 
+let _stopReq = 0, _svcReq = 0; // latest request per tab: a slower, older response must not replace a newer one
+
 async function doSearch() {
   const raw = document.getElementById('stopInput').value.trim();
   // Use lastStopCode if input matches the display name we set (i.e. not a raw code typed by user)
   const digits = raw.replace(/\D/g,'');
   const code = (lastStopCode && raw !== digits) ? lastStopCode : digits;
   if (!code) return;
+  const req = ++_stopReq;
   lastStopCode = code;
   closeUnified();
   document.getElementById('quickChips').style.display = 'none';
@@ -367,6 +370,7 @@ async function doSearch() {
     `<div class="loading-state"><div class="bus-loader"><i class="fa-solid fa-bus"></i></div><div class="loading-txt">Fetching arrivals…</div></div>`;
   try {
     const data = await fetchLTA(code);
+    if (req !== _stopReq) return;
     const privateAtStop = getPrivateServicesForStop(code);
     if (privateAtStop.length && (!data.Services || !data.Services.length)) {
       data.Services = [];
@@ -384,6 +388,7 @@ async function doSearch() {
       }).catch(e => logError('loading stops', e));
     }
   } catch(e) {
+    if (req !== _stopReq) return;
     document.getElementById('results-stop').innerHTML = `<div class="error-card"><i class="fa-solid fa-triangle-exclamation"></i> ${e.message}</div>`;
   }
 }
@@ -427,21 +432,23 @@ function setServiceBrowseVisible(visible) {
   if (list) list.style.display = visible ? '' : 'none';
 }
 
+// Resolves true once the route is on screen (false if it failed or a newer search replaced it).
 async function doServiceSearch() {
   closeServiceDropdown();
   const svc = document.getElementById('serviceInput').value.trim().toUpperCase().replace(/^(\d+)E$/, '$1e');
-  if (!svc) return;
+  if (!svc) return false;
+  const req = ++_svcReq;
   if (EXCLUDED_SERVICES.has(svc.replace(/^0+/, '').toUpperCase())) {
     setServiceBrowseVisible(false);
     document.getElementById('results-service').style.display = 'block';
-    document.getElementById('results-service').innerHTML = `<div class="error-card" style="text-align:center"><i class="fa-solid fa-triangle-exclamation"></i> No route found for service <strong>${svc}</strong>.</div>`;
-    return;
+    document.getElementById('results-service').innerHTML = `<div class="error-card" style="text-align:center"><i class="fa-solid fa-triangle-exclamation"></i> No route found for service <strong>${escapeHtml(svc)}</strong>.</div>`;
+    return false;
   }
 
   setServiceBrowseVisible(false);
   document.getElementById('results-service').style.display = 'block';
   document.getElementById('results-service').innerHTML =
-    `<div class="loading-state"><div class="bus-loader"><i class="fa-solid fa-bus"></i></div><div class="loading-txt">Fetching route for ${svc}…</div></div>`;
+    `<div class="loading-state"><div class="bus-loader"><i class="fa-solid fa-bus"></i></div><div class="loading-txt">Fetching route for ${escapeHtml(svc)}…</div></div>`;
 
   try {
     // Fetch route, stop names, and service metadata all in parallel
@@ -450,10 +457,11 @@ async function doServiceSearch() {
       fetchAllStops().catch(() => ALL_STOPS || null),
       fetchAllServices().catch(() => ALL_SERVICES || null)
     ]);
+    if (req !== _svcReq) return false;
 
     if (!routes || routes.length === 0) {
-      document.getElementById('results-service').innerHTML = `<div class="error-card" style="text-align:center"><i class="fa-solid fa-triangle-exclamation"></i> No route found for service <strong>${svc}</strong>.</div>`;
-      return;
+      document.getElementById('results-service').innerHTML = `<div class="error-card" style="text-align:center"><i class="fa-solid fa-triangle-exclamation"></i> No route found for service <strong>${escapeHtml(svc)}</strong>.</div>`;
+      return false;
     }
 
     // Group by Direction
@@ -474,8 +482,11 @@ async function doServiceSearch() {
     renderRoute(routeData, stops);
     rememberServiceHistory(svc);
     updateFavButtons();
+    return true;
   } catch(e) {
+    if (req !== _svcReq) return false;
     document.getElementById('results-service').innerHTML = `<div class="error-card"><i class="fa-solid fa-triangle-exclamation"></i> ${e.message}</div>`;
+    return false;
   }
 }
 

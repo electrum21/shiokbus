@@ -565,7 +565,7 @@ function busTypeIcon(type, small=false, color='var(--muted)') {
 async function goToService(svc, stopCode) {
   switchTab('service');
   document.getElementById('serviceInput').value = svc;
-  await doServiceSearch();
+  if (!await doServiceSearch()) return;
 
   if (stopCode && routeData) {
     const paddedCode = String(stopCode).padStart(5, '0');
