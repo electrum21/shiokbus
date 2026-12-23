@@ -993,13 +993,13 @@ async function loadArrivalsInRoute(code, stopSeq) {
 }
 
 // ── SEAT REC ──
-function seatRec(lat1,lng1,lat2,lng2) {
-  const φ1=parseFloat(lat1)*Math.PI/180, φ2=parseFloat(lat2)*Math.PI/180;
-  const dλ=(parseFloat(lng2)-parseFloat(lng1))*Math.PI/180;
-  const y=Math.sin(dλ)*Math.cos(φ2);
-  const x=Math.cos(φ1)*Math.sin(φ2)-Math.sin(φ1)*Math.cos(φ2)*Math.cos(dλ);
-  let bear=Math.atan2(y,x)*180/Math.PI; if(bear<0) bear+=360;
-  if(SUN_ALT<5) return {side:'any',bear,intensity:'none'};
+// Which side is shaded on the next bus. Its heading is taken from the bus behind it on the same service:
+// travel runs from the bus behind towards the one ahead. Without two usable positions the heading is unknown.
+function seatRec(busLat, busLng, behindLat, behindLng) {
+  if (SUN_ALT < 5) return { side: 'any', bear: null, intensity: 'none' };
+  const [lat, lng, lat0, lng0] = [busLat, busLng, behindLat, behindLng].map(parseFloat);
+  if (!lat || !lng || !lat0 || !lng0 || distMetres(lat0, lng0, lat, lng) < 50) return { side: 'any', bear: null, intensity: 'unknown' };
+  const bear = bearingBetween(lat0, lng0, lat, lng);
   const rel=(SUN_AZ-bear+360)%360;
   const goodSide=rel<180?'left':'right', sunSide=rel<180?'right':'left';
   const perp=Math.abs(Math.sin(rel*Math.PI/180));
@@ -1022,11 +1022,13 @@ function buildPanel(rec, isDD) {
       <div class="seat-pair"><div class="s ${rc}"></div><div class="s ${rc}"></div></div>
     </div>`;
   }
-  const busDir=card(rec.bear), sunDir=card(SUN_AZ);
+  const busDir = rec.bear === null ? '–' : card(rec.bear), sunDir = card(SUN_AZ);
   let bannerClass='good', emoji='', msg='';
   if(rec.side==='any') {
     bannerClass='any'; emoji='<i class="fa-solid fa-glasses"></i>';
-    msg=`Sun is low on the horizon — <span class="rec-strong">any seat is comfortable</span> right now.`;
+    msg = rec.intensity === 'unknown'
+      ? `Can't tell which way this bus is heading yet, so there's no seat advice for it.`
+      : `Sun is low on the horizon — <span class="rec-strong">any seat is comfortable</span> right now.`;
   } else {
     emoji=rec.side==='left'?'<i class="fa-solid fa-arrow-left"></i>':'<i class="fa-solid fa-arrow-right"></i>';
     const oppSide = rec.side === 'left' ? 'right' : 'left';
