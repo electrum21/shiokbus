@@ -53,12 +53,12 @@ async function renderPlanResults(itineraries) {
         legHtml += `
           <div class="plan-leg plan-leg-bus">
             <div style="display:flex;align-items:center;gap:8px">
-              <i class="fa-solid fa-bus"></i> <div class="plan-bus-badge" style="background:${badgeColor}">${formatSvcNo(svc)}</div>
+              <i class="fa-solid fa-bus"></i> <div class="plan-bus-badge" style="background:${badgeColor}">${escapeHtml(formatSvcNo(svc))}</div>
               <div class="plan-leg-meta">${formatMins(legMins)}</div>
               <div style="flex:1"></div>
               ${sunHtml}
             </div>
-            <div class="plan-leg-stops" style="padding-left:24px"><span class="plan-stop-link" data-stop-name="${leg.from?.name||''}">${leg.from?.name||''}</span> → <span class="plan-stop-link" data-stop-name="${leg.to?.name||''}">${leg.to?.name||''}</span></div>
+            <div class="plan-leg-stops" style="padding-left:24px"><span class="plan-stop-link" data-stop-name="${escapeHtml(leg.from?.name)}">${escapeHtml(leg.from?.name)}</span> → <span class="plan-stop-link" data-stop-name="${escapeHtml(leg.to?.name)}">${escapeHtml(leg.to?.name)}</span></div>
             <div id="${arrivalId}" style="padding-left:24px;margin-top:5px;font-size:12px;color:var(--muted)"><i class="fa-solid fa-spinner fa-spin"></i> Fetching arrival…</div>
           </div>`;
       } else if (leg.mode === 'SUBWAY' || leg.mode === 'TRAM') {
@@ -80,9 +80,9 @@ async function renderPlanResults(itineraries) {
             <span class="plan-leg-meta">${formatMins(legMins)}</span>
           </div>
           <div class="plan-leg-stops" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-left:24px">
-            <span>${leg.from?.name||''}</span>${stationPill(fromCode)}
+            <span>${escapeHtml(leg.from?.name)}</span>${stationPill(fromCode)}
             <span>→</span>
-            <span>${leg.to?.name||''}</span>${stationPill(toCode)}
+            <span>${escapeHtml(leg.to?.name)}</span>${stationPill(toCode)}
           </div>
           ${(() => {
             const legAffected = new Map();
@@ -108,7 +108,7 @@ async function renderPlanResults(itineraries) {
       } else if (leg.mode === 'BUS') {
         const svc = leg.routeShortName || leg.route || '?';
         const { badgeColor } = getBusLegInfo(svc);
-        summaryParts.push(`<span class="plan-summary-bus" style="background:${badgeColor}">${svc}</span>`);
+        summaryParts.push(`<span class="plan-summary-bus" style="background:${badgeColor}">${escapeHtml(svc)}</span>`);
       } else if (leg.mode === 'SUBWAY' || leg.mode === 'TRAM') {
         const code = leg.routeShortName || leg.route || '?';
         const { color: lineColor, abbr } = mrtLineName(code);

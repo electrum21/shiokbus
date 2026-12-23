@@ -4,13 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>shiokbus</title>
+<meta name="description" content="Singapore bus arrivals, routes and a live 3D map, with advice on which side of the bus stays in the shade.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🚌%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://lta-proxy-worker.shiokbus.workers.dev" crossorigin>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="assets/leaflet.css"/>
 <link rel="stylesheet" href="styles.css?v=20261115b" />
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous">
 
 <!-- Firebase -->
 <script type="module" src="scripts/firebase.js?v=20261115b"></script>
@@ -33,7 +34,7 @@
     <div class="stop-map-header">
       <span id="stop-map-title" style="font-weight:700;font-size:14px">Stop Location</span>
       <span id="stop-map-live" style="display:none;margin-left:auto;margin-right:12px;font-size:11px;color:var(--muted)"></span>
-      <button onclick="closeStopMapModal()" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--muted)"><i class="fa-solid fa-xmark"></i></button>
+      <button onclick="closeStopMapModal()" aria-label="Close map" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--muted)"><i class="fa-solid fa-xmark"></i></button>
     </div>
     <div id="stop-map-container" style="height:340px;width:100%;border-radius:0 0 16px 16px;overflow:hidden"></div>
   </div>
@@ -97,7 +98,7 @@
           onfocus="showRecentStops()"
           onkeydown="if(event.key==='Enter'&&unifiedHighlight>=0)selectUnifiedStop(unifiedHighlight);else if(event.key==='ArrowDown')moveUnified(1);else if(event.key==='ArrowUp')moveUnified(-1);else if(event.key==='Escape')closeUnified()"
           autocomplete="off" />
-        <button class="go-btn slim" onclick="clearStopSearch()">
+        <button class="go-btn slim" onclick="clearStopSearch()" aria-label="Clear stop search">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
@@ -147,7 +148,7 @@
       <div class="search-bar">
         <input class="stop-input text-mode" type="text" id="serviceInput" placeholder="Search bus service"
           oninput="onServiceInput()" onfocus="showRecentServices()" onkeydown="if(event.key==='Enter'){closeServiceDropdown();doServiceSearch()}" style="letter-spacing:3px" autocomplete="off" />
-        <button class="go-btn slim" onclick="clearServiceSearch()">
+        <button class="go-btn slim" onclick="clearServiceSearch()" aria-label="Clear service search">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
@@ -175,7 +176,7 @@
                 onblur="onPlanBlur('from')"
                 onkeydown="onPlanKey(event,'from')"
                 autocomplete="off" />
-              <button class="go-btn slim" onclick="clearPlanInput('from')">
+              <button class="go-btn slim" onclick="clearPlanInput('from')" aria-label="Clear starting stop">
                 <i class="fa-solid fa-xmark"></i>
               </button>
             </div>
@@ -191,7 +192,7 @@
                 onblur="onPlanBlur('to')"
                 onkeydown="onPlanKey(event,'to')"
                 autocomplete="off" />
-              <button class="go-btn slim" onclick="clearPlanInput('to')">
+              <button class="go-btn slim" onclick="clearPlanInput('to')" aria-label="Clear destination stop">
                 <i class="fa-solid fa-xmark"></i>
               </button>
             </div>
@@ -272,7 +273,7 @@
   <!-- Header -->
   <div style="display:flex;align-items:center;justify-content:space-between;padding:20px 20px 16px;border-bottom:1px solid var(--card-border);flex-shrink:0">
     <div style="font-family:'LTAIdentity',sans-serif;font-size:22px;font-weight:800;color:var(--white);letter-spacing:1px">SETTINGS</div>
-    <button onclick="closeSettings()" style="background:none;border:none;color:var(--muted);font-size:22px;cursor:pointer;padding:4px;line-height:1">✕</button>
+    <button onclick="closeSettings()" aria-label="Close settings" style="background:none;border:none;color:var(--muted);font-size:22px;cursor:pointer;padding:4px;line-height:1">✕</button>
   </div>
 
   <!-- Account section -->
