@@ -77,3 +77,38 @@ test('"& PH" services run on a public holiday that falls midweek', () => {
   assert.equal(open(busD, '2027-03-11T19:00+08:00'), false);
   assert.equal(open('Monday to Friday (excl PH). One trip at 6.00pm', '2026-12-26T18:00+08:00'), false);
 });
+
+// Shape of a live LTA reply; the disruption values are made up.
+const disrupted = { Status: 2, AffectedSegments: [{ Line: 'NSL', Direction: 'Both', Stations: 'NS15,NS16,NS17', FreePublicBus: 'NS15,NS16', FreeMRTShuttle: '' }],
+  Message: [{ Content: 'EWL: unrelated', CreatedDate: '2026-12-24 07:30:00' }, { Content: 'NSL: No train service', CreatedDate: '2026-12-24 07:40:00' }] };
+
+async function withAlerts(value) {
+  const app = loadApp();
+  stubFetch(app);
+  app.run('fetchTrainAlerts()');
+  await settle();
+  app.run(`release[calls.at(-1).split('=').pop()](${JSON.stringify({ value })})`);
+  await settle();
+  return app;
+}
+
+test('train disruptions are read from LTA and shown in the banner', async () => {
+  const app = await withAlerts(disrupted);
+  assert.equal(app.run('TRAIN_ALERTS.length'), 1);
+  assert.match(app.run('els["train-alert-banner-title"].textContent'), /NSL/);
+  assert.equal(app.run('els["train-alert-banner-msg"].textContent'), 'NSL: No train service');
+  app.run('MRT_LOOKUP = { "ang mo kio": [{ stn_code: "NS16", mrt_line: "North South Line" }] }');
+  assert.equal(app.run('alertsForStopName("Ang Mo Kio Int").length'), 1);
+});
+
+test('normal train service shows no alert', async () => {
+  const app = await withAlerts({ Status: 1, AffectedSegments: [], Message: [] });
+  assert.equal(app.run('TRAIN_ALERTS.length'), 0);
+  assert.ok(app.run('_trainAlertsFetchedAt') > 0);
+});
+
+test('a planned journey keeps the banner for its own line only', async () => {
+  const app = await withAlerts(disrupted);
+  assert.equal(app.run('alertsForLines(new Set([mrtLineName("NS16").abbr])).length'), 1);
+  assert.equal(app.run('alertsForLines(new Set([mrtLineName("DT10").abbr])).length'), 0);
+});

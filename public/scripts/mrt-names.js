@@ -42,7 +42,7 @@ function stationLabel(codeOrGroup) {
 // Format a comma-separated list of station codes into labelled names
 function formatStationList(raw) {
   if (!raw) return '';
-  return raw.split(',').map(s => stationLabel(s.trim())).join(', ');
+  return raw.split(',').map(s => escapeHtml(stationLabel(s.trim()))).join(', ');
 }
 
 function mrtLineColor(line) {

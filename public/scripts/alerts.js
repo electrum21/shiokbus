@@ -1,6 +1,18 @@
 // alerts.js: Train service alerts.
 // ── TRAIN SERVICE ALERTS ──
 let _trainAlertsSig = null, _trainAlertsFetchedAt = 0;
+
+// LTA sends one status for the whole network: { Status, AffectedSegments: [...], Message: [...] }, where Status 2
+// means disrupted. Returns one alert per affected segment, each with the message that names its line (else the first).
+function parseTrainAlerts(value) {
+  if (!value || Number(value.Status) !== 2) return [];
+  const messages = value.Message || [];
+  const messageFor = line => messages.find(m => line && m.Content?.includes(line)) || messages[0];
+  const segments = value.AffectedSegments || [];
+  if (!segments.length) return messages.length ? [{ Line: 'MRT', Message: messages[0] }] : [];
+  return segments.map(seg => ({ ...seg, Message: messageFor(seg.Line) }));
+}
+
 async function fetchTrainAlerts() {
   if (document.hidden) return;
   try {
@@ -8,7 +20,7 @@ async function fetchTrainAlerts() {
     if (!res.ok) return;
     const data = await res.json();
     _trainAlertsFetchedAt = Date.now();
-    const alerts = (data.value || []).filter(a => a.Status === 2);
+    const alerts = parseTrainAlerts(data.value);
     const sig = JSON.stringify(alerts);
     if (sig === _trainAlertsSig) return;
     _trainAlertsSig = sig;
@@ -29,7 +41,7 @@ function getVisibleMrtLines() {
   const lines = new Set();
   // From MRT pills in the DOM
   document.querySelectorAll('.mrt-line-pill, [data-mrt-line]').forEach(el => {
-    const line = el.dataset.mrtLine || el.textContent.trim();
+    const line = el.dataset.mrtLine || mrtLineName(el.textContent.trim()).abbr; // pills show a station code, e.g. NS16
     if (line) lines.add(line);
   });
   // From planStops if plan tab is active
@@ -71,7 +83,8 @@ function mrtPillsForName(name) {
 
 function alertsForLines(lines) {
   if (!lines?.size) return TRAIN_ALERTS;
-  return TRAIN_ALERTS.filter(a => lines.has(a.Line));
+  // LTA's line codes differ from ours for some branches (e.g. CGL), so match by the affected station as well
+  return TRAIN_ALERTS.filter(a => !a.Stations || lines.has(a.Line) || lines.has(mrtLineName(a.Stations.trim()).abbr));
 }
 
 function renderSettingsAlerts() {
