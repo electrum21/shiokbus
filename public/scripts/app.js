@@ -597,18 +597,18 @@ window.addEventListener('DOMContentLoaded', () => {
 
   // Restore cached stops from localStorage
   const cachedSvcs = localStorage.getItem('shiokbus_services');
-  if (cachedSvcs) { try { ALL_SERVICES = indexServices(JSON.parse(cachedSvcs)); } catch(e) {} }
+  if (cachedSvcs) { try { ALL_SERVICES = indexServices(JSON.parse(cachedSvcs)); } catch(e) { logError('reading cached services', e); } }
   try {
     const cached = localStorage.getItem('shiokbus_stops');
     if (cached) ALL_STOPS = JSON.parse(cached);
-  } catch(e) {}
+  } catch(e) { logError('reading cached stops', e); }
   // Preload services silently for instant dropdown, then populate the browse list
   if (ALL_SERVICES) renderServiceBrowseList();
-  const svcPreload = ALL_SERVICES ? Promise.resolve(ALL_SERVICES) : fetchAllServices().catch(() => {});
-  const stopsPreload = ALL_STOPS ? Promise.resolve(ALL_STOPS) : fetchAllStops().catch(() => {});
+  const svcPreload = ALL_SERVICES ? Promise.resolve(ALL_SERVICES) : fetchAllServices().catch(e => logError('loading services', e));
+  const stopsPreload = ALL_STOPS ? Promise.resolve(ALL_STOPS) : fetchAllStops().catch(e => logError('loading stops', e));
   Promise.resolve(svcPreload).then(() => renderServiceBrowseList());
   Promise.resolve(stopsPreload).then(() => renderServiceBrowseList());
-  fetchPBSServices().then(() => renderServiceBrowseList()).catch(() => {});
+  fetchPBSServices().then(() => renderServiceBrowseList()).catch(e => logError('loading private services', e));
   loadMrtData().then(() => {
     startTrainAlertPolling();
     // Re-render stop title pills if a stop is currently displayed
@@ -664,7 +664,7 @@ window.addEventListener('DOMContentLoaded', () => {
       const name = el.getAttribute('data-nearby-name');
       if (name) el.innerHTML = stopLabel(name);
     });
-  }).catch(() => {});
+  }).catch(e => logError('showing MRT data', e));
 
   let defaultTab = localStorage.getItem('shiokbus_default_tab') || 'service';
   if (!['service', 'stop', 'plan', 'favs'].includes(defaultTab)) defaultTab = 'service';
@@ -740,7 +740,7 @@ const _LEGACY_HISTORY_KEY   = 'shiokbus_commute_history';
     if (svcs.length)  localStorage.setItem(HISTORY_KEY_SERVICES, JSON.stringify(svcs));
     if (stops.length) localStorage.setItem(HISTORY_KEY_STOPS,    JSON.stringify(stops));
     localStorage.removeItem(_LEGACY_HISTORY_KEY);
-  } catch(e) {}
+  } catch(e) { logError('migrating search history', e); }
 })();
 
 function _loadHistory(key) {
@@ -756,7 +756,7 @@ function _loadHistory(key) {
 function _saveHistory(key, items) {
   // Enforce storage cap and purge excess
   const capped = items.slice(0, HISTORY_STORE_MAX);
-  try { localStorage.setItem(key, JSON.stringify(capped)); } catch(e) {}
+  try { localStorage.setItem(key, JSON.stringify(capped)); } catch(e) { logError('saving search history', e); }
 }
 
 function _historyKey(item) {
@@ -1101,7 +1101,7 @@ async function doSearch() {
           const el = document.getElementById('stop-title-' + code);
           if (el) el.textContent = desc;
         }
-      }).catch(() => {});
+      }).catch(e => logError('loading stops', e));
     }
   } catch(e) {
     document.getElementById('results-stop').innerHTML = `<div class="error-card"><i class="fa-solid fa-triangle-exclamation"></i> ${e.message}</div>`;
@@ -2104,7 +2104,7 @@ function runUnifiedSearch() {
     // Load stops in background, show loading state
     box.className = 'stop-name-results open';
     box.innerHTML = '<div class="sn-empty">Loading stop database…</div>';
-    fetchAllStops().then(() => runUnifiedSearch()).catch(() => {});
+    fetchAllStops().then(() => runUnifiedSearch()).catch(e => logError('loading stops for search', e));
     return;
   }
 
@@ -2227,13 +2227,13 @@ async function _loadAllStops() {
   try {
     const cached = localStorage.getItem('shiokbus_stops');
     if (cached) { ALL_STOPS = JSON.parse(cached); return ALL_STOPS; }
-  } catch(e) {}
+  } catch(e) { logError('reading cached stops', e); }
   setNearMeSub('Loading stop database…');
   const res = await fetch(`${PROXY_URL}?endpoint=static&file=stops.json`, { headers: await getProxyHeaders() });
   if (!res.ok) throw new Error('Failed to load stops.');
   const text = await res.text();
   ALL_STOPS = JSON.parse(text);
-  try { localStorage.setItem('shiokbus_stops', text); } catch(e) {}
+  try { localStorage.setItem('shiokbus_stops', text); } catch(e) { logError('caching stops', e); }
   if (PRIVATE_SERVICES) injectPrivateIntoStops();
   setNearMeSub(`${ALL_STOPS.length.toLocaleString()} stops loaded`);
   return ALL_STOPS;
@@ -2664,12 +2664,12 @@ async function _loadAllServices() {
   try {
     const cached = localStorage.getItem('shiokbus_services');
     if (cached) { ALL_SERVICES = indexServices(JSON.parse(cached)); return ALL_SERVICES; }
-  } catch(e) {}
+  } catch(e) { logError('reading cached services', e); }
   const res = await fetch(`${PROXY_URL}?endpoint=static&file=bus-services.json`, { headers: await getProxyHeaders() });
   if (!res.ok) throw new Error('Failed to load services.');
   const text = await res.text();
   const raw = JSON.parse(text);
-  try { localStorage.setItem('shiokbus_services', text); } catch(e) {}
+  try { localStorage.setItem('shiokbus_services', text); } catch(e) { logError('caching services', e); }
   ALL_SERVICES = indexServices(raw);
   if (PRIVATE_SERVICES) injectPrivateIntoServices();
   return ALL_SERVICES;
@@ -3784,8 +3784,8 @@ function saveFavOrder() {
   if (!window._currentUser || !window._fbDb || !window._fbDoc || !window._fbSetDoc) return;
   try {
     const ref = window._fbDoc(window._fbDb, 'users', window._currentUser.uid, 'preferences', 'favOrder');
-    window._fbSetDoc(ref, FAV_ORDER, { merge: false });
-  } catch(e) {}
+    window._fbSetDoc(ref, FAV_ORDER, { merge: false }).catch(e => logError('saving favourites order', e));
+  } catch(e) { logError('saving favourites order', e); }
 }
 
 async function loadFavOrder() {
@@ -3794,7 +3794,7 @@ async function loadFavOrder() {
     const ref = window._fbDoc(window._fbDb, 'users', window._currentUser.uid, 'preferences', 'favOrder');
     const snap = await window._fbGetDoc(ref);
     if (snap.exists()) FAV_ORDER = { service: [], stop: [], plan: [], ...snap.data() };
-  } catch(e) {}
+  } catch(e) { logError('loading favourites order', e); }
 }
 
 function applyFavOrder(keys, type) {
@@ -4334,7 +4334,7 @@ async function loadMrtData() {
         if (MRT_CODE_LOOKUP[stn_code]) MRT_CODE_LOOKUP[stn_code].codes = entries.map(e => e.stn_code);
       });
     });
-  } catch(e) {}
+  } catch(e) { logError('loading MRT stations', e); }
 }
 
 // Format a station code or "CODE1|CODE2" group into "Name (CODE1 | CODE2)"
@@ -4415,9 +4415,9 @@ function stopLabel(name, showPills = false) {
   return label;
 }
 // Restore saved theme
-try { if (localStorage.getItem('shiokbus_theme') === 'light') { document.body.classList.add('light'); document.getElementById('themeToggle').innerHTML = '<i class="fa-solid fa-moon"></i> Dark'; } } catch(e) {}
+try { if (localStorage.getItem('shiokbus_theme') === 'light') { document.body.classList.add('light'); } } catch(e) { logError('restoring theme', e); }
 // Restore alert banner setting
-try { if (localStorage.getItem('shiokbus_alert_banner') === 'off') alertBannerEnabled = false; } catch(e) {}
+try { if (localStorage.getItem('shiokbus_alert_banner') === 'off') alertBannerEnabled = false; } catch(e) { logError('restoring alert setting', e); }
 // ── HTML ESCAPING ──
 // Sanitise any external-origin string before injecting into innerHTML.
 function escapeHtml(str) {
@@ -4609,7 +4609,7 @@ async function fetchTrainAlerts() {
     TRAIN_ALERTS = alerts;
     updateTrainAlertBanner();
     updateAllInlineAlerts();
-  } catch(e) {}
+  } catch(e) { logError('loading train alerts', e); }
 }
 
 function startTrainAlertPolling() {
@@ -4683,7 +4683,7 @@ function renderSettingsAlerts() {
 
 function setAlertBanner(enabled) {
   alertBannerEnabled = enabled;
-  try { localStorage.setItem('shiokbus_alert_banner', enabled ? 'on' : 'off'); } catch(e) {}
+  try { localStorage.setItem('shiokbus_alert_banner', enabled ? 'on' : 'off'); } catch(e) { logError('saving alert setting', e); }
   if (!enabled) document.getElementById('train-alert-banner')?.classList.remove('visible');
   else updateTrainAlertBanner();
   renderSettingsAlerts();
@@ -5086,8 +5086,8 @@ function saveUiPreferences(partial) {
   if (!window._currentUser || !window._fbDb || !window._fbDoc || !window._fbSetDoc) return;
   try {
     const ref = window._fbDoc(window._fbDb, 'users', window._currentUser.uid, 'preferences', 'ui');
-    window._fbSetDoc(ref, partial, { merge: true });
-  } catch (e) {}
+    window._fbSetDoc(ref, partial, { merge: true }).catch(e => logError('saving preferences', e));
+  } catch(e) { logError('saving preferences', e); }
 }
 
 function applyThemeOnly(theme) {
@@ -5107,7 +5107,7 @@ function setTheme(theme, opts = {}) {
   applyThemeOnly(theme);
   const isLightNow = document.body.classList.contains('light');
   const changed = wasLight !== isLightNow;
-  try { localStorage.setItem('shiokbus_theme', theme); } catch(e) {}
+  try { localStorage.setItem('shiokbus_theme', theme); } catch(e) { logError('saving theme', e); }
   if (saveRemote) saveUiPreferences({ theme });
   renderSettingsTheme();
   if (showToast && changed) {
@@ -5116,7 +5116,7 @@ function setTheme(theme, opts = {}) {
 }
 
 function setDefaultTab(tab) {
-  try { localStorage.setItem('shiokbus_default_tab', tab); } catch(e) {}
+  try { localStorage.setItem('shiokbus_default_tab', tab); } catch(e) { logError('saving default tab', e); }
   saveUiPreferences({ defaultTab: tab });
   renderSettingsDefaultTab();
   toast('<i class="fa-solid fa-check"></i> Default tab saved');
@@ -5137,12 +5137,12 @@ async function loadUiPreferences() {
 
     const allowedTabs = new Set(window._currentUser ? ['service', 'stop', 'plan', 'favs'] : ['service', 'stop', 'plan']);
     if (typeof data.defaultTab === 'string' && allowedTabs.has(data.defaultTab)) {
-      try { localStorage.setItem('shiokbus_default_tab', data.defaultTab); } catch(e) {}
+      try { localStorage.setItem('shiokbus_default_tab', data.defaultTab); } catch(e) { logError('saving default tab', e); }
       switchTab(data.defaultTab);
     }
 
     renderSettingsDefaultTab();
-  } catch (e) {}
+  } catch(e) { logError('loading preferences', e); }
 }
 
 window.loadUiPreferences = loadUiPreferences;
@@ -5190,7 +5190,7 @@ async function fetchRainForecast() {
     _rainData = next;
     _rainHas = forecasts.length > 0;
     _rainFetchedAt = Date.now();
-  } catch(e) {}
+  } catch(e) { logError('loading rain forecast', e); }
 }
 
 // Looks up the 2-hour rain forecast for a pair of coordinates by finding the

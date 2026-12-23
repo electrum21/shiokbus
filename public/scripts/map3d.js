@@ -635,7 +635,7 @@
               'fill-extrusion-opacity': 0.92,
             },
           }, firstSymbol && firstSymbol.id);
-        } catch (e) {}
+        } catch (e) { logError('3D buildings layer', e); }
       }
     }
 
@@ -686,7 +686,7 @@
           layout: { 'text-field': ['get', 'name'], 'text-font': fontLayer.layout['text-font'], 'text-size': 11, 'text-anchor': 'top', 'text-offset': [0, 0.3], 'text-optional': true, 'text-max-width': 8 },
           paint: { 'text-color': p.text, 'text-halo-color': p.halo, 'text-halo-width': 1.5 },
         });
-      } catch (e) {}
+      } catch (e) { logError('stop names layer', e); }
     }
     map.addLayer({
       id: 'sb-bus-label', type: 'symbol', source: 'sb-bus-pts', minzoom: BUS_MIN_ZOOM - 1,
@@ -758,7 +758,7 @@
         if (!res.ok) continue;
         const list = parseRain(await res.json());
         if (list.length) return list;
-      } catch (e) {} finally { clearTimeout(t); }
+      } catch (e) { logError('loading rainfall', e); } finally { clearTimeout(t); }
     }
     return null;
   }
