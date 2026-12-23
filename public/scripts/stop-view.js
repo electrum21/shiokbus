@@ -624,17 +624,10 @@ async function toggleStopTiming(i, svcNo, stopCode) {
   if (panel.style.display === 'block') { panel.style.display = 'none'; return; }
   panel.style.display = 'block';
 
-  // Try to get timing from routes cache
   const fmtTime = t => (t && t !== '-') ? t.slice(0,2)+':'+t.slice(2) : null;
   try {
-    if (!ALL_ROUTES) {
-      inner.innerHTML = '<div class="rs-arrivals-placeholder">Loading route data…</div>';
-      await fetchBusRoute(svcNo); // triggers ALL_ROUTES load
-    }
-    const svcNorm = svcNo.replace(/^0+/,'').toUpperCase();
-    const stopData = ALL_ROUTES.find(s =>
-      s.ServiceNo.replace(/^0+/,'').toUpperCase() === svcNorm && s.BusStopCode === stopCode
-    );
+    inner.innerHTML = '<div class="rs-arrivals-placeholder">Loading route data…</div>';
+    const stopData = (await fetchBusRoute(svcNo)).find(s => s.BusStopCode === stopCode);
     if (!stopData) { inner.innerHTML = '<div class="rs-arrivals-placeholder">No first/last bus timing data for this stop</div>'; return; }
 
     const wd1 = fmtTime(stopData.WD_FirstBus), wd2 = fmtTime(stopData.WD_LastBus);

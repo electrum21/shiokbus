@@ -479,8 +479,7 @@ async function doServiceSearch() {
   }
 }
 
-// Cache routes.json in memory (it's ~8MB, only load once per session)
-let ALL_ROUTES = null; // only populated as a side-effect of route lookups, used for fallback dest name
+const _routeCache = new Map(); // public service number → promise of its stops
 let TRAIN_ALERTS = []; // cached train service alerts from LTA
 let trainAlertsPollTimer = null;
 let alertBannerEnabled = true; // in-memory only, resets each session
@@ -488,8 +487,6 @@ let alertBannerEnabled = true; // in-memory only, resets each session
 // Fetches the full stop sequence for a service from the Cloudflare Worker,
 // which in turn reads from R2 (pre-synced from LTA daily). For private services
 // the route is assembled directly from PRIVATE_SERVICES without a network call.
-// The result is cached in ALL_ROUTES so subsequent expansions of the same
-// service's stops don't re-fetch.
 async function fetchBusRoute(svc) {
   const svcNorm = svc.replace(/^0+/, '').toUpperCase();
 
@@ -522,21 +519,21 @@ async function fetchBusRoute(svc) {
           });
         }
       }
-      if (!ALL_ROUTES) ALL_ROUTES = [];
-      ALL_ROUTES = ALL_ROUTES.filter(s => s.ServiceNo.replace(/^0+/,'').toUpperCase() !== svcNorm);
-      ALL_ROUTES.push(...stops);
       return stops;
     }
   }
 
-  // Fetch only this service's stops from the worker — no full file download
-  const res = await fetch(`${PROXY_URL}?endpoint=route&service=${encodeURIComponent(svcNorm)}`, { headers: await getProxyHeaders() });
-  if (!res.ok) throw new Error('Failed to load route. Check your Worker URL.');
-  const stops = await res.json();
-  // Cache in ALL_ROUTES for fallback dest name lookups
-  if (!ALL_ROUTES) ALL_ROUTES = [];
-  // Remove any previously cached stops for this service then add fresh ones
-  ALL_ROUTES = ALL_ROUTES.filter(s => s.ServiceNo.replace(/^0+/,'').toUpperCase() !== svcNorm);
-  ALL_ROUTES.push(...stops);
-  return stops;
+  // Fetch only this service's stops from the worker — no full file download. Routes change at most nightly,
+  // so each one is requested once per visit; a failed request is dropped so the next call retries.
+  let pending = _routeCache.get(svcNorm);
+  if (!pending) {
+    pending = (async () => {
+      const res = await fetch(`${PROXY_URL}?endpoint=route&service=${encodeURIComponent(svcNorm)}`, { headers: await getProxyHeaders() });
+      if (!res.ok) throw new Error('Failed to load route. Check your Worker URL.');
+      return res.json();
+    })();
+    _routeCache.set(svcNorm, pending);
+    pending.catch(() => _routeCache.delete(svcNorm));
+  }
+  return pending;
 }
