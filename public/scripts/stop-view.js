@@ -506,7 +506,7 @@ function render(code, data) {
         btn.className = 'train-warn-btn';
         btn.onclick = openTrainAlertModal;
         btn.title = `Train disruption on ${alerts.map(a => a.Line).join(', ')}`;
-        btn.style.cssText = 'background:none;border:none;cursor:pointer;font-size:20px;padding:0;line-height:1;flex-shrink:0';
+        btn.style.cssText = 'background:none;border:none;color:#FF3333;cursor:pointer;font-size:20px;padding:0;line-height:1;flex-shrink:0';
         btn.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
         titleEl.insertAdjacentElement('afterend', btn);
       }

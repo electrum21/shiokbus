@@ -308,7 +308,7 @@ function renderRoute(rd, allStops) {
                 <span class="route-stop-code" style="margin:0">${displayCode}${road?' · '+road:''}</span>
                 <div style="display:flex;align-items:center;gap:3px;flex-shrink:0">
                   ${mrtPills(name, true)}
-                  ${(() => { const as = alertsForStopName(name); return as.length ? `<button onclick="event.stopPropagation();openTrainAlertModal()" title="Train disruption on ${as.map(a=>a.Line).join(', ')}" style="background:none;border:none;cursor:pointer;font-size:12px;padding:0;line-height:1;flex-shrink:0"><i class="fa-solid fa-triangle-exclamation"></i></button>` : ''; })()}
+                  ${(() => { const as = alertsForStopName(name); return as.length ? `<button onclick="event.stopPropagation();openTrainAlertModal()" title="Train disruption on ${as.map(a=>a.Line).join(', ')}" style="background:none;border:none;color:#FF3333;cursor:pointer;font-size:12px;padding:0;line-height:1;flex-shrink:0"><i class="fa-solid fa-triangle-exclamation"></i></button>` : ''; })()}
                   ${/Changi Airport Ter | Seletar Airport/i.test(name) ? '<span style="transform:rotate(-90deg)"><i class="fa-solid fa-plane"></i></span>' : ''}
                   ${/S'pore Zoo/i.test(name) ? '<i class="fa-solid fa-paw"></i>' : ''}
                   ${/Bird Paradise/i.test(name) ? '<i class="fa-solid fa-dove"></i>' : ''}

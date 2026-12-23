@@ -126,7 +126,7 @@ async function renderPlanResults(itineraries) {
       });
     });
     const itinWarnHtml = itinAlerts.size
-      ? `<button onclick="event.stopPropagation();openTrainAlertModal()" title="Train disruption: ${[...itinAlerts.keys()].join(', ')}" style="background:none;border:none;cursor:pointer;font-size:18px;padding:0;line-height:1;flex-shrink:0"><i class="fa-solid fa-triangle-exclamation"></i></button>`
+      ? `<button onclick="event.stopPropagation();openTrainAlertModal()" title="Train disruption: ${[...itinAlerts.keys()].join(', ')}" style="background:none;border:none;color:#FF3333;cursor:pointer;font-size:18px;padding:0;line-height:1;flex-shrink:0"><i class="fa-solid fa-triangle-exclamation"></i></button>`
       : '';
 
     html += `
