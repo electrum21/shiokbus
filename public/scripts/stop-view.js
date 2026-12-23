@@ -188,7 +188,10 @@ function isServiceOperatingNow(operatingHours, dayOnly = false) {
   const isSun      = dow === 0;
   const isWeekend  = isSat || isSun;
 
-  if (/fri.*sat.*sun/i.test(h)) {
+  const runsOnHolidays = /\bPH\b/.test(h) && !/excl\.? PH/i.test(h); // e.g. "Fri/Sat/Sun & PH"
+  if (runsOnHolidays && isTodayPublicHoliday()) {
+    // day restriction lifted
+  } else if (/fri.*sat.*sun/i.test(h)) {
     if (dow !== 5 && dow !== 6 && dow !== 0) return false;
   } else if (/mon.*fri|weekday/i.test(h)) {
     if (!isWeekday) return false;
