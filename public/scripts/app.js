@@ -2803,20 +2803,26 @@ function getPrivateServicesForStop(code) {
 // ── PUBLIC HOLIDAY & WEEKEND SERVICE EXCLUSIONS ──────────────────────────────
 // PBS services and certain LTA-operated services (LCS1, LCS2) do not run on
 // weekends or public holidays. PUBLIC_HOLIDAYS lists all Singapore public
-// holidays for the current year — update this set annually.
+// holidays for 2026 and 2027 — add each new year's dates when MOM gazettes them.
 const PUBLIC_HOLIDAYS = new Set([
   '2026-01-01', '2026-02-17', '2026-02-18',
   '2026-03-21', '2026-04-03', '2026-05-01',
   '2026-05-27', '2026-05-31', '2026-06-01',
   '2026-08-09', '2026-08-10', '2026-11-08',
-  '2026-11-09', '2026-12-25'
+  '2026-11-09', '2026-12-25',
+  // 2027: Government Gazette No. 3467 (8 Feb is in lieu of Sunday 7 Feb)
+  '2027-01-01', '2027-02-06', '2027-02-07', '2027-02-08',
+  '2027-03-10', '2027-03-26', '2027-05-01',
+  '2027-05-17', '2027-05-20', '2027-08-09',
+  '2027-10-28', '2027-12-25'
 ]);
 
 // LTA-operated services that follow the same weekday-only rule as PBS.
 const WEEKDAY_ONLY_SERVICES = new Set(['LCS1', 'LCS2']);
 
 function isTodayPublicHoliday() {
-  const today = new Date().toISOString().slice(0, 10); // "YYYY-MM-DD"
+  // Singapore date as "YYYY-MM-DD": toISOString() is UTC, which is still yesterday until 8am here
+  const today = new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString().slice(0, 10);
   return PUBLIC_HOLIDAYS.has(today);
 }
 
