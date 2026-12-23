@@ -82,6 +82,13 @@ For night rides or when the sun is below 3° altitude the app returns "any seat 
 ### Interactive MRT network map
 Full Singapore MRT/LRT network map overlay with pinch-to-zoom and scroll-to-zoom. Tap any station hotspot to instantly jump to that interchange's bus arrivals.
 
+### 3D live map
+- 3D city map (**Map** tab) with public, NTU and NUS buses drawn as moving 3D models
+- Buses near the stops in view are placed from LTA arrival data, kept on their route's road line, and move smoothly between updates (every 20 s)
+- Tap a bus for its next stop, crowd level, type and operator; tap a stop for its arrivals
+- Lighting follows the real sun position, and rain appears when data.gov.sg rain gauges report it
+- Loaded only when the Map tab is first opened
+
 ### Journey planner
 - Point-to-point routing via OneMap API with multiple itinerary options
 - Each bus leg in the itinerary shows a sun seat pill — which side to sit on for that specific leg's geometry and current sun position
@@ -114,6 +121,7 @@ Full Singapore MRT/LRT network map overlay with pinch-to-zoom and scroll-to-zoom
 | Frontend | Vanilla HTML / CSS / JavaScript |
 | Fonts | Barlow Condensed + Barlow (Google Fonts) |
 | Maps | Leaflet.js + OneMap tiles + OSRM road geometry |
+| 3D map | MapLibre GL JS + OpenFreeMap tiles + custom WebGL bus models |
 | Backend Proxy | Cloudflare Workers |
 | Static Data Storage | Cloudflare R2 |
 | Authentication | Firebase Auth (Google Sign-In) |
@@ -170,7 +178,7 @@ Browser (index.html served from Firebase Hosting)
 ### Cloudflare Worker security
 - **CORS origin check** — only `shiokbus.web.app` and `shiokbus.firebaseapp.com` are allowed; preflight OPTIONS requests are validated before any other processing
 - **LTA API key** — stored only in Worker environment variables, never exposed to the browser
-- **Rate limiting** — 30 requests per minute per IP, counted in Workers KV (`RATE_LIMIT_KV`)
+- **Rate limiting** — 120 requests per minute per IP, counted in Workers KV (`RATE_LIMIT_KV`); a batch arrivals request counts as 1 per 5 stops
 - **Input validation** — service numbers, stop codes and NTU stop/route pairs are validated before anything is forwarded upstream
 - **Static file allowlist** — `endpoint=static` only serves named data files, so sync state in R2 is not readable
 
@@ -183,6 +191,8 @@ Browser (index.html served from Firebase Hosting)
 | Static | `static` | Streams a file directly from R2 (stops, services, routes, MRT stations) |
 | Route | `route` | Filters `bus-routes.json` by service number; result cached 5 hours in-worker |
 | Arrivals | `BusArrival` | Live pass-through to LTA DataMall BusArrival v3 |
+| Batch arrivals | `BusArrivals` | Arrivals for up to 25 stops in one request (`stops=54009,54011`); a stop that fails comes back as `null`. Used by the 3D map |
+| Route lines | `RouteLine` | Road-following line for a public service, built with OSRM and stored in R2; keeps 3D map buses on their route |
 | Journey | `onemap` | Proxies OneMap routing API with cached auth token |
 | Alerts | `TrainServiceAlerts` | Live pass-through to LTA DataMall train alerts |
 | NTU ETAs | `NtuShuttle` | Next two ETAs for one NTU stop and route (`BusStopCode` = NTU stop name, `RouteCode` = Blue/Brown/Green/Grey/Red); only allowlisted pairs reach NTU; cached 30 s |
@@ -214,7 +224,7 @@ Two arrival synthesis modes:
 Campus shuttles are not in LTA DataMall, so NTU and NUS are each integrated as their own source and made to look like any other service in the app.
 
 - Routes, stops, colours and timetables are generated into a static JSON file (`ntu-shuttle.json`, `nus-shuttle.json`) and merged into `ALL_SERVICES` at startup
-- Code both campuses need lives in `scripts/campus.js` (timetable status, crowd ranking, request caching, stop cards and rows, live map base, bus markers, stop popup). `ntu.js` and `nus.js` hold only what is specific to each upstream. All three load before `app.js`, and services are treated through flags (`_isNtu`, `_isNus`)
+- Code both campuses need lives in `scripts/campus.js` (timetable status, crowd ranking, request caching, stop cards and rows, live map base, bus markers, stop popup). `ntu.js` and `nus.js` hold only what is specific to each upstream. All three load before the rest of the app, and services are treated through flags (`_isNtu`, `_isNus`)
 - Live ETAs and bus positions go through the Cloudflare Worker, never straight from the browser
 - A stop shared with public buses keeps its real LTA code and gets campus cards appended; campus-only stops get a synthetic code (`NTU-…`, `NUS-<n>`) and skip LTA. Live lookups use the campus **stop name**, never the code
 - The **Live** button opens a shared map modal; tapping a stop opens a popup with campus arrivals, plus public bus arrivals at stops shared with LTA
@@ -230,8 +240,8 @@ Campus shuttles are not in LTA DataMall, so NTU and NUS are each integrated as t
 
 ### NTU
 
-- **Data** — `assets/ntu-shuttle.json` (routes, stops, first/last bus) and optional `assets/ntu-paths.json` (road polylines for the live map; falls back to straight lines). Generated from NTU's own pickup-point responses so the app data and the Worker's `NTU_PAIRS` allowlist cannot drift apart. See [`scripts/ntu/README.md`](scripts/ntu/README.md)
-- **Client** — `ntu.js` queries NTU's feeds and maps ETAs onto routes; stop cards, route rows, timetable status, live map and popup come from `campus.js`. `app.js` calls into it by name and switches the Board/Alight planner into loop mode
+- **Data** — `assets/ntu-shuttle.json` (routes, stops, first/last bus) and optional `assets/ntu-paths.json` (road polylines for the live map; falls back to straight lines). Generated from NTU's own pickup-point responses so the app data and the Worker's `NTU_PAIRS` allowlist cannot drift apart. See `helper_scripts/ntu/README.md`
+- **Client** — `ntu.js` queries NTU's feeds and maps ETAs onto routes; stop cards, route rows, timetable status, live map and popup come from `campus.js`. The rest of the app calls into it by name and switches the Board/Alight planner into loop mode
 - **Worker** — `NtuShuttle` only accepts allowlisted `(stop, route)` pairs, caches 30 s, and performs the same anonymous session handshake as NTU's own app. If NTU's app version changes it returns 503 until `NTU_MODULE_VERSION` and `NTU_API_VERSION` are updated (copy them from the `ActionGetETAAndNextETA_FMS` request in DevTools)
 - **Requests** — ETAs cached 20 s per stop and route, bus positions 10 s; the live map polls every 15 s only while open and visible, and greys out markers after 90 s without fresh data
 - **Crowd** — estimated: each active bus is snapped to its nearest stop on the loop and ranked by stops to go, so it is approximate where the loop doubles back
@@ -347,14 +357,31 @@ shiokbus/
 │   │   ├── mrt-map.png             # MRT network map image
 │   │   └── shiokbus-logo-*.png
 │   └── scripts/
-│       ├── app.js              # Main application logic (~5000 lines)
+│       ├── utils.js            # Shared helpers (error logging, distance, time, escaping); loads first
 │       ├── campus.js           # Shared NTU/NUS shuttle helpers (cards, live map, stop popup, crowd)
 │       ├── ntu.js              # NTU shuttle upstream: ETAs and bus positions
 │       ├── nus.js              # NUS shuttle upstream: ETAs and bus positions
+│       ├── mrt-map.js          # MRT network map overlay
+│       ├── core.js             # App state, startup, sun position
+│       ├── search.js           # Tabs, search history, service list and search
+│       ├── route.js            # Route view, sun seat analysis, trip map
+│       ├── data.js             # Stop search, live arrivals, stops/services data, loop labels
+│       ├── stop-view.js        # Near Me, stop arrivals, private timetables, public holidays
+│       ├── favourites.js       # Favourites, stop location map
+│       ├── mrt-names.js        # Stop names and MRT pills
+│       ├── planner.js          # Journey planner search
+│       ├── plan-results.js     # Journey planner results
+│       ├── alerts.js           # Train service alerts
+│       ├── settings.js         # Settings drawer, theme, preferences
+│       ├── weather.js          # Rain forecast
+│       ├── map3d.js            # 3D live map (loaded when the Map tab is first opened)
+│       ├── maplibre-gl.js      # MapLibre (self-hosted, loaded with the 3D map)
 │       ├── firebase.js         # Firebase auth + Firestore (ES module)
 │       └── leaflet.js          # Leaflet (self-hosted)
+├── tests/                      # Automated tests (npm test); also run on GitHub on every push
+├── firestore.rules             # Suggested Firestore rules (not deployed automatically)
 ├── worker/                     # Cloudflare Worker (proxy + cron R2 sync)  *
-└── scripts/                    # Data tooling: LTA fetch, NTU and NUS asset builds   *
+└── helper_scripts/             # Data tooling: LTA fetch, NTU and NUS asset builds   *
     ├── ntu/                    #   NTU build scripts and data (see its README)
     └── nus/                    #   NUS asset build script (build_nus_assets.py)
 ```
@@ -371,6 +398,14 @@ shiokbus/
    ```
 2. Add `http://localhost:8000` to the `ALLOWED_ORIGINS` array in `worker.js`
 3. No build step required
+
+### Tests
+
+```bash
+npm test
+```
+
+Needs Node 22 or later and nothing to install. The tests cover public holidays, operating hours, sun seat advice and page wiring. The scripts share one global scope and load in the order listed in `index.html`, so a new file must be added there. The Worker has its own tests in `worker/`.
 
 ---
 
@@ -401,7 +436,7 @@ Four triggers are required — see the R2 data sync table above.
 ## Firebase setup
 
 1. Create a Firebase project and enable **Google Sign-In** under Authentication
-2. Enable **Firestore** — favourites stored at `users/{uid}/favourites/{key}`, order at `users/{uid}/favOrder/{type}`
+2. Enable **Firestore** — favourites stored at `users/{uid}/favourites/{key}`, preferences and order at `users/{uid}/preferences/{ui|favOrder}`. Suggested security rules are in `firestore.rules`
 3. Add your deployment domain to Firebase Authentication → Authorised Domains
 
 ---
