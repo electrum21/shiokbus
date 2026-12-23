@@ -1947,7 +1947,7 @@
     }
   }
 
-  const MESH = { ok: true, gl: null, prog: null, loc: null, meshes: {}, textures: new Map(), signs: new Map(), list: [], k: 1, failed: false };
+  const MESH = { ok: true, gl: null, prog: null, loc: null, meshes: {}, baked: new Map(), textures: new Map(), signs: new Map(), list: [], k: 1, failed: false };
   const ATLAS = { size: 1024, left: [0, 0, 1024, 256], right: [0, 256, 1024, 256], roof: [0, 512, 1024, 128], front: [0, 704, 256, 256], rear: [256, 704, 256, 256], under: [528, 720, 32, 32] };
   const SHAPES = {
     SD: { x0: -6, x1: 6, W: 2.55, H: 2.85, z0: 0.3, front: true, rear: true, rake: 0.34, wheels: [3.3, -2.6], doors: [[4.3, 5.5], [-0.9, 0.5]], bands: [[0.95, 2.3]], pods: [[-2.6, 1.9, 1.7, 0.26]] },
@@ -1969,18 +1969,18 @@
 
   function sstep(a, b, x) { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
 
-  function axisSamples(h, r, inner) {
+  function axisSamples(h, r, inner, steps = [45, 30, 15]) {
     const out = [];
-    for (const deg of [45, 30, 15]) out.push(-(h - r) - r * Math.tan(toRad(deg)));
+    for (const deg of steps) out.push(-(h - r) - r * Math.tan(toRad(deg)));
     for (let i = 0; i <= inner; i++) out.push(-(h - r) + (2 * (h - r) * i) / inner);
-    for (const deg of [15, 30, 45]) out.push((h - r) + r * Math.tan(toRad(deg)));
+    for (const deg of [...steps].reverse()) out.push((h - r) + r * Math.tan(toRad(deg)));
     return out;
   }
 
-  function buildBody(s, r, plain) {
+  function buildBody(s, r, plain, steps) {
     const hx = (s.x1 - s.x0) / 2, cx = (s.x0 + s.x1) / 2, hy = s.W / 2, hz = s.H / 2, cz = s.z0 + hz;
     const half = [hx, hy, hz];
-    const samp = [axisSamples(hx, r, plain ? 2 : Math.max(6, Math.round(hx * 1.6))), axisSamples(hy, r, 2), axisSamples(hz, r, plain ? 2 : 4)];
+    const samp = [axisSamples(hx, r, plain ? 1 : Math.max(6, Math.round(hx * 1.6)), steps), axisSamples(hy, r, plain ? 1 : 2, steps), axisSamples(hz, r, plain ? 1 : 4, steps)];
     const pos = [], nrm = [], uv = [], idx = [];
     const region = (name, u, v) => { const [rx, ry, rw, rh] = ATLAS[name]; const pad = 1.5; return [(rx + pad + u * (rw - 2 * pad)) / ATLAS.size, (ry + pad + v * (rh - 2 * pad)) / ATLAS.size]; };
     for (let a = 0; a < 3; a++) {
@@ -2873,6 +2873,42 @@
       gl_FragColor = vec4(lit + gloss, 1.0);
     }`;
 
+  function meshUpload(gl, m) {
+    m.vbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, m.vbo); gl.bufferData(gl.ARRAY_BUFFER, m.data, gl.STATIC_DRAW);
+    m.ibo = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.ibo); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.idx, gl.STATIC_DRAW);
+    return m;
+  }
+
+  // Merges a bus model's fixed parts (wheels, bolts, mirrors, roof units) into one mesh per colour, so they
+  // cost a few draw calls per bus instead of one each. emit(put) lists them: put(mesh, offset, scale, colour).
+  const SMALL_PART = 0.25; // boxes up to this half-size (m) get plain bevels: under a third of a pixel off, even at full zoom
+  function bakeParts(gl, emit) {
+    const groups = new Map(), out = [];
+    emit((mesh, t, sc, color) => {
+      if (mesh === MESH.meshes.box && Math.max(...sc) <= SMALL_PART) mesh = MESH.meshes.boxLo;
+      const key = color.join(',');
+      let list = groups.get(key), g = list && list[list.length - 1];
+      const n = mesh.data.length / 8;
+      if (!list) groups.set(key, list = []);
+      if (!g || g.verts + n > 65535) list.push(g = { color, verts: 0, count: 0, parts: [] }); // Uint16 indices
+      g.parts.push({ mesh, t, sc }); g.verts += n; g.count += mesh.count;
+    });
+    for (const list of groups.values()) for (const g of list) {
+      const data = new Float32Array(g.verts * 8), idx = new Uint16Array(g.count);
+      let v = 0, k = 0;
+      for (const { mesh, t, sc } of g.parts) {
+        const src = mesh.data, base = v;
+        for (let i = 0; i < src.length; i += 8, v++) for (let a = 0; a < 3; a++) {
+          data[v * 8 + a] = t[a] + sc[a] * src[i + a];
+          data[v * 8 + 3 + a] = Math.sign(sc[a]) * src[i + 3 + a];
+        }
+        for (const i of mesh.idx) idx[k++] = base + i;
+      }
+      out.push({ color: g.color, mesh: meshUpload(gl, { data, idx, count: g.count }) });
+    }
+    return out;
+  }
+
   function meshInit(gl) {
     const compile = (type, src) => {
       const sh = gl.createShader(type);
@@ -2889,14 +2925,11 @@
     MESH.gl = gl; MESH.prog = prog;
     MESH.loc = {};
     for (const u of ['u_mvp', 'u_tex', 'u_color', 'u_mode', 'u_light', 'u_amb']) MESH.loc[u] = gl.getUniformLocation(prog, u);
-    const upload = m => {
-      m.vbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, m.vbo); gl.bufferData(gl.ARRAY_BUFFER, m.data, gl.STATIC_DRAW);
-      m.ibo = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.ibo); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.idx, gl.STATIC_DRAW);
-      return m;
-    };
+    const upload = m => meshUpload(gl, m);
     if (gl.bindVertexArray) gl.bindVertexArray(null);
     for (const name of Object.keys(SHAPES)) MESH.meshes[name] = upload(buildBody(SHAPES[name], 0.2, false));
     MESH.meshes.box = upload(buildBody({ x0: -1, x1: 1, W: 2, H: 2, z0: -1 }, 0.28, true));
+    MESH.meshes.boxLo = upload(buildBody({ x0: -1, x1: 1, W: 2, H: 2, z0: -1 }, 0.28, true, [45])); // see SMALL_PART
     MESH.meshes.wheel = upload(buildWheel());
     MESH.meshes.sign = upload(buildQuad('x'));
     MESH.meshes.ground = upload(buildQuad('z'));
@@ -2979,49 +3012,56 @@
     };
     const offset = (fr, x) => ({ lat: fr.lat + (x * k * fr.cos) / 110540, lng: fr.lng + (x * k * fr.sin) / (111320 * Math.cos(toRad(fr.lat))) });
     const C = { tyre: [0.075, 0.078, 0.085, 1], steel: [0.72, 0.75, 0.78, 1], steelRear: [0.5, 0.53, 0.56, 1], chrome: [0.9, 0.92, 0.94, 1], hole: [0.04, 0.045, 0.05, 1], nut: [0.8, 0.82, 0.85, 1], black: [0.06, 0.065, 0.07, 1], trim: [0.17, 0.19, 0.2, 1] };
+    const drawBaked = (key, fr, emit) => {
+      let parts = MESH.baked.get(key);
+      if (!parts) { MESH.baked.set(key, parts = bakeParts(gl, emit)); bound = null; }
+      for (const p of parts) draw(p.mesh, fr, [0, 0, 0], [1, 1, 1], 0, p.color);
+    };
     const citDetails = (j, s) => {
       const fr = j.fr, top = s.z0 + s.H, hy = s.W / 2, green = hexRgba(j.liv.pod, 1), greenHi = hexRgba(shade(j.liv.pod, 0.12), 1);
-      s.wheels.forEach((wx, wi) => {
-        const front = wi === 0;
-        for (const sy of [1, -1]) {
-          const yc = sy * (hy - 0.105);
-          draw(MESH.meshes.tyre, fr, [wx, yc, WHEEL_R], [1, sy, 1], 0, C.tyre);
-          draw(MESH.meshes.rim, fr, [wx, yc - (front ? 0 : sy * 0.012), WHEEL_R], [1, sy, 1], 0, front ? C.steel : C.steelRear);
-          for (let i = 0; i < 6; i++) {
-            const a = (i / 6) * Math.PI * 2 + 0.26;
-            draw(MESH.meshes.box, fr, [wx + 0.212 * Math.cos(a), yc + sy * (front ? 0.082 : 0.07), WHEEL_R + 0.212 * Math.sin(a)], [0.032, 0.012, 0.032], 0, C.hole);
-          }
-          if (front) draw(MESH.meshes.cap, fr, [wx, yc, WHEEL_R], [1, sy, 1], 0, C.chrome);
-          else for (let i = 0; i < 10; i++) {
-            const a = (i / 10) * Math.PI * 2;
-            draw(MESH.meshes.box, fr, [wx + 0.108 * Math.cos(a), yc + sy * 0.095, WHEEL_R + 0.108 * Math.sin(a)], [0.015, 0.012, 0.015], 0, C.nut);
-          }
-        }
-      });
-      const roofZ = top + (s.crown || 0.05);
-      draw(MESH.meshes.box, fr, [1.4, 0, roofZ + 0.1], [2.45, 0.98, 0.16], 0, green);
-      draw(MESH.meshes.box, fr, [1.55, 0, roofZ + 0.21], [2.05, 0.82, 0.08], 0, greenHi);
-      for (const sy of [1, -1]) {
-        for (let x = -0.6; x <= 3.4; x += 0.5) draw(MESH.meshes.box, fr, [x, sy * 0.985, roofZ + 0.1], [0.17, 0.012, 0.06], 0, C.trim);
-      }
-      for (const gx of [0.5, 2.6]) draw(MESH.meshes.box, fr, [gx, 0, roofZ + 0.292], [0.42, 0.42, 0.012], 0, C.trim);
-      draw(MESH.meshes.box, fr, [-4.1, 0, roofZ + 0.06], [0.55, 0.62, 0.11], 0, green);
-      draw(MESH.meshes.box, fr, [-4.1, 0, roofZ + 0.175], [0.4, 0.45, 0.012], 0, C.trim);
-      draw(MESH.meshes.box, fr, [-5.3, 0, roofZ + 0.03], [0.32, 0.5, 0.06], 0, greenHi);
-
       const waist = s.z0 + 1.0, lean = z => s.rake * Math.min(1, Math.max(0, (z - waist) / (top - waist)));
-      for (const sy of [1, -1]) {
-        const ax = s.x1 - 0.3, ay = sy * (hy - 0.08), az = top - 0.12;
-        draw(MESH.meshes.box, fr, [ax + 0.05, ay + sy * 0.12, az], [0.16, 0.05, 0.035], 0, C.black);
-        draw(MESH.meshes.box, fr, [ax + 0.24, ay + sy * 0.2, az - 0.07], [0.05, 0.035, 0.08], 0, C.black);
-        draw(MESH.meshes.box, fr, [ax + 0.31, ay + sy * 0.22, az - 0.28], [0.035, 0.03, 0.17], 0, C.black);
-        draw(MESH.meshes.box, fr, [ax + 0.36, ay + sy * 0.22, az - 0.62], [0.06, 0.13, 0.22], 0, C.black);
-        draw(MESH.meshes.box, fr, [ax + 0.405, ay + sy * 0.22, az - 0.62], [0.012, 0.1, 0.18], 0, [0.32, 0.38, 0.44, 1]);
-      }
-      const wz = s.z0 + s.bands[0][0] - (s.dip || 0) + 0.04;
-      for (const sy of [1, -1]) draw(MESH.meshes.box, fr, [s.x1 - lean(wz) + 0.03, sy * 0.42, wz], [0.012, 0.4, 0.012], 0, C.black);
-      draw(MESH.meshes.box, fr, [s.x1 - 0.02, 0, s.z0 + 0.12], [0.06, hy - 0.32, 0.1], 0, C.trim);
-      draw(MESH.meshes.box, fr, [s.x0 + 0.03, 0, s.z0 + 0.14], [0.07, hy - 0.2, 0.12], 0, C.trim);
+      drawBaked('CIT', fr, put => {
+        s.wheels.forEach((wx, wi) => {
+          const front = wi === 0;
+          for (const sy of [1, -1]) {
+            const yc = sy * (hy - 0.105);
+            put(MESH.meshes.tyre, [wx, yc, WHEEL_R], [1, sy, 1], C.tyre);
+            put(MESH.meshes.rim, [wx, yc - (front ? 0 : sy * 0.012), WHEEL_R], [1, sy, 1], front ? C.steel : C.steelRear);
+            for (let i = 0; i < 6; i++) {
+              const a = (i / 6) * Math.PI * 2 + 0.26;
+              put(MESH.meshes.box, [wx + 0.212 * Math.cos(a), yc + sy * (front ? 0.082 : 0.07), WHEEL_R + 0.212 * Math.sin(a)], [0.032, 0.012, 0.032], C.hole);
+            }
+            if (front) put(MESH.meshes.cap, [wx, yc, WHEEL_R], [1, sy, 1], C.chrome);
+            else for (let i = 0; i < 10; i++) {
+              const a = (i / 10) * Math.PI * 2;
+              put(MESH.meshes.box, [wx + 0.108 * Math.cos(a), yc + sy * 0.095, WHEEL_R + 0.108 * Math.sin(a)], [0.015, 0.012, 0.015], C.nut);
+            }
+          }
+        });
+        const roofZ = top + (s.crown || 0.05);
+        put(MESH.meshes.box, [1.4, 0, roofZ + 0.1], [2.45, 0.98, 0.16], green);
+        put(MESH.meshes.box, [1.55, 0, roofZ + 0.21], [2.05, 0.82, 0.08], greenHi);
+        for (const sy of [1, -1]) {
+          for (let x = -0.6; x <= 3.4; x += 0.5) put(MESH.meshes.box, [x, sy * 0.985, roofZ + 0.1], [0.17, 0.012, 0.06], C.trim);
+        }
+        for (const gx of [0.5, 2.6]) put(MESH.meshes.box, [gx, 0, roofZ + 0.292], [0.42, 0.42, 0.012], C.trim);
+        put(MESH.meshes.box, [-4.1, 0, roofZ + 0.06], [0.55, 0.62, 0.11], green);
+        put(MESH.meshes.box, [-4.1, 0, roofZ + 0.175], [0.4, 0.45, 0.012], C.trim);
+        put(MESH.meshes.box, [-5.3, 0, roofZ + 0.03], [0.32, 0.5, 0.06], greenHi);
+
+        for (const sy of [1, -1]) {
+          const ax = s.x1 - 0.3, ay = sy * (hy - 0.08), az = top - 0.12;
+          put(MESH.meshes.box, [ax + 0.05, ay + sy * 0.12, az], [0.16, 0.05, 0.035], C.black);
+          put(MESH.meshes.box, [ax + 0.24, ay + sy * 0.2, az - 0.07], [0.05, 0.035, 0.08], C.black);
+          put(MESH.meshes.box, [ax + 0.31, ay + sy * 0.22, az - 0.28], [0.035, 0.03, 0.17], C.black);
+          put(MESH.meshes.box, [ax + 0.36, ay + sy * 0.22, az - 0.62], [0.06, 0.13, 0.22], C.black);
+          put(MESH.meshes.box, [ax + 0.405, ay + sy * 0.22, az - 0.62], [0.012, 0.1, 0.18], [0.32, 0.38, 0.44, 1]);
+        }
+        const wz = s.z0 + s.bands[0][0] - (s.dip || 0) + 0.04;
+        for (const sy of [1, -1]) put(MESH.meshes.box, [s.x1 - lean(wz) + 0.03, sy * 0.42, wz], [0.012, 0.4, 0.012], C.black);
+        put(MESH.meshes.box, [s.x1 - 0.02, 0, s.z0 + 0.12], [0.06, hy - 0.32, 0.1], C.trim);
+        put(MESH.meshes.box, [s.x0 + 0.03, 0, s.z0 + 0.14], [0.07, hy - 0.2, 0.12], C.trim);
+      });
 
       const label = String(j.b.label || '');
       const st = meshTexture(gl, MESH.signs, label + '|#FF9A1F', () => paintSign(label, '#FF9A1F'), 96);
@@ -3032,37 +3072,39 @@
     };
     const mddDetails = (j, s) => {
       const fr = j.fr, top = s.z0 + s.H, hy = s.W / 2, polished = [0.86, 0.88, 0.9, 1];
-      s.wheels.forEach((wx, wi) => {
-        const front = wi === 0;
-        for (const sy of [1, -1]) {
-          const yc = sy * (hy - 0.105);
-          draw(MESH.meshes.tyre, fr, [wx, yc, WHEEL_R], [1, sy, 1], 0, C.tyre);
-          draw(MESH.meshes.rim, fr, [wx, yc - (front ? 0 : sy * 0.012), WHEEL_R], [1, sy, 1], 0, front ? polished : C.steel);
-          for (let i = 0; i < 10; i++) {
-            const a = (i / 10) * Math.PI * 2 + 0.1;
-            draw(MESH.meshes.box, fr, [wx + 0.2 * Math.cos(a), yc + sy * (front ? 0.085 : 0.073), WHEEL_R + 0.2 * Math.sin(a)], [0.022, 0.01, 0.03], 0, C.hole);
-          }
-          if (front) draw(MESH.meshes.cap, fr, [wx, yc, WHEEL_R], [1, sy, 1], 0, C.chrome);
-          else for (let i = 0; i < 10; i++) {
-            const a = (i / 10) * Math.PI * 2;
-            draw(MESH.meshes.box, fr, [wx + 0.108 * Math.cos(a), yc + sy * 0.095, WHEEL_R + 0.108 * Math.sin(a)], [0.015, 0.012, 0.015], 0, C.nut);
-          }
-        }
-      });
       const waist = s.z0 + 1.0, lean = z => s.rake * Math.min(1, Math.max(0, (z - waist) / (top - waist)));
-      for (const sy of [1, -1]) {
-        const ax = s.x1 - 0.3, ay = sy * (hy - 0.08), az = s.z0 + 2.62;
-        draw(MESH.meshes.box, fr, [ax + 0.05, ay + sy * 0.12, az], [0.16, 0.05, 0.035], 0, C.black);
-        draw(MESH.meshes.box, fr, [ax + 0.24, ay + sy * 0.2, az - 0.07], [0.05, 0.035, 0.08], 0, C.black);
-        draw(MESH.meshes.box, fr, [ax + 0.31, ay + sy * 0.22, az - 0.25], [0.035, 0.03, 0.14], 0, C.black);
-        draw(MESH.meshes.box, fr, [ax + 0.36, ay + sy * 0.22, az - 0.56], [0.06, 0.13, 0.2], 0, C.black);
-        draw(MESH.meshes.box, fr, [ax + 0.405, ay + sy * 0.22, az - 0.56], [0.012, 0.1, 0.16], 0, [0.32, 0.38, 0.44, 1]);
-      }
-      const wz = s.z0 + s.bands[0][0] - 0.2;
-      for (const sy of [1, -1]) draw(MESH.meshes.box, fr, [s.x1 - lean(wz) + 0.03, sy * 0.42, wz], [0.012, 0.4, 0.012], 0, C.black);
-      draw(MESH.meshes.box, fr, [s.x1 - 0.02, 0, s.z0 + 0.1], [0.06, hy - 0.32, 0.09], 0, C.trim);
-      draw(MESH.meshes.box, fr, [s.x0 + 0.03, 0, s.z0 + 0.14], [0.07, hy - 0.2, 0.12], 0, C.trim);
-      draw(MESH.meshes.box, fr, [-1.0, 0, top + (s.crown || 0.05) + 0.02], [0.4, 0.4, 0.04], 0, hexRgba(shade(j.liv.pod, 0.1), 1));
+      drawBaked('MDD', fr, put => {
+        s.wheels.forEach((wx, wi) => {
+          const front = wi === 0;
+          for (const sy of [1, -1]) {
+            const yc = sy * (hy - 0.105);
+            put(MESH.meshes.tyre, [wx, yc, WHEEL_R], [1, sy, 1], C.tyre);
+            put(MESH.meshes.rim, [wx, yc - (front ? 0 : sy * 0.012), WHEEL_R], [1, sy, 1], front ? polished : C.steel);
+            for (let i = 0; i < 10; i++) {
+              const a = (i / 10) * Math.PI * 2 + 0.1;
+              put(MESH.meshes.box, [wx + 0.2 * Math.cos(a), yc + sy * (front ? 0.085 : 0.073), WHEEL_R + 0.2 * Math.sin(a)], [0.022, 0.01, 0.03], C.hole);
+            }
+            if (front) put(MESH.meshes.cap, [wx, yc, WHEEL_R], [1, sy, 1], C.chrome);
+            else for (let i = 0; i < 10; i++) {
+              const a = (i / 10) * Math.PI * 2;
+              put(MESH.meshes.box, [wx + 0.108 * Math.cos(a), yc + sy * 0.095, WHEEL_R + 0.108 * Math.sin(a)], [0.015, 0.012, 0.015], C.nut);
+            }
+          }
+        });
+        for (const sy of [1, -1]) {
+          const ax = s.x1 - 0.3, ay = sy * (hy - 0.08), az = s.z0 + 2.62;
+          put(MESH.meshes.box, [ax + 0.05, ay + sy * 0.12, az], [0.16, 0.05, 0.035], C.black);
+          put(MESH.meshes.box, [ax + 0.24, ay + sy * 0.2, az - 0.07], [0.05, 0.035, 0.08], C.black);
+          put(MESH.meshes.box, [ax + 0.31, ay + sy * 0.22, az - 0.25], [0.035, 0.03, 0.14], C.black);
+          put(MESH.meshes.box, [ax + 0.36, ay + sy * 0.22, az - 0.56], [0.06, 0.13, 0.2], C.black);
+          put(MESH.meshes.box, [ax + 0.405, ay + sy * 0.22, az - 0.56], [0.012, 0.1, 0.16], [0.32, 0.38, 0.44, 1]);
+        }
+        const wz = s.z0 + s.bands[0][0] - 0.2;
+        for (const sy of [1, -1]) put(MESH.meshes.box, [s.x1 - lean(wz) + 0.03, sy * 0.42, wz], [0.012, 0.4, 0.012], C.black);
+        put(MESH.meshes.box, [s.x1 - 0.02, 0, s.z0 + 0.1], [0.06, hy - 0.32, 0.09], C.trim);
+        put(MESH.meshes.box, [s.x0 + 0.03, 0, s.z0 + 0.14], [0.07, hy - 0.2, 0.12], C.trim);
+        put(MESH.meshes.box, [-1.0, 0, top + (s.crown || 0.05) + 0.02], [0.4, 0.4, 0.04], hexRgba(shade(j.liv.pod, 0.1), 1));
+      });
 
       const label = String(j.b.label || '');
       const st = meshTexture(gl, MESH.signs, label + '|#FF9A1F', () => paintSign(label, '#FF9A1F'), 96);
@@ -3097,8 +3139,10 @@
     const tyre = [0.07, 0.07, 0.08, 1], hub = [0.62, 0.64, 0.66, 1], dark = [0.09, 0.1, 0.11, 1], rib = [0.2, 0.21, 0.23, 1];
     for (const j of jobs) {
       if (j.joint) {
-        draw(MESH.meshes.box, j.fr, [0, 0, 1.72], [0.75, 1.2, 1.36], 0, rib);
-        for (const x of [-0.45, -0.15, 0.15, 0.45]) draw(MESH.meshes.box, j.fr, [x, 0, 1.72], [0.06, 1.25, 1.4], 0, dark);
+        drawBaked('joint', j.fr, put => {
+          put(MESH.meshes.box, [0, 0, 1.72], [0.75, 1.2, 1.36], rib);
+          for (const x of [-0.45, -0.15, 0.15, 0.45]) put(MESH.meshes.box, [x, 0, 1.72], [0.06, 1.25, 1.4], dark);
+        });
         continue;
       }
       const s = SHAPES[j.shape];
@@ -3107,18 +3151,21 @@
       draw(MESH.meshes[j.shape], j.fr, [0, 0, 0], [1, 1, 1], 1, null, tex);
       if (j.shape === 'CIT') { citDetails(j, s); continue; }
       if (j.shape === 'MDD') { mddDetails(j, s); continue; }
-      for (const wx of s.wheels) for (const sy of [1, -1]) {
-        const y = sy * (s.W / 2 - WHEEL_W / 2 + 0.05);
-        draw(MESH.meshes.wheel, j.fr, [wx, y, WHEEL_R], [WHEEL_R, WHEEL_W / 2, WHEEL_R], 0, tyre);
-        draw(MESH.meshes.wheel, j.fr, [wx, y + sy * 0.02, WHEEL_R], [WHEEL_R * 0.56, WHEEL_W / 2, WHEEL_R * 0.56], 0, hub);
-      }
-      const top = s.z0 + s.H, podCol = hexRgba(j.liv.pod, 1);
-      for (const [a, c, w, h] of s.pods) draw(MESH.meshes.box, j.fr, [(a + c) / 2, 0, top + (s.crown || 0.05) + h / 2 - 0.09], [(c - a) / 2, w / 2, h / 2 + 0.09], 0, podCol);
-      if (s.front) {
-        for (const sy of [1, -1]) {
-          draw(MESH.meshes.box, j.fr, [s.x1 - 0.42, sy * (s.W / 2 + 0.2), s.z0 + 1.75], [0.07, 0.1, 0.22], 0, dark);
-          draw(MESH.meshes.box, j.fr, [s.x1 - 0.5, sy * (s.W / 2 + 0.08), s.z0 + 1.95], [0.03, 0.14, 0.03], 0, dark);
+      const top = s.z0 + s.H;
+      drawBaked(j.shape + '|' + j.lk, j.fr, put => {
+        for (const wx of s.wheels) for (const sy of [1, -1]) {
+          const y = sy * (s.W / 2 - WHEEL_W / 2 + 0.05);
+          put(MESH.meshes.wheel, [wx, y, WHEEL_R], [WHEEL_R, WHEEL_W / 2, WHEEL_R], tyre);
+          put(MESH.meshes.wheel, [wx, y + sy * 0.02, WHEEL_R], [WHEEL_R * 0.56, WHEEL_W / 2, WHEEL_R * 0.56], hub);
         }
+        const podCol = hexRgba(j.liv.pod, 1);
+        for (const [a, c, w, h] of s.pods) put(MESH.meshes.box, [(a + c) / 2, 0, top + (s.crown || 0.05) + h / 2 - 0.09], [(c - a) / 2, w / 2, h / 2 + 0.09], podCol);
+        if (s.front) for (const sy of [1, -1]) {
+          put(MESH.meshes.box, [s.x1 - 0.42, sy * (s.W / 2 + 0.2), s.z0 + 1.75], [0.07, 0.1, 0.22], dark);
+          put(MESH.meshes.box, [s.x1 - 0.5, sy * (s.W / 2 + 0.08), s.z0 + 1.95], [0.03, 0.14, 0.03], dark);
+        }
+      });
+      if (s.front) {
         if (j.sign) {
           const dd = s.bands.length > 1, zc = dd ? s.z0 + (s.bands[0][1] + s.bands[1][0]) / 2 : top - 0.42;
           const waist = s.z0 + 1.0, lean = s.rake * Math.min(1, Math.max(0, (zc - 0.18 - waist) / (top - waist)));
@@ -3145,7 +3192,7 @@
           M.dirty = true; startLoop();
         }
       },
-      onRemove() { MESH.prog = null; MESH.textures.clear(); MESH.signs.clear(); MESH.meshes = {}; },
+      onRemove() { MESH.prog = null; MESH.textures.clear(); MESH.signs.clear(); MESH.meshes = {}; MESH.baked.clear(); },
     };
   }
 
@@ -3445,10 +3492,18 @@
     if (known) placeUser(center[1], center[0]);
 
     map.on('click', onMapClick);
+    let hoverPt = null; // hit-test at most once per frame, at the latest pointer position
     map.on('mousemove', e => {
-      const layers = ['sb-bus-label', 'sb-bus-parts', 'sb-stops-icon', 'sb-stops-dot'].filter(l => map.getLayer(l));
-      map.getCanvas().style.cursor = (map.queryRenderedFeatures(e.point, { layers }).length || meshBusAt(e.point)) ? 'pointer' : '';
+      const queued = hoverPt;
+      hoverPt = e.point;
+      if (!queued) requestAnimationFrame(updateHover);
     });
+    const updateHover = () => {
+      const pt = hoverPt;
+      hoverPt = null;
+      const layers = ['sb-bus-label', 'sb-bus-parts', 'sb-stops-icon', 'sb-stops-dot'].filter(l => map.getLayer(l));
+      map.getCanvas().style.cursor = (map.queryRenderedFeatures(pt, { layers }).length || meshBusAt(pt)) ? 'pointer' : '';
+    };
     map.on('dragstart', () => { M.userMoved = true; });
     map.on('zoom', () => { M.dirty = true; startLoop(); });
     map.on('moveend', () => { updateHud(); M.dirty = true; startLoop(); if (M.open) { schedulePoll(900); scheduleRoads(); } });

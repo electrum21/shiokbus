@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>shiokbus</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🚌%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://lta-proxy-worker.shiokbus.workers.dev" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="assets/leaflet.css"/>
 <link rel="stylesheet" href="styles.css?v=20261115b" />
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -68,7 +70,7 @@
       </div>
       <div id="mrt-map-zoom-wrap" style="height:75vw;max-height:440px;overflow:hidden;position:relative;touch-action:none;cursor:grab;border-radius:12px;margin:0 14px 12px;background:#e8f0f8">
         <div id="mrt-map-inner" style="position:absolute;top:0;left:0;width:100%;height:100%;transform-origin:center center">
-          <img src="assets/mrt-map.png" id="mrt-map-img" style="width:100%;height:100%;object-fit:contain;display:block;user-select:none;-webkit-user-drag:none;pointer-events:none" draggable="false">
+          <img data-src="assets/mrt-map.png" id="mrt-map-img" style="width:100%;height:100%;object-fit:contain;display:block;user-select:none;-webkit-user-drag:none;pointer-events:none" draggable="false">
           <div id="mrt-hotspots" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none"></div>
         </div>
       </div>
@@ -202,7 +204,7 @@
       </div>
       <div id="plan-results" style="margin-top:16px"></div>
     </div>
-    <div id="mode-map" style="display:none">
+    <div id="mode-map" data-script="scripts/map3d.js?v=20261223a" style="display:none">
       <div id="map3d-wrap">
         <div id="map3d-canvas"></div>
         <div id="map3d-hud">Loading map…</div>
@@ -323,8 +325,7 @@
 <script src="scripts/campus.js?v=20261115b"></script>
 <script src="scripts/ntu.js?v=20261115b"></script>
 <script src="scripts/nus.js?v=20261115b"></script>
-<script src="scripts/app.js?v=20261115b"></script>
-<script src="scripts/map3d.js?v=20261115b"></script>
+<script src="scripts/app.js?v=20261223a"></script>
 <script src="scripts/leaflet.js"></script>
 
 </body>

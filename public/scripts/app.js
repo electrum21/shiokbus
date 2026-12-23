@@ -409,6 +409,8 @@ function toggleMrtMap() { _mrtOpen ? closeMrtMap() : openMrtMap(); }
 
 function openMrtMap() {
   _mrtOpen = true;
+  const img = document.getElementById('mrt-map-img');
+  if (img && !img.getAttribute('src')) img.src = img.dataset.src; // downloaded on first open; init()'s load handler fits the hotspots
   document.getElementById('mrt-map-panel').style.maxHeight = '9999px';
   document.getElementById('mrt-map-btn').style.borderColor = 'var(--cyan)';
   document.getElementById('mrt-map-btn').style.color = 'var(--cyan)';
@@ -457,7 +459,7 @@ function _mrtApply() {
 
     const img = document.getElementById('mrt-map-img');
     if (img) {
-      if (img.complete) _mrtFitHotspots();
+      if (img.complete && img.naturalWidth) _mrtFitHotspots();
       else img.addEventListener('load', _mrtFitHotspots, { once: true });
     }
     window.addEventListener('resize', () => { if (_mrtOpen) _mrtApply(); });
@@ -918,6 +920,25 @@ function switchTab(tab) {
   if (favTab) favTab.classList.toggle('active', tab==='favs');
   closeUnified();
   if (window.map3d) window.map3d.onTab(tab);
+  else if (tab === 'map') loadMap3d();
+}
+
+// map3d.js is only needed on the Map tab, so it is fetched the first time that tab is opened.
+let _map3dLoading = false;
+function loadMap3d() {
+  if (_map3dLoading) return;
+  _map3dLoading = true;
+  const hud = document.getElementById('map3d-hud');
+  if (hud) hud.textContent = 'Loading map…';
+  const js = document.createElement('script');
+  js.src = document.getElementById('mode-map').dataset.script;
+  js.onload = () => window.map3d?.onTab(currentTab); // the user may have switched tabs meanwhile
+  js.onerror = () => {
+    _map3dLoading = false; // opening the tab again retries
+    js.remove();
+    if (hud) hud.textContent = 'Map could not be loaded. Open the Map tab again to retry.';
+  };
+  document.head.appendChild(js);
 }
 
 // ── STOP CODE SEARCH ──
@@ -998,6 +1019,9 @@ function allServiceNumbersSorted() {
 // bus service below the service search bar. Pass a filter string to narrow
 // the list down to services whose number starts with it (used while typing
 // in the search bar); omit it (or pass '') to show every service.
+// Startup calls this once per data source, so an unchanged list is not rebuilt.
+let _browseKey = null;
+let _privateInjects = 0; // bumped when injectPrivateIntoServices() edits ALL_SERVICES in place
 function renderServiceBrowseList(filter) {
   const box = document.getElementById('svc-browse-list');
   if (!box) return;
@@ -1005,8 +1029,11 @@ function renderServiceBrowseList(filter) {
     box.innerHTML = `<div class="svc-browse-empty"><i class="fa-solid fa-spinner fa-spin"></i> Loading services…</div>`;
     return;
   }
-  let svcNos = allServiceNumbersSorted();
   const val = (filter || '').trim().toUpperCase();
+  const key = [ALL_SERVICES, ALL_STOPS, LOOP_SVC_MIDPOINTS, DUAL_LOOP_SVCS, _privateInjects, val];
+  if (_browseKey && key.every((v, i) => v === _browseKey[i])) return;
+  _browseKey = key;
+  let svcNos = allServiceNumbersSorted();
   if (val) svcNos = svcNos.filter(svcNo => svcNo.toUpperCase().startsWith(val));
 
   const header = document.querySelector('.svc-browse-title');
@@ -2190,8 +2217,13 @@ function setNearMeSub(text) {
   if (el) el.textContent = text;
 }
 
+// Callers that arrive while a download is running share it instead of starting another.
+let _stopsLoading = null, _servicesLoading = null;
 async function fetchAllStops() {
   if (ALL_STOPS) return ALL_STOPS;
+  return _stopsLoading ||= _loadAllStops().finally(() => { _stopsLoading = null; });
+}
+async function _loadAllStops() {
   try {
     const cached = localStorage.getItem('shiokbus_stops');
     if (cached) { ALL_STOPS = JSON.parse(cached); return ALL_STOPS; }
@@ -2199,8 +2231,9 @@ async function fetchAllStops() {
   setNearMeSub('Loading stop database…');
   const res = await fetch(`${PROXY_URL}?endpoint=static&file=stops.json`, { headers: await getProxyHeaders() });
   if (!res.ok) throw new Error('Failed to load stops.');
-  ALL_STOPS = await res.json();
-  try { localStorage.setItem('shiokbus_stops', JSON.stringify(ALL_STOPS)); } catch(e) {}
+  const text = await res.text();
+  ALL_STOPS = JSON.parse(text);
+  try { localStorage.setItem('shiokbus_stops', text); } catch(e) {}
   if (PRIVATE_SERVICES) injectPrivateIntoStops();
   setNearMeSub(`${ALL_STOPS.length.toLocaleString()} stops loaded`);
   return ALL_STOPS;
@@ -2537,6 +2570,7 @@ async function fetchPBSServices() {
 // gets the generic "private" navy treatment.
 function injectPrivateIntoServices() {
   if (!PRIVATE_SERVICES || !ALL_SERVICES) return;
+  _privateInjects++;
   PRIVATE_STOP_INDEX = {}; ntuResetIndex(); nusResetIndex(); // rebuild indexes on each injection
   for (const [key, svc] of Object.entries(PRIVATE_SERVICES)) {
     for (const [dirKey, dir] of Object.entries(svc.Directions)) {
@@ -2624,14 +2658,18 @@ function injectPrivateIntoStops() {
 
 async function fetchAllServices() {
   if (ALL_SERVICES) return ALL_SERVICES;
+  return _servicesLoading ||= _loadAllServices().finally(() => { _servicesLoading = null; });
+}
+async function _loadAllServices() {
   try {
     const cached = localStorage.getItem('shiokbus_services');
     if (cached) { ALL_SERVICES = indexServices(JSON.parse(cached)); return ALL_SERVICES; }
   } catch(e) {}
   const res = await fetch(`${PROXY_URL}?endpoint=static&file=bus-services.json`, { headers: await getProxyHeaders() });
   if (!res.ok) throw new Error('Failed to load services.');
-  const raw = await res.json();
-  try { localStorage.setItem('shiokbus_services', JSON.stringify(raw)); } catch(e) {}
+  const text = await res.text();
+  const raw = JSON.parse(text);
+  try { localStorage.setItem('shiokbus_services', text); } catch(e) {}
   ALL_SERVICES = indexServices(raw);
   if (PRIVATE_SERVICES) injectPrivateIntoServices();
   return ALL_SERVICES;
