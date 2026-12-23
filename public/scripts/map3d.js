@@ -43,6 +43,7 @@
   const esc = s => (typeof escapeHtml === 'function' ? escapeHtml(String(s ?? '')) : String(s ?? ''));
   const toRad = d => d * Math.PI / 180;
 
+  // Flat-earth approximation of distMetres(): cheaper, and exact enough at city scale for per-frame use.
   function metres(lat1, lng1, lat2, lng2) {
     const x = toRad(lng2 - lng1) * Math.cos(toRad((lat1 + lat2) / 2)), y = toRad(lat2 - lat1);
     return Math.sqrt(x * x + y * y) * 6371000;

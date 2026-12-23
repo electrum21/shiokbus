@@ -5,3 +5,43 @@
 function logError(where, err) {
   console.warn(`[shiokbus] ${where}:`, err);
 }
+
+// "7:05 pm" as (7, 5, 'pm') → minutes since midnight. mm may be missing ("7pm").
+function parse12h(hh, mm, ampm) {
+  let hrs = parseInt(hh);
+  if (ampm.toLowerCase() === 'pm' && hrs !== 12) hrs += 12;
+  if (ampm.toLowerCase() === 'am' && hrs === 12) hrs = 0;
+  return hrs * 60 + parseInt(mm || 0);
+}
+
+// Haversine distance between two lat/lng coordinates, in metres.
+// Accurate enough for the short inter-stop distances we're dealing with.
+function distMetres(lat1,lng1,lat2,lng2) {
+  const R=6371000, φ1=lat1*Math.PI/180, φ2=lat2*Math.PI/180;
+  const dφ=(lat2-lat1)*Math.PI/180, dλ=(lng2-lng1)*Math.PI/180;
+  const a=Math.sin(dφ/2)**2+Math.cos(φ1)*Math.cos(φ2)*Math.sin(dλ/2)**2;
+  return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+}
+
+// ── HTML ESCAPING ──
+// Sanitise any external-origin string before injecting into innerHTML.
+function escapeHtml(str) {
+  if (!str) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function minsFrom(iso) {
+  const d = Math.floor((new Date(iso) - Date.now()) / 60000);
+  return d < -1 ? -1 : d; // -1 = already departed, 0 = arriving/just arrived, >0 = minutes away
+}
+function toast(msg, duration=2800) {
+  const t=document.createElement('div');
+  t.className='toast'; t.innerHTML=msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(),duration);
+}

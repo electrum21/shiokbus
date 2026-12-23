@@ -1276,15 +1276,6 @@ function bearingBetween(lat1, lng1, lat2, lng2) {
   return (b+360)%360;
 }
 
-// Haversine distance between two lat/lng coordinates, in metres.
-// Accurate enough for the short inter-stop distances we're dealing with.
-function distMetres(lat1,lng1,lat2,lng2) {
-  const R=6371000, φ1=lat1*Math.PI/180, φ2=lat2*Math.PI/180;
-  const dφ=(lat2-lat1)*Math.PI/180, dλ=(lng2-lng1)*Math.PI/180;
-  const a=Math.sin(dφ/2)**2+Math.cos(φ1)*Math.cos(φ2)*Math.sin(dλ/2)**2;
-  return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
-}
-
 // The core seat recommendation engine. Walks every consecutive stop pair along
 // the route, computes the road bearing between them, then works out the sun's
 // position at the estimated time the bus will be on that segment (accounting for
@@ -2724,7 +2715,7 @@ async function findNearby() {
   // Compute distances and sort
   const withDist = stops.filter(s => Number.isFinite(parseFloat(s.Latitude)) && parseFloat(s.Latitude) !== 0).map(s => ({
     ...s,
-    dist: haversine(userLat, userLng, parseFloat(s.Latitude), parseFloat(s.Longitude))
+    dist: distMetres(userLat, userLng, parseFloat(s.Latitude), parseFloat(s.Longitude))
   }));
   withDist.sort((a,b) => a.dist - b.dist);
   const top10 = withDist.slice(0, 10);
@@ -2733,15 +2724,6 @@ async function findNearby() {
   if (sub) sub.textContent = `${stops.length.toLocaleString()} stops searched`;
 
   renderNearby(top10);
-}
-
-function haversine(lat1, lng1, lat2, lng2) {
-  const R = 6371000; // metres
-  const φ1 = lat1*Math.PI/180, φ2 = lat2*Math.PI/180;
-  const dφ = (lat2-lat1)*Math.PI/180;
-  const dλ = (lng2-lng1)*Math.PI/180;
-  const a = Math.sin(dφ/2)**2 + Math.cos(φ1)*Math.cos(φ2)*Math.sin(dλ/2)**2;
-  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
 }
 
 function renderNearby(stops) {
@@ -2887,15 +2869,8 @@ function isServiceOperatingNow(operatingHours, dayOnly = false) {
   // ── Time window detection ────────────────────────────────────────────────
   const timeRange = h.match(/(\d+)(?::(\d+))?\s*(am|pm)\s*[-–to]+\s*(\d+)(?::(\d+))?\s*(am|pm)/i);
   if (timeRange) {
-    const toMins = (hh, mm, ampm) => {
-      let hrs = parseInt(hh);
-      const mins = parseInt(mm || 0);
-      if (ampm.toLowerCase() === 'pm' && hrs !== 12) hrs += 12;
-      if (ampm.toLowerCase() === 'am' && hrs === 12) hrs = 0;
-      return hrs * 60 + mins;
-    };
-    const startMins = toMins(timeRange[1], timeRange[2], timeRange[3]);
-    let   endMins   = toMins(timeRange[4], timeRange[5], timeRange[6]);
+    const startMins = parse12h(timeRange[1], timeRange[2], timeRange[3]);
+    let   endMins   = parse12h(timeRange[4], timeRange[5], timeRange[6]);
     if (endMins < startMins) endMins += 24 * 60; // past-midnight end
     const nowAdj = nowMins < startMins ? nowMins + 24 * 60 : nowMins;
     // Allow showing 45 min before service starts so commuters can plan ahead
@@ -2905,14 +2880,7 @@ function isServiceOperatingNow(operatingHours, dayOnly = false) {
   // "One trip at X.XXam/pm" — only show within 30 min before departure
   const oneTrip = h.match(/one trip at (\d+)(?:[.:](\d+))?\s*(am|pm)/i);
   if (oneTrip) {
-    const toMins = (hh, mm, ampm) => {
-      let hrs = parseInt(hh);
-      const mins = parseInt(mm || 0);
-      if (ampm.toLowerCase() === 'pm' && hrs !== 12) hrs += 12;
-      if (ampm.toLowerCase() === 'am' && hrs === 12) hrs = 0;
-      return hrs * 60 + mins;
-    };
-    const tripMins = toMins(oneTrip[1], oneTrip[2], oneTrip[3]);
+    const tripMins = parse12h(oneTrip[1], oneTrip[2], oneTrip[3]);
     // Show only 45 min before until 10 min after trip time
     if (nowMins < tripMins - 45 || nowMins > tripMins + 10) return false;
   }
@@ -2948,14 +2916,8 @@ function synthesisePrivateArrivals(privateSvc, dir, stopOffset = 0) {
   const hoursMatch = hours.match(/(\d+)(?::(\d+))?\s*(am|pm)\s*[-–]\s*(\d+)(?::(\d+))?\s*(am|pm)/i);
   let startMins = 7 * 60, endMins = 24 * 60 + 10;
   if (hoursMatch) {
-    const toMins = (h, m, ampm) => {
-      let hrs = parseInt(h); const mins = parseInt(m || 0);
-      if (ampm.toLowerCase() === 'pm' && hrs !== 12) hrs += 12;
-      if (ampm.toLowerCase() === 'am' && hrs === 12) hrs = 0;
-      return hrs * 60 + mins;
-    };
-    startMins = toMins(hoursMatch[1], hoursMatch[2], hoursMatch[3]);
-    endMins   = toMins(hoursMatch[4], hoursMatch[5], hoursMatch[6]);
+    startMins = parse12h(hoursMatch[1], hoursMatch[2], hoursMatch[3]);
+    endMins   = parse12h(hoursMatch[4], hoursMatch[5], hoursMatch[6]);
     if (endMins < startMins) endMins += 24 * 60;
   }
   const now = new Date();
@@ -3462,15 +3424,8 @@ function buildSinglePrivateRow(code, stopEntry) {
     const hoursMatch = hours.match(/(\d+)(?::(\d+))?\s*(am|pm)\s*[-–]\s*(\d+)(?::(\d+))?\s*(am|pm)/i);
     let startMins = 7 * 60, endMins = 24 * 60 + 10; // fallback: 7am–12:10am
     if (hoursMatch) {
-      const toMins = (h, m, ampm) => {
-        let hrs = parseInt(h);
-        const mins = parseInt(m || 0);
-        if (ampm.toLowerCase() === 'pm' && hrs !== 12) hrs += 12;
-        if (ampm.toLowerCase() === 'am' && hrs === 12) hrs = 0;
-        return hrs * 60 + mins;
-      };
-      startMins = toMins(hoursMatch[1], hoursMatch[2], hoursMatch[3]);
-      endMins   = toMins(hoursMatch[4], hoursMatch[5], hoursMatch[6]);
+      startMins = parse12h(hoursMatch[1], hoursMatch[2], hoursMatch[3]);
+      endMins   = parse12h(hoursMatch[4], hoursMatch[5], hoursMatch[6]);
       // Handle past-midnight end (e.g. 12:10am = 10 mins past midnight = 1450 mins from day start if > start)
       if (endMins < startMins) endMins += 24 * 60;
     }
@@ -4418,28 +4373,6 @@ function stopLabel(name, showPills = false) {
 try { if (localStorage.getItem('shiokbus_theme') === 'light') { document.body.classList.add('light'); } } catch(e) { logError('restoring theme', e); }
 // Restore alert banner setting
 try { if (localStorage.getItem('shiokbus_alert_banner') === 'off') alertBannerEnabled = false; } catch(e) { logError('restoring alert setting', e); }
-// ── HTML ESCAPING ──
-// Sanitise any external-origin string before injecting into innerHTML.
-function escapeHtml(str) {
-  if (!str) return '';
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-function minsFrom(iso) {
-  const d = Math.floor((new Date(iso) - Date.now()) / 60000);
-  return d < -1 ? -1 : d; // -1 = already departed, 0 = arriving/just arrived, >0 = minutes away
-}
-function toast(msg, duration=2800) {
-  const t=document.createElement('div');
-  t.className='toast'; t.innerHTML=msg;
-  document.body.appendChild(t);
-  setTimeout(()=>t.remove(),duration);
-}
 // ── JOURNEY PLANNER ──
 let planFromCode = null, planToCode = null;
 let planFromHighlight = -1, planToHighlight = -1;
@@ -4475,7 +4408,7 @@ function selectGlobalNearestStop(which) {
     if (!ALL_STOPS) { toast('Stop data not loaded yet'); return; }
     let nearest = null, minDist = Infinity;
     ALL_STOPS.forEach(s => {
-      const d = haversine(lat, lng, parseFloat(s.Latitude), parseFloat(s.Longitude));
+      const d = distMetres(lat, lng, parseFloat(s.Latitude), parseFloat(s.Longitude));
       if (d < minDist) { minDist = d; nearest = s; }
     });
     if (!nearest) return;
