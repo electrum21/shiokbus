@@ -336,6 +336,13 @@ function renderServiceBrowseList(filter) {
 function onServiceInput() {
   const val = document.getElementById('serviceInput').value.trim().toUpperCase().replace(/^(\d+)E$/, '$1e');
   closeServiceDropdown();
+  // Editing the number after a search starts a new one: put away the old route, which was covering the list
+  const results = document.getElementById('results-service');
+  if (results.innerHTML) {
+    _svcReq++;
+    results.innerHTML = '';
+    setServiceBrowseVisible(true);
+  }
   renderServiceBrowseList(val);
 }
 

@@ -112,3 +112,20 @@ test('a planned journey keeps the banner for its own line only', async () => {
   assert.equal(app.run('alertsForLines(new Set([mrtLineName("NS16").abbr])).length'), 1);
   assert.equal(app.run('alertsForLines(new Set([mrtLineName("DT10").abbr])).length'), 0);
 });
+
+test('typing after a service search brings the list of services back', () => {
+  const app = loadApp();
+  app.run(`
+    var out = {}, header = { style: {} };
+    document.getElementById = id => (out[id] ||= { style: {}, value: '', innerHTML: '' });
+    document.querySelector = () => header;
+    ALL_SERVICES = indexServices([{ ServiceNo: '961', Direction: 1, Operator: 'SMRT' }, { ServiceNo: '14', Direction: 1, Operator: 'SBST' }]);
+    setServiceBrowseVisible(false);
+    out['results-service'] = { style: {}, innerHTML: 'route of 961' };
+    out.serviceInput = { value: '1' };
+    onServiceInput();
+  `);
+  assert.equal(app.run(`out['svc-browse-list'].style.display`), '');
+  assert.match(app.run(`out['svc-browse-list'].innerHTML`), /selectService\('14'\)/);
+  assert.equal(app.run(`out['results-service'].innerHTML`), '');
+});
