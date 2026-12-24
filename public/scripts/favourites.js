@@ -54,7 +54,7 @@ function renderFavourites() {
     }
     const news = newsFavLine(f);
     const info = f.type === 'service' && (ALL_SERVICES?.[normalizeServiceNo(f.id) + '-1'] || ALL_SERVICES?.[normalizeServiceNo(f.id) + '-2']);
-    const plate = f.type === 'service' ? `<span class="svc-drop-num ${opClass(info?.Operator || '', !!info?._isPrivate)}">${escapeHtml(formatSvcNo(f.name))}</span>` : '';
+    const plate = f.type === 'service' ? `<span class="svc-drop-num ${opClass(info?.Operator || '', !!info?._isPrivate)}" style="${info ? campusPillStyle(info) : ''}">${escapeHtml(formatSvcNo(f.name))}</span>` : '';
     return `<div class="fav-card" data-key="${key}" draggable="true">
       ${plate}
       <div class="fav-card-text">

@@ -56,9 +56,9 @@ window.addEventListener('DOMContentLoaded', () => {
   if (ALL_SERVICES) renderServiceBrowseList();
   const svcPreload = ALL_SERVICES ? Promise.resolve(ALL_SERVICES) : fetchAllServices().catch(e => logError('loading services', e));
   const stopsPreload = ALL_STOPS ? Promise.resolve(ALL_STOPS) : fetchAllStops().catch(e => logError('loading stops', e));
-  Promise.resolve(svcPreload).then(() => { renderServiceBrowseList(); if (currentTab === 'news') renderNews(); renderMyBuses(); }); // all use operator colours
+  Promise.resolve(svcPreload).then(() => { renderServiceBrowseList(); renderFavourites(); if (currentTab === 'news') renderNews(); renderMyBuses(); }); // all use operator colours
   Promise.resolve(stopsPreload).then(() => { renderInterchanges(); renderServiceBrowseList(); renderMyBuses(); });
-  const pbsPreload = fetchPBSServices().then(() => renderServiceBrowseList()).catch(e => logError('loading private services', e));
+  const pbsPreload = fetchPBSServices().then(() => { renderServiceBrowseList(); renderFavourites(); }).catch(e => logError('loading private services', e));
   loadMrtData().then(() => {
     startTrainAlertPolling();
     // Re-render stop title pills if a stop is currently displayed
