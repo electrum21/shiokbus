@@ -47,3 +47,22 @@ test('a stop missing from LTA\'s list has a name, until LTA gives it one', () =>
   assert.equal(app.run(`stopName('02099')`), 'Marina Ctr Ter');
   assert.equal(app.run(`stopName('99999')`), null);
 });
+
+test('loops not in the turnaround list go out to the road LTA names, then home', async () => {
+  const route = ['46009', '1', '2', '3', '4', '5', '46008'].map((BusStopCode, i) => ({ BusStopCode, StopSequence: i + 1, Direction: 1 }));
+  app.run(`
+    document.querySelectorAll = () => [];
+    ALL_SERVICES['912A-1'] = { ServiceNo: '912A', OriginCode: '46009', DestinationCode: '46008', LoopDesc: 'Woodlands Ave 7' };
+    ALL_STOPS = [['46009', 'Woodlands Int', 'Woodlands Sq'], ['46008', 'Woodlands Int', 'Woodlands Sq'], ['2', 'B', 'Woodlands Ave 7'], ['3', 'C', 'Woodlands Ave 7']]
+      .map(([BusStopCode, Description, RoadName]) => ({ BusStopCode, Description, RoadName }));
+    fetchBusRoute = async () => ${JSON.stringify(route)};
+  `);
+  const label = stop => { const l = app.run(`getLoopDestLabel('912A', '${stop}')`); return `${l.from} > ${l.to}`; };
+  label('1'); // loads the route
+  await new Promise(r => setImmediate(r));
+  assert.equal(label('46009'), 'Woodlands Int > Woodlands Ave 7');
+  assert.equal(label('46008'), 'Woodlands Int > Woodlands Ave 7');
+  assert.equal(label('1'), 'Woodlands Int > Woodlands Ave 7');
+  assert.equal(label('5'), 'Woodlands Ave 7 > Woodlands Int');
+  assert.equal(app.run(`loopInfo('14')`), null);
+});

@@ -477,7 +477,7 @@ function render(code, data) {
     // For normal services, use live arrival origin/destination.
     const svcNormKey = normalizeServiceNo(s.ServiceNo.replace(/^0+/, '').toUpperCase());
     const isDualLoopSvc = svcNormKey in DUAL_LOOP_SVCS;
-    const isLoopSvc  = !isDualLoopSvc && (svcNormKey in LOOP_SVC_MIDPOINTS);
+    const isLoopSvc  = !isDualLoopSvc && !!loopInfo(svcNormKey);
     let originName, destName, dir = null;
     if (isDualLoopSvc) {
       const loopLabels = getDualLoopDestLabel(svcNormKey, code);
@@ -496,7 +496,7 @@ function render(code, data) {
         dir = serviceDirection(s.ServiceNo, code, nb);
         svcInfo = dir === 1 ? svcD1 : svcD2;
       } else if (svcD1 && svcD1.OriginCode === svcD1.DestinationCode) {
-        // Loop service missing from LOOP_SVC_MIDPOINTS — just show terminal on both
+        // Starts and ends at the same place, and LTA names no turnaround — just show terminal on both
         originName = stopName(svcD1.OriginCode);
         destName   = stopName(svcD1.DestinationCode);
       } else {
