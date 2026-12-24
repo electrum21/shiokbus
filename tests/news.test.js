@@ -121,3 +121,12 @@ test('service pills use the operator colour, and stay plain for services LTA doe
   assert.match(app.run("newsChipHtml('858')"), /svc-drop-num op-tts/);
   assert.match(app.run("newsChipHtml('875')"), /class="news-chip"/);
 });
+
+test('an announcement whose poster could not be read refers to the poster', () => {
+  const app = load('2026-12-24T12:00:00+08:00');
+  const missing = (kind, services, stops) => app.run(`newsMissing(noticesFromLta(${JSON.stringify([{ id: 'x', kind, title: 't', from: '2026-12-30', services, stops, url: null }])}, [])[0])`);
+  assert.equal(missing('diversion', ['858'], undefined), 'See LTA Poster for the Stops Affected');
+  assert.equal(missing('stop', [], []), 'See LTA Poster for the Buses and Stops Affected');
+  assert.equal(missing('hours', ['6'], []), '');
+  assert.equal(app.run('newsMissing(NEWS.find(n => n.id.includes("early-trips")))'), '', 'written notices are left as they are');
+});

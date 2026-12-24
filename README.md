@@ -150,7 +150,7 @@ The full MRT and LRT map, with pinch and scroll to zoom. Tap a station to see it
 | Maps | Leaflet.js + OneMap tiles + OSRM road geometry |
 | Backend Proxy | Cloudflare Workers |
 | Static Data Storage | Cloudflare R2 |
-| Reading LTA posters | Cloudflare Workers AI (bus news only) |
+| Reading LTA posters | Cloudflare Workers AI (PDF to text) and plain rules, for bus news only |
 | Authentication | Firebase Auth (Google Sign-In) |
 | Database | Firestore (per-user favourites & order) |
 | Hosting | Firebase Hosting |
@@ -441,7 +441,7 @@ shiokbus/
 
 The News page combines three sources:
 
-- **`lta-news.json`** (automatic). The Worker reads LTA's public transport announcements page and publishes current and upcoming bus changes. Dates, titles and links come straight from LTA's tables; Workers AI finds the affected services and stops in the poster, and only what matches the poster text and LTA's route data is published. It needs a Workers AI binding named `AI`, and runs with the nightly sync and on any extra cron trigger. This relies on LTA's permission, as its website terms do not allow reuse without it.
+- **`lta-news.json`** (automatic). The Worker reads LTA's public transport announcements page and publishes current and upcoming bus changes. Dates, titles and links come straight from LTA's tables; plain rules find the affected services and stops in the poster's text, checked against LTA's route data. A Workers AI language model is only asked when the rules find no stops, and its answer is published only where the poster and route data confirm it. Some posters are drawings without text; the app then refers to the poster. It needs a Workers AI binding named `AI`, and runs with the nightly sync and on any extra cron trigger. This relies on LTA's permission, as its website terms do not allow reuse without it.
 - **`service-changes.json`** (automatic). After the nightly sync, the Worker compares LTA's route data with the previous night and records new services, withdrawn services and changed stops. The first night only stores a starting point.
 - **`public/assets/news.json`** (by hand, optional). To add something, or to replace an automatic item: set `poster` to the poster's file name.
 

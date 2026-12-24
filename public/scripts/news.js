@@ -83,7 +83,7 @@ const NEWS_LINK = 'https://www.lta.gov.sg/content/dam/';
 function noticesFromLta(items, written) {
   const replaced = new Set(written.map(n => n.poster).filter(Boolean));
   return items.filter(n => NEWS_KINDS[n.kind] && (n.from || n.dates?.length) && !replaced.has(n.url?.split('/').pop()))
-    .map(n => ({ ...n, detail: '', time: n.time?.replace(/\b(first|last) bus\b/gi, m => m.toLowerCase() === 'last bus' ? 'Last Bus' : 'First Bus'), services: (n.services || []).map(normalizeServiceNo), source: 'LTA Announcement',
+    .map(n => ({ ...n, detail: '', time: n.time?.replace(/\b(first|last) bus\b/gi, m => m.toLowerCase() === 'last bus' ? 'Last Bus' : 'First Bus'), services: (n.services || []).map(normalizeServiceNo), source: 'LTA Announcement', auto: true,
       stops: (n.stops || []).map(st => ({ ...st, services: st.services?.map(normalizeServiceNo) })),
       url: n.url?.startsWith(NEWS_LINK) ? n.url : null }));
 }
@@ -259,6 +259,13 @@ function newsChipHtml(s) {
   return `<button class="news-chip${colour}" onclick="openNewsService('${escapeHtml(svc)}')">${escapeHtml(formatSvcNo(s))}</button>`;
 }
 
+// Some posters are drawings that cannot be read automatically: say what is missing rather than leave it out silently
+function newsMissing(n) {
+  if (!n.auto) return '';
+  const what = [!n.services.length && 'Buses', ['diversion', 'stop'].includes(n.kind) && !n.stops.length && 'Stops'].filter(Boolean);
+  return what.length ? `See LTA Poster for the ${what.join(' and ')} Affected` : '';
+}
+
 function newsCardHtml(n) {
   const kind = NEWS_KINDS[n.kind];
   const rest = n.services.slice(NEWS_MAX_CHIPS);
@@ -270,6 +277,7 @@ function newsCardHtml(n) {
     ${favs.length ? `<div class="news-fav"><i class="fa-solid fa-star"></i> Affects Your Favourites: ${escapeHtml(favs.join(', '))}</div>` : ''}
     ${n.detail ? `<p>${escapeHtml(n.detail)}</p>` : ''}
     ${stops ? `<p>${escapeHtml(stops)}</p>` : ''}
+    ${newsMissing(n) ? `<p>${newsMissing(n)}</p>` : ''}
     ${n.kind === 'removed' ? '' : `<div class="news-chips">${n.services.slice(0, NEWS_MAX_CHIPS).map(newsChipHtml).join('')}</div>
     ${rest.length ? `<details><summary>Show ${rest.length} More Services</summary><div class="news-chips">${rest.map(newsChipHtml).join('')}</div></details>` : ''}`}
     <div class="news-source">Source: ${escapeHtml(n.source)} ${newsPosterLink(n)}</div>
