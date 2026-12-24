@@ -84,3 +84,18 @@ test('messages say what was saved or removed', () => {
   assert.match(app.run('toasts[0]'), /Added <b>Bus 14 at Prince George/);
   assert.match(app.run('toasts[1]'), /Removed <b>Bus 14 at Prince George/);
 });
+
+test('pinned buses show their type and how full they are, also when restored from the last visit', () => {
+  const app = loadApp({ now: NOW });
+  app.run(`
+    localStorage = { getItem: k => kept[k] ?? null, setItem: (k, v) => { kept[k] = v; }, removeItem() {} }; var kept = {};
+    PINS = [{ stop: '09048', svc: '14' }]; _pinsAt = Date.now();
+    _pinArrivals = { '09048': [{ ServiceNo: '14', NextBus: { EstimatedArrival: '${at(3)}', Type: 'DD', Load: 'LSD' }, NextBus2: { EstimatedArrival: '${at(9)}', Type: 'SD', Load: 'SEA' }, NextBus3: { EstimatedArrival: '' } }] };`);
+  const row = () => app.run('pinRowHtml(PINS[0])');
+  const before = row();
+  assert.match(before, /in 3 min, Double Deck, Limited Standing/);
+  assert.equal(before.match(/<svg/g).length, 2);
+  assert.ok(before.includes('#FF3333') && before.includes('var(--green)'));
+  app.run('savePinTimes(); _pinArrivals = {}; restorePinTimes()');
+  assert.equal(row(), before);
+});

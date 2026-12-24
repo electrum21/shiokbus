@@ -12,15 +12,16 @@ let _pinArrivals = {}; // stop code → its Services, from the last successful r
 let _pinsAt = 0, _pinsTried = 0, _pinsBusy = false, _pinsEditing = false, _pinsFailed = false;
 
 // The last times are kept on the device, for when the site is opened again with a weak signal and for offline.html,
-// which reads this too: { at, stops: { code: { name, buses: { svc: [time, …] } } } }
+// which reads this too: { at, stops: { code: { name, buses: { svc: [time, …] }, kinds: { svc: [[type, load], …] } } } }
 const PIN_TIMES_KEY = 'shiokbus_pin_times', PIN_TIMES_KEEP_MS = 60 * 60000;
 function savePinTimes() {
   const stops = {};
   for (const { stop, svc } of PINS) {
     const s = _pinArrivals[stop]?.find(x => x.ServiceNo === svc);
     if (!s) continue;
-    stops[stop] ||= { name: stopName(stop) || 'Stop ' + stop, buses: {} };
+    stops[stop] ||= { name: stopName(stop) || 'Stop ' + stop, buses: {}, kinds: {} };
     stops[stop].buses[svc] = busEtas(s);
+    stops[stop].kinds[svc] = nextBuses(s).map(b => [b.Type, b.Load]);
   }
   try { localStorage.setItem(PIN_TIMES_KEY, JSON.stringify({ at: _pinsAt, stops })); } catch(e) { logError('saving times', e); }
 }
@@ -28,9 +29,9 @@ function restorePinTimes() {
   try {
     const saved = JSON.parse(localStorage.getItem(PIN_TIMES_KEY));
     if (!saved || !(Date.now() - saved.at < PIN_TIMES_KEEP_MS)) return;
-    for (const [code, { buses }] of Object.entries(saved.stops)) {
+    for (const [code, { buses, kinds }] of Object.entries(saved.stops)) {
       _pinArrivals[code] = Object.entries(buses).map(([ServiceNo, times]) => {
-        const [NextBus, NextBus2, NextBus3] = times.map(EstimatedArrival => ({ EstimatedArrival }));
+        const [NextBus, NextBus2, NextBus3] = times.map((EstimatedArrival, i) => ({ EstimatedArrival, Type: kinds?.[ServiceNo]?.[i]?.[0], Load: kinds?.[ServiceNo]?.[i]?.[1] }));
         return { ServiceNo, NextBus, NextBus2, NextBus3 };
       });
     }
@@ -154,11 +155,13 @@ function showMyBuses() {
   pinsTick();
 }
 
+// The next buses of a pin as { mins, bus }, or null if its times have not been loaded
 function pinTimes(p) {
   const services = _pinArrivals[p.stop];
   if (!services) return null;
   const s = services.find(x => x.ServiceNo === p.svc);
-  return s ? busEtas(s).filter(t => Date.now() - new Date(t) < 90000).map(t => Math.max(0, minsFrom(t))) : []; // not those that have left
+  return s ? nextBuses(s).filter(b => Date.now() - new Date(b.EstimatedArrival) < 90000) // not those that have left
+    .map(bus => ({ mins: Math.max(0, minsFrom(bus.EstimatedArrival)), bus })) : [];
 }
 
 // Instead of times: why there are none
@@ -171,11 +174,11 @@ function pinStatus(p) {
 function pinRowHtml(p) {
   const times = pinTimes(p), skip = newsSkipHere(p.svc, p.stop);
   const info = ALL_SERVICES?.[normalizeServiceNo(p.svc) + '-1'] || ALL_SERVICES?.[normalizeServiceNo(p.svc) + '-2'];
-  const min = m => m <= 0 ? 'Arr' : m + ' min';
   const times_ = !times ? '<span class="pin-none">…</span>' : !times.length ? `<span class="pin-none">${pinStatus(p)}</span>`
-    : `<b>${min(times[0])}</b><span>${times.slice(1).map(min).join(', ')}</span>`;
+    : `<span class="bus-times">${times.map(({ mins, bus }, i) => busTimeHtml({ ...arrivalText(mins), icon: busIcon(bus) }, i)).join('')}</span>`;
+  const next = times?.[0], nextText = next ? `, ${[next.mins ? `in ${next.mins} min` : 'arriving', TYPE_TEXT[next.bus.Type], LOAD_TEXT[next.bus.Load]].filter(Boolean).join(', ')}` : '';
   return `<div class="pin-row">
-    <button class="pin-main" onclick="quickLoad('${p.stop}')" aria-label="Bus ${escapeHtml(p.svc)}, open stop">
+    <button class="pin-main" onclick="quickLoad('${p.stop}')" aria-label="Bus ${escapeHtml(p.svc)}${nextText}, open stop">
       <span class="svc-drop-num ${opClass(info?.Operator || '', false)}">${escapeHtml(formatSvcNo(normalizeServiceNo(p.svc)))}</span>
       <span class="pin-times">${times_}</span>
     </button>
@@ -250,8 +253,11 @@ const ALERT_POLL_MS = 20000, ALERT_MATCH_MS = 6 * 60000, ALERT_CHOICES = [2, 5, 
 let _alert = null; // { stop, svc, mins, eta, name, polledAt }
 let _alertAudio = null, _wakeLock = null;
 
+function nextBuses(service) {
+  return [service.NextBus, service.NextBus2, service.NextBus3].filter(b => b?.EstimatedArrival);
+}
 function busEtas(service) {
-  return [service.NextBus, service.NextBus2, service.NextBus3].map(b => b?.EstimatedArrival).filter(Boolean);
+  return nextBuses(service).map(b => b.EstimatedArrival);
 }
 // The time of the followed bus in a new list, or null if it is no longer there (passed, or dropped by LTA)
 function matchBus(etas, last) {

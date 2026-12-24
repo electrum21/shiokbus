@@ -4229,16 +4229,6 @@ body.light .news-poster {
   gap: 10px;
 }
 
-.pin-times b {
-  font-size: 19px;
-  min-width: 58px;
-}
-
-.pin-times span {
-  font-size: 13px;
-  color: var(--muted);
-}
-
 .pin-btn,
 .card-icon-btn {
   background: none;

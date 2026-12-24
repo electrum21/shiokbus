@@ -135,13 +135,12 @@ function renderInterchanges() {
 //   plate    { cls, style, text }      times   [{ mins, icon, tag }], mins as shown by arrivalText()
 //   from, to origin and destination in the pill    note   small line next to the times      actions, details   HTML for the open panel
 function busCardHtml({ id, attrs = '', svc, stop, dir = null, plate, to = '', from = '', times = [], note = '', actions = '', details = '' }) {
-  const time = (t, i) => `<span class="bus-time${i ? '' : ' first'}"><b>${t.value}</b><small>${t.unit}</small>${t.icon || ''}${t.tag ? `<small>${t.tag}</small>` : ''}</span>`;
   return `
     <div class="bus-card" ${attrs}>
       <div class="card-top">
         <button class="bus-num-col ${plate.cls}" style="${plate.style || ''}" onclick="goToService('${svc}', '${stop}'${dir ? `, ${dir}` : ''})" title="See the Route" aria-label="Bus ${plate.text}${to ? ` to ${to.replace(/↻ /g, '').replace('\n', ' and ')}` : ''}, see the route"><span class="bus-num-from">${from}</span><span class="bus-num${plate.text.length > 6 ? ' long' : ''}">${plate.text}</span><span class="bus-num-to">${to}</span></button>
         <button class="card-middle" onclick="togglePanel('${id}')" aria-expanded="false" aria-controls="sp${id}">
-          <span class="bus-times">${times.length ? times.map(time).join('') : '<span class="bus-time first"><b>—</b></span>'}${note ? `<span class="bus-note">${note}</span>` : ''}</span>
+          <span class="bus-times">${times.length ? times.map(busTimeHtml).join('') : '<span class="bus-time first"><b>—</b></span>'}${note ? `<span class="bus-note">${note}</span>` : ''}</span>
           <i class="fa-solid fa-chevron-down card-chevron"></i>
         </button>
       </div>
@@ -157,6 +156,16 @@ function busCardHtml({ id, attrs = '', svc, stop, dir = null, plate, to = '', fr
       </div></div>
     </div>`;
 }
+// One time in a row of times. The first one is large.
+function busTimeHtml(t, i) {
+  return `<span class="bus-time${i ? '' : ' first'}"><b>${t.value}</b><small>${t.unit}</small>${t.icon || ''}${t.tag ? `<small>${t.tag}</small>` : ''}</span>`;
+}
+// The type of a bus from LTA's live times, in the colour of how full it is
+const LOAD_COLOURS = { SEA: 'var(--green)', SDA: '#FF8C00', LSD: '#FF3333' };
+const LOAD_TEXT = { SEA: 'Seats Available', SDA: 'Standing Available', LSD: 'Limited Standing' };
+const TYPE_TEXT = { SD: 'Single Deck', DD: 'Double Deck', BD: 'Bendy' };
+function busIcon(bus) { return bus.Type ? busTypeIcon(bus.Type, true, LOAD_COLOURS[bus.Load] || 'var(--muted)') : ''; }
+
 // 0 → "Arr"; 4 → "4 min"
 function arrivalText(mins) { return mins <= 0 ? { value: 'Arr', unit: '' } : { value: mins, unit: 'min' }; }
 
@@ -494,10 +503,9 @@ function render(code, data) {
     const m1=minsFrom(nb.EstimatedArrival);
     const m2=nb2.EstimatedArrival ? minsFrom(nb2.EstimatedArrival) : null;
     const m3=nb3.EstimatedArrival ? minsFrom(nb3.EstimatedArrival) : null;
-    const loadColor = {SEA:'var(--green)', SDA:'#FF8C00', LSD:'#FF3333'};
     const _isDualForPill = normalizeServiceNo((s?.ServiceNo||'').replace(/^0+/,'').toUpperCase()) in DUAL_LOOP_SVCS;
     const times = [[m1,nb],[m2,nb2],[m3,nb3]].filter(([m]) => m !== null).map(([m, bus]) => ({
-      ...arrivalText(m), icon: busTypeIcon(bus.Type, true, loadColor[bus.Load] || 'var(--muted)'),
+      ...arrivalText(m), icon: busIcon(bus),
       tag: _isDualForPill ? dualLoopVisitLabel(s.ServiceNo, bus.VisitNumber) : '',
     }));
     const op = (s.Operator||'').toUpperCase();
