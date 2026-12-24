@@ -4250,8 +4250,23 @@ body.m3d-tab footer { padding-top: 12px; }
   text-align: left;
 }
 
-button.news-notice {
+.news-notice[role=button] {
   cursor: pointer;
+}
+
+.news-notice > span {
+  flex: 1;
+}
+
+.news-poster {
+  flex-shrink: 0;
+  color: var(--cyan);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+body.light .news-poster {
+  color: #007A90;
 }
 
 .news-notice > i {

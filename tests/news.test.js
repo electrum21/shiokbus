@@ -89,11 +89,27 @@ test('the News page needs an account, the notices do not', () => {
   assert.doesNotMatch(app.run('out["news-list"].innerHTML'), /news-card/);
   assert.equal(app.run('out["news-badge"].style.display'), 'none');
   assert.equal(app.run('newsForService("14").length'), 1);
-  assert.match(app.run('newsNoticeHtml(NEWS[0], "")'), /^<div/);
+  assert.match(app.run('newsNoticeHtml(NEWS[0], "")'), /^<div class="news-notice">/);
 
   app.run(`window._currentUser = { uid: 'u' }; updateNewsBadge();`);
   assert.equal(app.run('out["news-badge"].textContent'), 4);
   app.run('renderNews()');
   assert.match(app.run('out["news-list"].innerHTML'), /news-card/);
-  assert.match(app.run('newsNoticeHtml(NEWS[0], "")'), /^<button/);
+  assert.match(app.run('newsNoticeHtml(NEWS[0], "")'), /onclick="switchTab/);
+});
+
+test('announcements read by the Worker are shown with their poster, unless a written notice replaces them', () => {
+  const app = loadApp({ now: '2026-12-24T12:00:00+08:00' });
+  const base = 'https://www.lta.gov.sg/content/dam/ltagov/Interactive_map/pdf/';
+  const items = [
+    { id: 'a', kind: 'diversion', title: 'Party', dates: ['2026-12-24'], url: base + 'party.pdf', services: ['14'], source: 'LTA' },
+    { id: 'b', kind: 'route', title: 'Route Extension of Service 5', from: '2026-12-27', url: base + 'five.pdf', services: ['5'], source: 'LTA' },
+    { id: 'c', kind: 'stop', title: '<b>x</b>', from: '2026-12-27', url: 'javascript:alert(1)', services: [] },
+    { id: 'd', kind: 'unknown', title: 'x', from: '2026-12-27' }];
+  app.run(`var out = noticesFromLta(${JSON.stringify(items)}, [{ poster: 'party.pdf' }])`);
+  assert.equal(app.run('out.map(n => n.id).join()'), 'b,c');
+  assert.match(app.run('newsNoticeHtml(out[0], "")'), /href="https:\/\/www\.lta\.gov\.sg[^"]+five\.pdf"/);
+  assert.doesNotMatch(app.run('newsCardHtml(out[1])'), /javascript|<b>x/);
+  const change = [{ date: '2026-12-28', service: '5', kind: 'route', added: ['1'], removed: [] }];
+  assert.equal(app.run(`noticesFromChanges(${JSON.stringify(change)}, out).length`), 0, 'the announcement already covers it');
 });

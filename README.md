@@ -403,14 +403,16 @@ shiokbus/
 
 ### Bus news
 
-The News page combines two sources:
+The News page combines three sources:
 
+- **`lta-news.json`** (automatic). The Worker reads LTA's public transport announcements page and publishes current and upcoming bus changes. Dates, titles and links come straight from LTA's tables; Workers AI finds the affected services and stops in the poster, and only what matches the poster text and LTA's route data is published. It needs a Workers AI binding named `AI`, and runs with the nightly sync and on any extra cron trigger. This relies on LTA's permission, as its website terms do not allow reuse without it.
 - **`service-changes.json`** (automatic). After the nightly sync, the Worker compares LTA's route data with the previous night and records new services, withdrawn services and changed stops. The first night only stores a starting point.
-- **`public/assets/news.json`** (by hand). For changes announced in advance. Write entries in your own words: LTA's website terms do not allow its pages or posters to be copied, or linked to, without written permission.
+- **`public/assets/news.json`** (by hand, optional). To add something, or to replace an automatic item: set `poster` to the poster's file name.
 
 ```json
 {
   "id": "2027-01-24-858-gambas",
+  "poster": "Svc_858_temporary_amendment.pdf",
   "kind": "diversion",
   "title": "Service 858 diverted around Gambas Avenue",
   "detail": "One or two sentences on what changes.",
@@ -422,7 +424,7 @@ The News page combines two sources:
 }
 ```
 
-- `kind`: `new`, `route`, `diversion`, `stop`, `hours` or `removed`
+- `kind`: `new`, `service`, `route`, `diversion`, `stop`, `hours` or `removed`
 - When: `dates` for single days (`["2026-12-24", "2026-12-31"]`), `from` + `to` for a period, `from` + `ongoing` for a temporary change with no end date yet (replace with `to` when it ends), or only `from` for a permanent change. `time` is optional text such as `6pm to last bus`
 - `stops` is optional. `change` is `skipped`, `removed`, `added` or `moved` (which also needs `to`, the new location). Add `services` to a stop if only some of the services are affected there
 

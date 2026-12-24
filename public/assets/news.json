@@ -1,6 +1,7 @@
 [
   {
     "id": "2026-12-24-orchard-party",
+    "poster": "The_Great_Christmas_Eve_Street_Party_2026.pdf",
     "kind": "diversion",
     "title": "Orchard Road diversions on Christmas Eve",
     "detail": "Some buses skip stops around Orchard station during the Christmas Eve street party.",
@@ -16,6 +17,7 @@
   },
   {
     "id": "2026-12-24-early-trips",
+    "poster": "XmasNYEve_OpHrAdjustmentPM_20261224.pdf",
     "kind": "hours",
     "title": "Evening trips run early on Christmas Eve and New Year's Eve",
     "detail": "The usual evening trips leave around midday or in the afternoon instead, and there are none in the evening peak. Morning trips are unchanged.",
@@ -25,6 +27,7 @@
   },
   {
     "id": "2026-12-24-late-buses",
+    "poster": "XmasNYEve_OpHrExtension_20261224.pdf",
     "kind": "hours",
     "title": "Later last buses on Christmas Eve and New Year's Eve",
     "detail": "These services run past midnight from their interchanges, to connect with later trains.",
@@ -34,6 +37,7 @@
   },
   {
     "id": "2026-12-27-nanyang-drive",
+    "poster": "Additional_Bus_Stop_for_Services_179_179A_and_179B.pdf",
     "kind": "stop",
     "title": "New stop on Nanyang Drive for 179, 179A and 179B",
     "detail": "The new stop is at the School of Biological Sciences in NTU.",
@@ -46,6 +50,7 @@
   },
   {
     "id": "2027-01-24-858-gambas",
+    "poster": "Svc_858_temporary_amendment.pdf",
     "kind": "diversion",
     "title": "Service 858 diverted around Gambas Avenue",
     "detail": "Part of Gambas Avenue closes for North-South Corridor works, so 858 runs through Woodlands Crescent and Woodlands Rise instead.",

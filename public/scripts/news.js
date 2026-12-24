@@ -1,14 +1,16 @@
 // news.js: Upcoming and recent bus changes. The News page needs a signed-in account; notices on service and stop
 // pages are for everyone.
 // ── NEWS ──
-// Two sources: assets/news.json, written by hand for changes announced in advance (format in the README), and
-// service-changes.json from the Worker, which compares LTA's route data every night and lists what changed.
+// Three sources, the first two from the Worker: lta-news.json (LTA's announcements page, read several times a day),
+// service-changes.json (what changed overnight in LTA's route data), and assets/news.json, which is written by hand
+// to add something or to replace an LTA item with better wording (format in the README).
 const NEWS_AHEAD_DAYS = 14;  // service, stop and favourite notices start this many days before a change
 const NEWS_AFTER_DAYS = 7;   // and permanent changes stay on them this long afterwards
 const NEWS_RECENT_DAYS = 30; // how long finished items stay on the News page
 const NEWS_MAX_CHIPS = 15;
 const NEWS_KINDS = {
   new:       { label: 'New service', icon: 'fa-plus' },
+  service:   { label: 'Service change', icon: 'fa-bus' },
   route:     { label: 'Route change', icon: 'fa-route' },
   diversion: { label: 'Diversion', icon: 'fa-diamond-turn-right' },
   stop:      { label: 'Bus stops', icon: 'fa-sign-hanging' },
@@ -17,6 +19,7 @@ const NEWS_KINDS = {
 };
 const NEWS_SEEN_KEY = 'shiokbus_news_seen';
 let NEWS = null; // null until loaded, and if loading failed
+let NEWS_CHECKED = null; // when the Worker last read LTA's page
 let _newsLoading = null, _newsLoadedAt = 0;
 
 // ── DATES ("YYYY-MM-DD") ──
@@ -74,7 +77,18 @@ function newsIsNear(n, today = newsToday()) {
 // ── LOADING ──
 function newsStopName(st) { return st.name || stopByCode(st.code)?.Description || `stop ${st.code}`; }
 
-// Turns the Worker's nightly list into notices. Changes a hand-written notice already explains are left out, and
+const NEWS_LINK = 'https://www.lta.gov.sg/content/dam/';
+
+// Announcements from the Worker, without any that a hand-written notice (with the same `poster` file name) replaces.
+function noticesFromLta(items, written) {
+  const replaced = new Set(written.map(n => n.poster).filter(Boolean));
+  return items.filter(n => NEWS_KINDS[n.kind] && (n.from || n.dates?.length) && !replaced.has(n.url?.split('/').pop()))
+    .map(n => ({ ...n, detail: '', services: (n.services || []).map(normalizeServiceNo), source: 'LTA announcement',
+      stops: (n.stops || []).map(st => ({ ...st, services: st.services?.map(normalizeServiceNo) })),
+      url: n.url?.startsWith(NEWS_LINK) ? n.url : null }));
+}
+
+// Turns the Worker's nightly list into notices. Changes that an announcement already explains are left out, and
 // services whose stops changed in the same way are shown together.
 function noticesFromChanges(changes, written) {
   const lasting = written.filter(n => n.from && !n.to);
@@ -113,15 +127,18 @@ function loadNews() {
   return _newsLoading ||= _loadNews().finally(() => { _newsLoading = null; });
 }
 async function _loadNews() {
-  const [written, changes] = await Promise.allSettled([
-    fetchNewsJson('assets/news.json'),
-    getProxyHeaders().then(headers => fetchNewsJson(`${PROXY_URL}?endpoint=static&file=service-changes.json`, { headers })),
+  const fromWorker = async file => fetchNewsJson(`${PROXY_URL}?endpoint=static&file=${file}`, { headers: await getProxyHeaders() });
+  const [written, changes, lta] = await Promise.allSettled([
+    fetchNewsJson('assets/news.json'), fromWorker('service-changes.json'), fromWorker('lta-news.json'),
   ]);
   if (written.status === 'rejected') logError('loading news', written.reason);
   if (changes.status === 'rejected') logError('loading route changes', changes.reason);
-  if (written.status === 'fulfilled' || changes.status === 'fulfilled') {
+  if (lta.status === 'rejected') logError('loading LTA announcements', lta.reason);
+  if ([written, changes, lta].some(r => r.status === 'fulfilled')) {
     const hand = written.value || [];
-    NEWS = [...hand, ...noticesFromChanges(changes.value || [], hand)];
+    const announced = [...hand, ...noticesFromLta(lta.value?.items || [], hand)];
+    NEWS = [...announced, ...noticesFromChanges(changes.value || [], announced)];
+    NEWS_CHECKED = lta.value?.checked || null;
     _newsLoadedAt = Date.now();
   }
   updateNewsUi();
@@ -179,14 +196,16 @@ function newsStopHere(n, code) {
   }).join(' ');
 }
 
+function newsPosterLink(n) {
+  return n.url ? `<a class="news-poster" href="${escapeHtml(n.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">LTA poster</a>` : '';
+}
+
 function newsNoticeHtml(n, detail) {
   const kind = NEWS_KINDS[n.kind];
   const body = `<i class="fa-solid ${kind.icon}"></i>
     <span><b>${escapeHtml(newsWhen(n))}</b> · ${escapeHtml(n.title)}${detail ? `<small>${escapeHtml(detail)}</small>` : ''}</span>`;
-  // Only a link for people who can open the News page
-  return window._currentUser
-    ? `<button class="news-notice" onclick="switchTab('news')">${body}</button>`
-    : `<div class="news-notice">${body}</div>`;
+  // Tapping it opens the News page, for people who can. The poster link is for everyone.
+  return `<div class="news-notice"${window._currentUser ? ` role="button" tabindex="0" onclick="switchTab('news')" onkeydown="if(event.key==='Enter'&&event.target===this)switchTab('news')"` : ''}>${body}${newsPosterLink(n)}</div>`;
 }
 
 // Service and stop pages contain empty slots, filled when they are drawn and again if the news arrives later.
@@ -226,7 +245,7 @@ function newsCardHtml(n) {
     ${stops ? `<p>${escapeHtml(stops)}</p>` : ''}
     ${n.kind === 'removed' ? '' : `<div class="news-chips">${n.services.slice(0, NEWS_MAX_CHIPS).map(chip).join('')}</div>
     ${rest.length ? `<details><summary>Show ${rest.length} more services</summary><div class="news-chips">${rest.map(chip).join('')}</div></details>` : ''}`}
-    <div class="news-source">Source: ${escapeHtml(n.source)}</div>
+    <div class="news-source">Source: ${escapeHtml(n.source)} ${newsPosterLink(n)}</div>
   </article>`;
 }
 
@@ -257,6 +276,10 @@ function renderNews() {
   };
   box.innerHTML = section('Happening now', 'now', -1) + section('Coming up', 'soon', 1) + section('Recent changes', 'past', -1)
     || '<div class="fav-empty">No bus changes to report.</div>';
+  if (NEWS_CHECKED) {
+    const at = new Date(NEWS_CHECKED).toLocaleString('en-SG', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+    box.innerHTML += `<div class="news-source">LTA's announcements last checked ${escapeHtml(at)}. Details are extracted automatically; the poster is the final word.</div>`;
+  }
   markNewsSeen();
 }
 
