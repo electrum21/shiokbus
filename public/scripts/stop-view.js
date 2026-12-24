@@ -99,20 +99,19 @@ function clearNearby() {
 }
 
 // ── BUS CARD ──
-// One line per bus: number, where it is going, next times. Tapping it opens the actions and seat advice.
+// One line per bus: a pill with where it comes from, its number and where it goes from this stop, then the next times. Tapping it opens the actions and seat advice.
 // Used for public buses, private timetables and campus shuttles.
 //   id       unique on the page        attrs   extra attributes for the card
 //   plate    { cls, style, text }      times   [{ mins, icon, tag }], mins as shown by arrivalText()
-//   note     small line under the destination      actions, details   HTML for the open panel
+//   from, to origin and destination in the pill    note   small line next to the times      actions, details   HTML for the open panel
 function busCardHtml({ id, attrs = '', svc, stop, plate, to = '', from = '', times = [], note = '', actions = '', details = '' }) {
   const time = (t, i) => `<span class="bus-time${i ? '' : ' first'}"><b>${t.value}</b><small>${t.unit}</small>${t.icon || ''}${t.tag ? `<small>${t.tag}</small>` : ''}</span>`;
   return `
     <div class="bus-card" ${attrs}>
       <div class="card-top">
-        <button class="bus-num-col ${plate.cls}" style="${plate.style || ''}" onclick="goToService('${svc}', '${stop}')" title="See the route" aria-label="Bus ${plate.text}, see the route"><span class="bus-num${plate.text.length > 4 ? ' long' : ''}">${plate.text}</span></button>
+        <button class="bus-num-col ${plate.cls}" style="${plate.style || ''}" onclick="goToService('${svc}', '${stop}')" title="See the route" aria-label="Bus ${plate.text}${to ? ` to ${to}` : ''}, see the route"><span class="bus-num-from">${from}</span><span class="bus-num${plate.text.length > 6 ? ' long' : ''}">${plate.text}</span><span class="bus-num-to">${to}</span></button>
         <button class="card-middle" onclick="togglePanel('${id}')" aria-expanded="false" aria-controls="sp${id}">
-          <span class="bus-dest"><span class="bus-num-to">${to}</span>${note ? `<span class="bus-note">${note}</span>` : ''}</span>
-          <span class="bus-times">${times.length ? times.map(time).join('') : '<span class="bus-time first"><b>—</b></span>'}</span>
+          <span class="bus-times">${times.length ? times.map(time).join('') : '<span class="bus-time first"><b>—</b></span>'}${note ? `<span class="bus-note">${note}</span>` : ''}</span>
           <i class="fa-solid fa-chevron-down card-chevron"></i>
         </button>
       </div>
@@ -123,7 +122,6 @@ function busCardHtml({ id, attrs = '', svc, stop, plate, to = '', from = '', tim
           ${actions}
           ${favActionButton('svc_' + favSvcId(svc), 'Save', `addSvcFavSmart('${svc}')`)}
         </div>
-        ${from ? `<div class="bus-from">From <span class="bus-num-from">${from}</span></div>` : ''}
         ${details}
       </div></div>
     </div>`;

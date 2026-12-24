@@ -201,7 +201,7 @@ function campusCardHtml({ svc, code, delay, opClass, tag, route, first, next, lc
   const time = (t, colour) => ({ value: t === 'ARR' ? 'Arr' : t.replace(' min', ''), unit: t === 'ARR' ? '' : 'min', icon: busTypeIcon('SD', true, colour) });
   return busCardHtml({
     id: tag + delay, svc: svc.ServiceNo, stop: code, plate: { cls: opClass, style: campusPillStyle(svc), text: route },
-    to: `${tag} campus shuttle`, note: first === null ? note || '' : '',
+    from: tag, to: 'Campus shuttle', note: first === null ? note || '' : '',
     times: [first !== null && time(first, lc1), next && time(next, lc2)].filter(Boolean),
   });
 }
