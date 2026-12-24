@@ -1,9 +1,12 @@
 // mrt-names.js: Stop names, MRT pills, saved theme.
 // ── HELPERS ──
+// Stops that buses run to but LTA's stop list does not have (yet). LTA's own name is used once it does.
+const UNLISTED_STOPS = { '02099': 'Marina Ctr Ter' };
+
 function stopName(stopCode) {
   if (!stopCode || !ALL_STOPS) return null;
   const padded = String(stopCode).padStart(5, '0');
-  return (stopByCode(padded) || stopByCode(String(stopCode)))?.Description || null;
+  return (stopByCode(padded) || stopByCode(String(stopCode)))?.Description || UNLISTED_STOPS[padded] || null;
 }
 // ── MRT STATION PILLS ──
 let MRT_LOOKUP = {};

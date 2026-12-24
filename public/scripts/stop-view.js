@@ -505,7 +505,7 @@ function render(code, data) {
       if (svcInfo) {
         originName = stopName(svcInfo.OriginCode);
         // Some buses run on past the last stop in LTA's timetable, so never name the stop the user is at
-        const runsOn = svcInfo.DestinationCode === code && nb.DestinationCode && nb.DestinationCode !== code;
+        const runsOn = nb.DestinationCode in UNLISTED_STOPS || (svcInfo.DestinationCode === code && nb.DestinationCode !== code);
         destName   = (runsOn && stopName(nb.DestinationCode)) || stopName(svcInfo.DestinationCode);
       } else if (!originName) {
         originName = stopName(nb.OriginCode);

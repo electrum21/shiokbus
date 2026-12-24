@@ -40,3 +40,10 @@ test('first and last bus at an interchange are for the bus setting off', () => {
   assert.equal(at('10002', null), '2/2');
   assert.equal(at('99999', null), undefined);
 });
+
+test('a stop missing from LTA\'s list has a name, until LTA gives it one', () => {
+  assert.equal(app.run(`stopName('02099')`), '02099'); // in the list above, under its code
+  app.run(`ALL_STOPS = ALL_STOPS.filter(s => s.BusStopCode !== '02099')`);
+  assert.equal(app.run(`stopName('02099')`), 'Marina Ctr Ter');
+  assert.equal(app.run(`stopName('99999')`), null);
+});
