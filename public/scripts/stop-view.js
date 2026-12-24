@@ -109,7 +109,7 @@ function busCardHtml({ id, attrs = '', svc, stop, dir = null, plate, to = '', fr
   return `
     <div class="bus-card" ${attrs}>
       <div class="card-top">
-        <button class="bus-num-col ${plate.cls}" style="${plate.style || ''}" onclick="goToService('${svc}', '${stop}'${dir ? `, ${dir}` : ''})" title="See the Route" aria-label="Bus ${plate.text}${to ? ` to ${to}` : ''}, see the route"><span class="bus-num-from">${from}</span><span class="bus-num${plate.text.length > 6 ? ' long' : ''}">${plate.text}</span><span class="bus-num-to">${to}</span></button>
+        <button class="bus-num-col ${plate.cls}" style="${plate.style || ''}" onclick="goToService('${svc}', '${stop}'${dir ? `, ${dir}` : ''})" title="See the Route" aria-label="Bus ${plate.text}${to ? ` to ${to.replace(/↻ /g, '').replace('\n', ' and ')}` : ''}, see the route"><span class="bus-num-from">${from}</span><span class="bus-num${plate.text.length > 6 ? ' long' : ''}">${plate.text}</span><span class="bus-num-to">${to}</span></button>
         <button class="card-middle" onclick="togglePanel('${id}')" aria-expanded="false" aria-controls="sp${id}">
           <span class="bus-times">${times.length ? times.map(time).join('') : '<span class="bus-time first"><b>—</b></span>'}${note ? `<span class="bus-note">${note}</span>` : ''}</span>
           <i class="fa-solid fa-chevron-down card-chevron"></i>
@@ -330,7 +330,7 @@ function buildPrivateStopCard(privateSvc, dir, arrivals, stopCode, cardIndex) {
   const loopDesc = privateSvc.LoopDesc || dir.LoopDesc || '';
   // Top label: origin name; bottom label: loopDesc (for loops) or destination name
   const originName = dir.OriginDesc || '';
-  const bottomName = isLoop ? loopDesc : (dir.DestinationDesc || '');
+  const bottomName = isLoop ? turnTo(loopDesc) : (dir.DestinationDesc || '');
   return busCardHtml({
     id: 'p' + cardIndex, svc: svcNo, stop: stopCode, plate: { cls: opCls, text: formatSvcNo(svcNo) },
     to: bottomName, from: originName, note: 'Estimated from Schedule', times: arrivals.map(a => arrivalText(a.diff)),

@@ -245,7 +245,7 @@ function renderRoute(rd, allStops) {
     } else {
       const loopLine = (isLoop && loopDesc) ? '<div class="dir-btn-loop">via ' + loopDesc + '</div>' : '';
       label = isLoop
-        ? '<div class="dir-btn-dest">' + dFirst + ' → ' + dLast + '</div>' + loopLine
+        ? '<div class="dir-btn-dest">' + dFirst + (dFirst === dLast ? ' ↻' : ' → ' + dLast) + '</div>' + loopLine
         : '<div class="dir-btn-dest">To ' + dLast + '</div>';
     }
     html += '<button class="dir-btn' + (i===rd.currentDir?' active':'') + '" onclick="switchDir(' + i + ')">' + label + '</button>';

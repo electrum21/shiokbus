@@ -242,6 +242,9 @@ const _loopSeqCache = {};
 // the midpoint sequence stored in loop-midpoints.json. If the route hasn't
 // been fetched yet, we kick off a background fetch and return an outbound
 // guess in the meantime — the DOM is patched once the fetch resolves.
+// A loop's turnaround as a destination: the bus goes there and comes back
+function turnTo(place) { return place ? `↻ ${place}` : ''; }
+
 // Turnaround of a loop service: from loop-midpoints.json, or else the road LTA names for it (LoopDesc), in which case
 // the sequence number is worked out from the route (loopMidSeq). null if the service is not a loop.
 function loopInfo(serviceNo) {
@@ -270,7 +273,7 @@ function getLoopDestLabel(serviceNo, currentStopCode) {
   const svcData = ALL_SERVICES?.[normalizeServiceNo(serviceNo) + '-1'];
   const homeCode = svcData?.OriginCode;
   const homeName = (homeCode ? stopName(homeCode) : null) || loopLabel;
-  const outbound = { from: homeName,  to: loopLabel };
+  const outbound = { from: homeName,  to: turnTo(loopLabel) };
   const inbound  = { from: loopLabel, to: homeName  };
 
   const loopStopCode = info.BusStopCode;
@@ -345,7 +348,7 @@ function getDualLoopDestLabel(serviceNo, currentStopCode) {
 
   // At the terminal stop itself — show both loop labels on separate lines
   if (homeCode && currentStopCode === homeCode) {
-    const bothLoops = [loop1Label, loop2Label].filter(Boolean).join('\n');
+    const bothLoops = [loop1Label, loop2Label].filter(Boolean).map(turnTo).join('\n');
     return { from: homeName, to: bothLoops };
   }
 
@@ -359,17 +362,17 @@ function getDualLoopDestLabel(serviceNo, currentStopCode) {
     const term2 = seqMap._term2; // sequence where bus returns to terminal between loops
     const loop1 = seqMap._loop1;
     const loop2 = seqMap._loop2;
-    if (!term2) return { from: homeName, to: loop1Label || loop2Label };
-    if (seq <= loop1)       return { from: homeName,    to: loop1Label }; // outbound west
+    if (!term2) return { from: homeName, to: turnTo(loop1Label || loop2Label) };
+    if (seq <= loop1)       return { from: homeName,    to: turnTo(loop1Label) }; // outbound west
     if (seq <= term2)       return { from: loop1Label,  to: homeName   }; // inbound west
-    if (seq <= loop2)       return { from: homeName,    to: loop2Label }; // outbound east
+    if (seq <= loop2)       return { from: homeName,    to: turnTo(loop2Label) }; // outbound east
     return                         { from: loop2Label,  to: homeName   }; // inbound east
   }
 
   if (cached) {
     const seq = cached[currentStopCode];
     if (seq != null) return labelFromSeq(seq, cached);
-    return { from: homeName, to: loop1Label };
+    return { from: homeName, to: turnTo(loop1Label) };
   }
 
   // Fetch route once to map stop codes to sequences
@@ -444,7 +447,7 @@ function getDualLoopDestLabel(serviceNo, currentStopCode) {
         const stopCode = card.dataset.stopCode;
         if (!stopCode) return;
         const seq = map[stopCode];
-        const labels = seq != null ? labelFromSeq(seq, map) : { from: homeName, to: loop1Label };
+        const labels = seq != null ? labelFromSeq(seq, map) : { from: homeName, to: turnTo(loop1Label) };
         const fromEl = col.querySelector('.bus-num-from');
         const toEl   = col.querySelector('.bus-num-to');
         if (fromEl) fromEl.textContent = labels.from || '';
@@ -453,7 +456,7 @@ function getDualLoopDestLabel(serviceNo, currentStopCode) {
     }).catch(() => { delete _loopSeqCache[cacheKey + '_pending']; });
   }
 
-  return { from: homeName, to: [loop1Label, loop2Label].filter(Boolean).join('\n') }; // best guess while fetch is in-flight
+  return { from: homeName, to: [loop1Label, loop2Label].filter(Boolean).map(turnTo).join('\n') }; // best guess while fetch is in-flight
 }
 
 // LTA stores services like "NR1", "518e", "10e" inconsistently across datasets.

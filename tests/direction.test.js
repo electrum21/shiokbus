@@ -60,9 +60,9 @@ test('loops not in the turnaround list go out to the road LTA names, then home',
   const label = stop => { const l = app.run(`getLoopDestLabel('912A', '${stop}')`); return `${l.from} > ${l.to}`; };
   label('1'); // loads the route
   await new Promise(r => setImmediate(r));
-  assert.equal(label('46009'), 'Woodlands Int > Woodlands Ave 7');
-  assert.equal(label('46008'), 'Woodlands Int > Woodlands Ave 7');
-  assert.equal(label('1'), 'Woodlands Int > Woodlands Ave 7');
+  assert.equal(label('46009'), 'Woodlands Int > ↻ Woodlands Ave 7');
+  assert.equal(label('46008'), 'Woodlands Int > ↻ Woodlands Ave 7');
+  assert.equal(label('1'), 'Woodlands Int > ↻ Woodlands Ave 7');
   assert.equal(label('5'), 'Woodlands Ave 7 > Woodlands Int');
   assert.equal(app.run(`loopInfo('14')`), null);
 });
