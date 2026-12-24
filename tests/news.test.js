@@ -113,3 +113,11 @@ test('announcements read by the Worker are shown with their poster, unless a wri
   const change = [{ date: '2026-12-28', service: '5', kind: 'route', added: ['1'], removed: [] }];
   assert.equal(app.run(`noticesFromChanges(${JSON.stringify(change)}, out).length`), 0, 'the announcement already covers it');
 });
+
+test('service pills use the operator colour, and stay plain for services LTA does not list yet', () => {
+  const app = loadApp();
+  app.run("ALL_SERVICES = indexServices([{ ServiceNo: '14E', Direction: 1, Operator: 'SBST' }, { ServiceNo: '858', Direction: 2, Operator: 'TTS' }])");
+  assert.match(app.run("newsChipHtml('14E')"), /svc-drop-num op-sbs/);
+  assert.match(app.run("newsChipHtml('858')"), /svc-drop-num op-tts/);
+  assert.match(app.run("newsChipHtml('875')"), /class="news-chip"/);
+});

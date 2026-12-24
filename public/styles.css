@@ -4186,15 +4186,19 @@ body.m3d-tab footer { padding-top: 12px; }
 }
 
 .news-chip {
-  background: none;
-  border: 1.5px solid var(--card-border);
+  border: 1.5px solid transparent;
   border-radius: 8px;
   padding: 5px 10px;
-  color: var(--white);
   font-family: inherit;
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
+}
+
+.news-chip:not(.svc-drop-num) {
+  background: none;
+  border-color: var(--card-border);
+  color: var(--white);
 }
 
 .news-chip:hover {

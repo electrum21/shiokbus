@@ -231,9 +231,16 @@ function newsFavLine(f) {
 // ── NEWS PAGE ──
 function openNewsService(svc) { switchTab('service'); selectService(svc); }
 
+// Pill in the operator's colour, as in the All Services list. Plain if the service is not in LTA's list (yet).
+function newsChipHtml(s) {
+  const svc = normalizeServiceNo(s);
+  const info = ALL_SERVICES?.[svc + '-1'] || ALL_SERVICES?.[svc + '-2'];
+  const colour = info ? ` svc-drop-num ${opClass(info.Operator, !!info._isPrivate)}` : '';
+  return `<button class="news-chip${colour}" onclick="openNewsService('${escapeHtml(svc)}')">${escapeHtml(formatSvcNo(s))}</button>`;
+}
+
 function newsCardHtml(n) {
   const kind = NEWS_KINDS[n.kind];
-  const chip = s => `<button class="news-chip" onclick="openNewsService('${escapeHtml(normalizeServiceNo(s))}')">${escapeHtml(formatSvcNo(s))}</button>`;
   const rest = n.services.slice(NEWS_MAX_CHIPS);
   const favs = newsFavourites(n);
   const stops = newsStopSummary(n.stops || []);
@@ -243,8 +250,8 @@ function newsCardHtml(n) {
     ${favs.length ? `<div class="news-fav"><i class="fa-solid fa-star"></i> Affects your favourites: ${escapeHtml(favs.join(', '))}</div>` : ''}
     ${n.detail ? `<p>${escapeHtml(n.detail)}</p>` : ''}
     ${stops ? `<p>${escapeHtml(stops)}</p>` : ''}
-    ${n.kind === 'removed' ? '' : `<div class="news-chips">${n.services.slice(0, NEWS_MAX_CHIPS).map(chip).join('')}</div>
-    ${rest.length ? `<details><summary>Show ${rest.length} more services</summary><div class="news-chips">${rest.map(chip).join('')}</div></details>` : ''}`}
+    ${n.kind === 'removed' ? '' : `<div class="news-chips">${n.services.slice(0, NEWS_MAX_CHIPS).map(newsChipHtml).join('')}</div>
+    ${rest.length ? `<details><summary>Show ${rest.length} more services</summary><div class="news-chips">${rest.map(newsChipHtml).join('')}</div></details>` : ''}`}
     <div class="news-source">Source: ${escapeHtml(n.source)} ${newsPosterLink(n)}</div>
   </article>`;
 }
