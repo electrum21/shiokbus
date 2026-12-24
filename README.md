@@ -8,20 +8,50 @@ A mobile-first Singapore bus app with real-time arrivals, full route exploration
 
 ---
 
-## Video Demo
+## Screenshots
 
+| Arrivals | Seat advice | Live buses | Route |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/stop-arrivals.jpg" width="230" alt="Stop page with a pill for each bus, its next three times and a warning that it skips the stop tonight"> | <img src="docs/screenshots/seat-advice.jpg" width="230" alt="An opened bus advising the right side for shade, with a seat map"> | <img src="docs/screenshots/live-map.jpg" width="230" alt="Live map of service 291 with seven buses on it"> | <img src="docs/screenshots/route-page.jpg" width="230" alt="Route page of service 14 with one stop opened"> |
+| **Where to Sit** | **Trip planner** | **My Buses (light theme)** | **Campus shuttles** |
+| <img src="docs/screenshots/where-to-sit.jpg" width="230" alt="A trip on service 14 coloured by sun intensity, advising the right side"> | <img src="docs/screenshots/trip-planner.jpg" width="230" alt="Three routes from Tampines to Orchard, with the first one opened"> | <img src="docs/screenshots/my-buses-light.jpg" width="230" alt="Pinned buses at two stops with live times"> | <img src="docs/screenshots/campus-shuttles.jpg" width="230" alt="NTU Brown and Red shuttles listed with public bus 179"> |
+
+*Taken from the live site on 24 December 2026.*
+
+## Video demo
+
+Recorded before the December 2026 redesign, so the layout and some features differ from the app today.
 
 https://github.com/user-attachments/assets/9861230e-5e1a-4d0f-86ac-603cab2c63d3
-
 
 ---
 
 ## Features
 
+### Finding your way around
+| Page | What it is for |
+| :--- | :--- |
+| **Saved** | My Buses (pinned buses with live times), and saved stops, buses and trips |
+| **Buses** | Every service, searchable by number, with its route |
+| **Stops** | Arrivals at a stop, found by name, road, code, **Near Me** or bus interchange |
+| **Plan** | Trips from one stop to another |
+
+The four pages are at the bottom of the screen on phones and at the top on wider screens. **News**, the **MRT Map** and **Settings** are in the header.
+
 ### Real-time arrivals
-- Live arrival times for all LTA public bus services with passenger load indicators (seats available / standing / limited) and bus type icons (single deck, double deck, bendy)
-- Per-stop arrival rows within route view — expand any stop while browsing a route to see live arrivals without leaving the page
-- 2-hour rain forecast badge on stop cards, sourced from data.gov.sg, showing current weather conditions near each stop
+- One row per bus: a pill in the operator's colour with where it comes from, its number and where it is going, then the next three times. The icon under each time shows the bus type (single deck, double deck, bendy) and its colour shows the crowd (green for seats, orange for standing, red for limited standing)
+- Times refresh every 30 seconds, with their age shown. Anything you have opened stays open
+- Tap a row for its actions: **Route**, **Alert Me**, **My Buses**, **First / Last** and **Save**, plus which side to sit on
+- A rain badge appears on a stop when the data.gov.sg 2-hour forecast expects rain nearby
+
+### My Buses and arrival alerts
+- Pin up to 10 buses at the stops where you take them; their live times are then the first thing on the Saved page. No account needed: pins are kept on the device
+- **Alert Me** warns you 2, 5 or 10 minutes before a bus arrives, with a sound, vibration and notification where the device allows them. It follows that one bus as its time changes. ShiokBus must stay open, because phones pause web pages in the background
+
+### Service changes and bus news
+- Diversions, skipped stops and changed hours appear on the services and stops they affect, from 14 days before. A bus that skips the stop you are looking at today says so on its own row
+- The **News** page lists all current and coming changes, with those affecting your favourites first. It needs an account; the notices do not
+- Mostly automatic, from LTA's announcements and nightly route data (see [Bus news](#bus-news))
 
 ### Private & scheduled bus services
 Coverage beyond LTA's public network — fully integrated alongside public buses with the same UI:
@@ -33,7 +63,7 @@ Coverage beyond LTA's public network — fully integrated alongside public buses
 | **NTU Campus Rider** | Live (ETAs + bus positions) | Blue, Brown, Green, Grey, Red |
 | **NUS Internal Shuttles** | Live (ETAs + bus positions) | A1, A2, D1, D2, K, P, R1, R2 |
 
-Scheduled services show synthesised arrival times computed from timetable data. Frequency-based services (Sentosa buses) compute upcoming arrivals from headway and per-stop travel offsets, including buses already mid-route. 
+Scheduled services show synthesised arrival times computed from timetable data. Frequency-based services (Sentosa buses) compute upcoming arrivals from headway and per-stop travel offsets, including buses already mid-route.
 
 ### NTU Campus Rider shuttles
 The five NTU campus loops (Blue, Brown, Green, Grey, Red) sit alongside public buses in search, stop view, route view and favourites.
@@ -43,7 +73,7 @@ The five NTU campus loops (Blue, Brown, Green, Grey, Red) sit alongside public b
 - **Live map** — a **Live** button on each NTU route opens a map with the loop drawn along the road, one marker per active bus (colour ring = crowd level), refreshed every 15 s while the map is open
 - **Tap a stop for arrivals** — every stop on the live map opens a popup with the next two buses for each NTU route calling there, plus public bus arrivals when the stop is a real LTA stop
 - **Timetable awareness** — first/last bus from NTU's term timetable; when there is no ETA the card says why ("First bus 07:30", "Service ended · last bus 23:00", "No service today") instead of showing a blank. Green runs on weekdays only and Brown covers weekends and public holidays
-- **Loop-aware planning** — NTU routes show as `first ↻ last`, and in *Where to sit?* you can board anywhere and alight at any other stop on the loop, including stops before the board stop (the bus simply keeps circling)
+- **Loop-aware planning** — NTU routes show as `first ↻ last`, and in *Where to Sit* you can board anywhere and alight at any other stop on the loop, including stops before the board stop (the bus simply keeps circling)
 - **NTU styling** — pills use the route colour with an NTU-orange ring; operator shown as *NTU (ComfortDelGro)*, category as *Campus Rider*
 
 ### NUS Internal Shuttles
@@ -54,61 +84,60 @@ The eight NUS campus routes (A1, A2, D1, D2, K, P, R1, R2) are integrated the sa
 - **Live map** — a **Live** button on each NUS route opens a map with the route drawn along the road and one marker per active bus (colour ring = crowd level, arrow = heading, tooltip shows passengers / capacity), refreshed every 15 s while the map is open
 - **Tap a stop for arrivals** — every stop on the live map opens a popup with arrivals for all NUS routes calling at that stop, plus public bus arrivals at stops shared with LTA
 - **Timetable awareness** — first/last bus from NUS's published timetable; when there is no ETA the card says why ("First bus 07:15", "Service ended · last bus 23:00", "No service today"). K does not run on Sundays, and P, R1 and R2 are weekdays only
-- **Loops and point-to-point routes** — A1, A2, D1, D2, K and P are loops (`first ↻ last`, with loop-mode planning in *Where to sit?*); R1 and R2 are one-way routes (`first → last`) and are planned like ordinary linear routes
+- **Loops and point-to-point routes** — A1, A2, D1, D2, K and P are loops (`first ↻ last`, with loop-mode planning in *Where to Sit*); R1 and R2 are one-way routes (`first → last`) and are planned like ordinary linear routes
 - **NUS styling** — pills use each route's official colour with a matching text colour (dark text on the yellow A2 and grey P)
 
 ### Sun Seat Recommendation
 The unique proposition of this project. Two modes:
 
-**Live Arrivals View** — for the next arriving bus, calculates which side of the bus faces the sun and recommends left or right. Takes into account bus type (upper deck of a double-decker gets a separate recommendation).
+**On a stop page** — for the next bus, calculates which side faces the sun and recommends left or right, with a seat map under *Show Seats*. Takes into account bus type (upper deck of a double-decker gets a separate recommendation).
 
-**Plan Trip (route sun analysis)** — select a boarding and alighting stop on the route map. The app scores every road segment along your journey by `perpendicular_sun_component × altitude_factor × segment_distance`, then recommends the consistently shadier side for the full trip. The route map is colour-coded from shade (blue) through mild to strong sun (red/orange). A live sun marker and direction ray are drawn on the map.
+**Where to Sit (whole trip)** — choose where you board and alight on a route page. The app scores every road segment along your journey by `perpendicular_sun_component × altitude_factor × segment_distance`, then recommends the shadier side for the full trip. The trip map is coloured by sun intensity, from none to strong. A live sun marker and direction ray are drawn on the map.
 
 For night rides or when the sun is below 3° altitude the app returns "any seat is fine."
 
-### Route explorer
-- Full stop-by-stop route view with expandable per-stop arrivals, first/last bus timings, and service frequency formatted by time-of-day
-- Direction tabs for services with two directions; loop services show their midpoint via label
-- Dual-loop services (e.g. 291, 293, 358, 359, 812) correctly labelled per visit — outbound and inbound legs distinguished at each stop
-- Road-snapped route geometry via OSRM, colour-coded by sun exposure per segment
-- Operator colour coding: SBS Transit (purple), SMRT (red), Tower Transit Singapore (green), Go-Ahead Singapore (gold), unknown private operators (navy)
-
-### Stop search & discovery
-- Unified search across stop names, road names, and stop codes
-- **Near Me** — GPS-based discovery of the nearest bus stops with walking distance
-- **Popular Interchanges** quick-access grid (12 major interchanges)
-- MRT line pills on stop and route cards — visually flags MRT-adjacent stops with colour-coded line badges (NS, EW, NE, CC, DT, TE, JR, CR, LRT)
-
-### Interactive MRT network map
-Full Singapore MRT/LRT network map overlay with pinch-to-zoom and scroll-to-zoom. Tap any station hotspot to instantly jump to that interchange's bus arrivals.
+### Route pages
+- Every stop in order, with a direction switch. Open a stop for live arrivals, first and last buses, and its location
+- **Where to Sit**, **How Often** (frequency by time of day) and **Live** sit under the service number
+- Loop services show the stop they turn around at. Services with two loops, such as 291, show both, and each visit to a shared stop is labelled correctly
+- Operator colours: SBS Transit (purple), SMRT (red), Tower Transit (green), Go-Ahead (gold), other private operators (navy)
 
 ### Live bus map
-- **Live** button on every public, NTU and NUS route page: the route, its stops and the buses now on it
-- Buses move between updates and show their crowd level; tap a bus for its next stop, or a stop for its arrivals
-- **Map** on a stop shows where the next buses to that stop are now
+- **Live** on every public, NTU and NUS route page shows the route, its stops and the buses on it now, in the direction you picked
+- Tap a bus for its crowd level, type and next stop, or a stop for its arrivals. Public buses update every 20 seconds and campus buses every 15
+- The location button on a stop page shows where the next buses to that stop are
+- LTA has no list of the buses on a route, only the next three for each stop. The app asks up to 25 stops along the route and joins reports of the same bus, so a bus can occasionally be missing. Buses that have not left the interchange have no position
+
+### Finding stops
+- Search by stop name, road or code
+- **Near Me** lists the 10 closest stops with walking times
+- Shortcuts to 12 bus interchanges
+- Stops near an MRT or LRT station carry its line and number
+
+### MRT map
+The full MRT and LRT map, with pinch and scroll to zoom. Tap a station to see its bus stops.
 
 ### Journey planner
 - Point-to-point routing via OneMap API with multiple itinerary options
 - Each bus leg in the itinerary shows a sun seat pill — which side to sit on for that specific leg's geometry and current sun position
 - Save frequently used origin–destination pairs as favourite plans
 
-### Favourites
-- Star stops, services, and planned routes — synced to your account via Firestore
-- Drag-and-drop reordering within each favourites section (stops, services, plans), persisted per user
-- Tap any favourite card to jump directly to that stop, route, or plan
+### Saved stops, buses and trips
+- Save stops, services and planned trips to your Google account, and see them on all your devices
+- Shown as cards on the Saved page. Tap one to open it; press and hold (or drag on a computer) to change the order
 
 ### Train service alerts
-- Live LTA train disruption alerts polled every minute
-- Sticky banner at the top of the app when any MRT line is disrupted
-- Inline alert cards shown on relevant stop cards (e.g. an NSL disruption shows on stops near NSL stations)
-- Full alert modal with per-line breakdown and affected station details
-- Toggle the banner on/off in Settings
+- LTA train disruptions, checked every 2 minutes
+- A banner at the top while a line is disrupted, and a warning on stops near affected stations
+- Tap it for the affected stations, free buses and shuttles. The banner can be turned off in Settings
+
+### Links, sharing and installing
+- Every stop, service and page has its own address (`?stop=09048`, `?service=14`, `?tab=plan`), so links can be shared and the Back button works
+- Can be added to the home screen. Without a connection it shows a short offline page; nothing else is cached, so a new version always reaches people straight away
 
 ### Settings
-- Light and dark themes, persisted to localStorage; map tiles switch automatically
-- Configurable default landing tab (Stop or Service)
-- Google Sign-In for cross-device favourites sync
-- Toggle train disruption banner visibility
+- Start page (Buses, Stops, Plan or Saved), dark or light theme, and train alerts on or off
+- Google sign-in
 
 ---
 
@@ -117,10 +146,11 @@ Full Singapore MRT/LRT network map overlay with pinch-to-zoom and scroll-to-zoom
 | Layer | Technology |
 | :--- | :--- |
 | Frontend | Vanilla HTML / CSS / JavaScript |
-| Fonts | Barlow Condensed + Barlow (Google Fonts) |
+| Fonts | LTAIdentity (numbers and headings), Barlow (Google Fonts) |
 | Maps | Leaflet.js + OneMap tiles + OSRM road geometry |
 | Backend Proxy | Cloudflare Workers |
 | Static Data Storage | Cloudflare R2 |
+| Reading LTA posters | Cloudflare Workers AI (bus news only) |
 | Authentication | Firebase Auth (Google Sign-In) |
 | Database | Firestore (per-user favourites & order) |
 | Hosting | Firebase Hosting |
@@ -148,6 +178,10 @@ Browser (index.html served from Firebase Hosting)
     ├── Journey planning
     │       └──► Cloudflare Worker ──► OneMap Routing API
     │               (OneMap token cached in-worker, refreshed every ~3 days)
+    │
+    ├── Bus news (service-changes.json, lta-news.json)
+    │       └──► Cloudflare Worker ──► Cloudflare R2
+    │               (built by cron: nightly route comparison, LTA announcements read 5 times a day)
     │
     ├── Train service alerts
     │       └──► Cloudflare Worker ──► LTA DataMall TrainServiceAlerts
@@ -185,7 +219,7 @@ Browser (index.html served from Firebase Hosting)
 
 | Mode | Endpoint param | Description |
 | :--- | :--- | :--- |
-| Static | `static` | Streams a file directly from R2 (stops, services, routes, MRT stations) |
+| Static | `static` | Streams a file directly from R2 (stops, services, routes, MRT stations, bus news) |
 | Route | `route` | Filters `bus-routes.json` by service number; result cached 5 hours in-worker |
 | Arrivals | `BusArrival` | Live pass-through to LTA DataMall BusArrival v3 |
 | Batch arrivals | `BusArrivals` | Arrivals for up to 25 stops in one request (`stops=54009,54011`); a stop that fails comes back as `null`. Used by the Live map and My Buses |
@@ -198,14 +232,15 @@ Browser (index.html served from Firebase Hosting)
 | NUS buses | `NusBuses` | Active buses on an NUS route (`RouteCode` = A1/A2/D1/D2/K/P/R1/R2) with position, heading, crowd level and load; polled by the live map and crowd icons |
 
 ### R2 data sync (cron Worker)
-Runs nightly across four staggered cron triggers (02:00–02:45 SGT). Each trigger fetches up to 30 pages (500 records each) and stores progress in R2, allowing the full LTA dataset to be accumulated across multiple runs without hitting Worker CPU limits.
+The bus data syncs nightly across four staggered cron triggers (02:00–02:45 SGT), and a fifth checks for LTA announcements during the day. Each nightly trigger fetches up to 30 pages (500 records each) and stores progress in R2, allowing the full LTA dataset to be accumulated across multiple runs without hitting Worker CPU limits.
 
 | Cron (UTC) | SGT | Dataset |
 | :--- | :--- | :--- |
 | `0 18 * * *` | 02:00 | `bus-routes.json` |
 | `15 18 * * *` | 02:15 | `bus-routes.json` (continuation if needed) |
 | `30 18 * * *` | 02:30 | `bus-services.json` |
-| `45 18 * * *` | 02:45 | `stops.json` |
+| `45 18 * * *` | 02:45 | `stops.json`, then `service-changes.json` and `lta-news.json` |
+| `0 0,4,8,12 * * *` | 08:00, 12:00, 16:00, 20:00 | `lta-news.json` |
 
 ### Private service architecture
 Private services (PBS, Sentosa) are loaded from local JSON assets at startup and injected into the same `ALL_SERVICES` map as LTA data. A `PRIVATE_STOP_INDEX` is built at inject time mapping each bus stop code to all private service stop entries that call there — enabling O(1) lookup when expanding a stop in the route view, regardless of how many services share that stop.
@@ -313,18 +348,18 @@ Campus shuttles are not in LTA DataMall, so NTU and NUS are each integrated as t
 
 Computed entirely client-side in two modes:
 
-**Live arrivals (single bus):**
+**Stop page (one bus):**
 1. Take the GPS coordinates of the next arriving bus and the one behind it
 2. Derive the bus's current bearing
 3. Compute the sun's azimuth for Singapore at the current time using the USNO solar position algorithm
 4. Calculate which side of the bus the sun is on; recommend the opposite side
 
-**Plan Trip (full journey):**
+**Where to Sit (whole trip):**
 1. Fetch road-snapped geometry for the journey segment via OSRM
 2. For each road segment compute bearing, length, and the sun's perpendicular component relative to the bus
 3. Score each segment: `perpendicular_component × sin(altitude) × distance_metres`
 4. Sum scores per side; recommend the side with the lower cumulative score
-5. Colour-code the route polyline from blue (full shade) through amber to red (direct sun)
+5. Colour the route line by sun intensity, from none to strong
 6. Draw a live sun marker and bearing ray on the map
 
 For night rides or sun altitude below 3°, the recommendation is suppressed.
@@ -351,8 +386,8 @@ shiokbus/
 │   │   ├── nus-paths.json          # NUS road-following route polylines
 │   │   ├── loop-midpoints.json     # Loop service via-stop overrides
 │   │   ├── loop-desc-clear.json    # Services to suppress loop labels for
-│   │   ├── dual-loops.json         # Dual-loop service metadata (291, 293, 358, 359, 812)
-│   │   ├── news.json              # Upcoming bus changes (hand-written, see below)
+│   │   ├── dual-loops.json         # Dual-loop service metadata (265, 291, 293, 358, 359, 811, 812, 911–913)
+│   │   ├── news.json               # Upcoming bus changes (hand-written, see below)
 │   │   ├── leaflet.css
 │   │   ├── mrt-map.png             # MRT network map image
 │   │   └── shiokbus-logo-*.png
@@ -380,6 +415,7 @@ shiokbus/
 │       ├── public-live.js      # Live map of a public service
 │       ├── firebase.js         # Firebase auth + Firestore (ES module)
 │       └── leaflet.js          # Leaflet (self-hosted)
+├── docs/screenshots/           # Images in this README
 ├── tests/                      # Automated tests (npm test); also run on GitHub on every push
 ├── firestore.rules             # Suggested Firestore rules (not deployed automatically)
 ├── worker/                     # Cloudflare Worker (proxy + cron R2 sync)  *
@@ -414,18 +450,18 @@ The News page combines three sources:
   "id": "2027-01-24-858-gambas",
   "poster": "Svc_858_temporary_amendment.pdf",
   "kind": "diversion",
-  "title": "Service 858 diverted around Gambas Avenue",
+  "title": "Service 858 Diverted Around Gambas Avenue",
   "detail": "One or two sentences on what changes.",
   "from": "2027-01-24",
   "ongoing": true,
   "services": ["858"],
   "stops": [{ "code": "46481", "name": "Aft W'lands Ind Pk E6", "change": "skipped" }],
-  "source": "LTA notice"
+  "source": "LTA Notice"
 }
 ```
 
 - `kind`: `new`, `service`, `route`, `diversion`, `stop`, `hours` or `removed`
-- When: `dates` for single days (`["2026-12-24", "2026-12-31"]`), `from` + `to` for a period, `from` + `ongoing` for a temporary change with no end date yet (replace with `to` when it ends), or only `from` for a permanent change. `time` is optional text such as `6pm to last bus`
+- When: `dates` for single days (`["2026-12-24", "2026-12-31"]`), `from` + `to` for a period, `from` + `ongoing` for a temporary change with no end date yet (replace with `to` when it ends), or only `from` for a permanent change. `time` is optional text such as `6pm to Last Bus`
 - `stops` is optional. `change` is `skipped`, `removed`, `added` or `moved` (which also needs `to`, the new location). Add `services` to a stop if only some of the services are affected there
 
 The News page is only shown to signed-in users. Notices appear on service and stop pages for everyone, and on favourite cards, from 14 days before a change. The lock is in the interface only: `news.json` is a public file, because the notices need it. `npm test` checks the format.
@@ -436,7 +472,7 @@ The News page is only shown to signed-in users. Notices appear on service and st
 npm test
 ```
 
-Needs Node 22 or later and nothing to install. The tests cover public holidays, operating hours, sun seat advice and page wiring. The scripts share one global scope and load in the order listed in `index.html`, so a new file must be added there. The Worker has its own tests in `worker/`.
+Needs Node 22 or later and nothing to install. The tests cover public holidays, operating hours, sun seat advice, bus news, pinned buses and alerts, links, the live map and page wiring. The scripts share one global scope and load in the order listed in `index.html`, so a new file must be added there. The Worker has its own tests in `worker/`.
 
 ---
 
@@ -458,9 +494,10 @@ Needs Node 22 or later and nothing to install. The tests cover public holidays, 
 | :--- | :--- | :--- |
 | `BUS_BUCKET` | R2 Bucket | Stores static bus data JSON files and sync state |
 | `RATE_LIMIT_KV` | KV Namespace | Per-IP request counters for rate limiting |
+| `AI` | Workers AI | Reads LTA's posters for bus news |
 
 ### Cron triggers
-Four triggers are required — see the R2 data sync table above.
+Four triggers are required for the bus data, and a fifth keeps bus news up to date — see the R2 data sync table above.
 
 ---
 
@@ -482,6 +519,7 @@ Four triggers are required — see the R2 data sync table above.
 | Journey planning | [OneMap Routing API](https://www.onemap.gov.sg) |
 | Road-snapped geometry | [OSRM](http://project-osrm.org) |
 | Rain forecast | [data.gov.sg](https://data.gov.sg) 2-hour forecast |
+| Bus news | [LTA public transport announcements](https://www.lta.gov.sg/content/ltagov/en/map/announcement.html) and LTA DataMall route data |
 | PBS timetables | City Bus, MyBus, Diamond Coach, Ren Quan operator PDFs (hand-curated) |
 | Sentosa bus schedules | [Sentosa](https://www.sentosa.com.sg/en/getting-around/) |
 | NTU shuttle routes, stops, timetable, live ETAs and bus positions | NTU Omnibus (unofficial; not affiliated with or endorsed by NTU) |
