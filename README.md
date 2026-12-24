@@ -94,7 +94,7 @@ The eight NUS campus routes (A1, A2, D1, D2, K, P, R1, R2) are integrated the sa
 ### Sun Seat Recommendation
 The unique proposition of this project. Two modes:
 
-**On a stop page** — for the next bus, calculates which side faces the sun and recommends left or right, with a seat map under *Show Seats*. Takes into account bus type (upper deck of a double-decker gets a separate recommendation).
+**On a stop page** — works out which side faces the sun over the next 10 stops of each bus's route and recommends left or right (so it also works for buses still waiting at an interchange), with a seat map under *Show Seats*. Takes into account bus type (upper deck of a double-decker gets a separate recommendation).
 
 **Seating (whole trip)** — choose where you board and alight on a route page. The app scores every road segment along your journey by `perpendicular_sun_component × altitude_factor × segment_distance`, then recommends the shadier side for the full trip. The trip map is coloured by sun intensity, from none to strong. A live sun marker and direction ray are drawn on the map.
 

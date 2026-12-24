@@ -494,7 +494,6 @@ function render(code, data) {
     const m1=minsFrom(nb.EstimatedArrival);
     const m2=nb2.EstimatedArrival ? minsFrom(nb2.EstimatedArrival) : null;
     const m3=nb3.EstimatedArrival ? minsFrom(nb3.EstimatedArrival) : null;
-    const rec = seatRec(nb.Latitude,nb.Longitude,nb2?.Latitude,nb2?.Longitude);
     const loadColor = {SEA:'var(--green)', SDA:'#FF8C00', LSD:'#FF3333'};
     const _isDualForPill = normalizeServiceNo((s?.ServiceNo||'').replace(/^0+/,'').toUpperCase()) in DUAL_LOOP_SVCS;
     const times = [[m1,nb],[m2,nb2],[m3,nb3]].filter(([m]) => m !== null).map(([m, bus]) => ({
@@ -554,7 +553,8 @@ function render(code, data) {
         + actionButton('fa-thumbtack', 'My Buses', `togglePin('${code}','${s.ServiceNo}')`, `data-pin="${code}|${s.ServiceNo}"`)
         + actionButton('fa-regular fa-clock', 'First / Last', `toggleStopTiming(${i},'${s.ServiceNo}','${code}',${dir})`),
       details: `<div class="stop-timing-panel" id="stp${i}" style="display:none"><div class="stop-timing-inner" id="sti${i}"></div></div>
-        ${buildPanel(rec, nb.Type === 'DD')}`,
+        <div data-seat="${escapeHtml(JSON.stringify({ svc: s.ServiceNo, stop: code, dir, visit: +nb.VisitNumber || 1, dd: nb.Type === 'DD',
+          gps: [nb.Latitude, nb.Longitude, nb2?.Latitude, nb2?.Longitude] }))}"></div>`,
     });
   });
 
@@ -706,6 +706,8 @@ function togglePanel(id) {
   const panel = document.getElementById('sp' + id);
   const open = panel.classList.toggle('open');
   panel.closest('.bus-card')?.querySelector('.card-middle')?.setAttribute('aria-expanded', open);
+  const seat = panel.querySelector('[data-seat]');
+  if (open && seat) showSeatAdvice(seat);
 }
 
 async function toggleStopTiming(i, svcNo, stopCode, dir = null) {
@@ -1024,8 +1026,45 @@ async function loadArrivalsInRoute(code, stopSeq) {
 }
 
 // ── SEAT REC ──
-// Which side is shaded on the next bus. Its heading is taken from the bus behind it on the same service:
-// travel runs from the bus behind towards the one ahead. Without two usable positions the heading is unknown.
+const SEAT_STOPS_AHEAD = 10; // how much of the ride the advice on a stop page is for
+
+// The stops a bus calls at from here on: [this stop, next stop, …]. A stop that a loop visits twice is told apart by
+// LTA's visit number.
+function stopsAhead(rows, stop, dir, visit = 1) {
+  const here = routeStopFor(rows, stop, dir);
+  if (!here) return [];
+  const line = rows.filter(r => r.Direction === here.Direction).sort((a, b) => a.StopSequence - b.StopSequence);
+  const calls = line.slice(0, -1).filter(r => r.BusStopCode === stop);
+  const from = line.indexOf(calls[visit - 1] || calls[0] || here);
+  return line.slice(from, from + SEAT_STOPS_AHEAD + 1);
+}
+
+// Which side is shaded over the next stops, as { side, sunSide, bear, intensity }, or null if they are not known.
+// It needs no position, so it also works for buses still waiting at an interchange.
+function seatRecAhead(stops) {
+  const ride = computeRouteSeating(stops, Object.fromEntries(stops.map(s => [padCode(s.BusStopCode), stopByCode(s.BusStopCode)])));
+  if (!ride) return null;
+  const { recSide, sunSide, leftPct, rightPct, avoidPct, segResults } = ride;
+  const a = segResults[0], z = segResults[segResults.length - 1], bear = bearingBetween(a.lat1, a.lng1, z.lat2, z.lng2);
+  if (avoidPct < 10) return { side: 'any', bear, intensity: 'none' };
+  if (Math.abs(leftPct - rightPct) < 10) return { side: 'any', bear, intensity: 'both' };
+  return { side: recSide, sunSide, bear, intensity: avoidPct > 50 ? 'high' : 'medium', stops: segResults.length };
+}
+
+// Fills the seat advice of a bus row when it is opened
+async function showSeatAdvice(el) {
+  const { svc, stop, dir, visit, dd, gps } = JSON.parse(el.dataset.seat);
+  if (SUN_ALT < 5) { el.innerHTML = buildPanel(seatRec(...gps), dd); return; }
+  let rec = null;
+  try {
+    const [rows] = await Promise.all([fetchBusRoute(svc), fetchAllStops()]);
+    rec = seatRecAhead(stopsAhead(rows, stop, dir, visit));
+  } catch(e) { logError('loading the route for seat advice', e); }
+  if (el.isConnected) el.innerHTML = buildPanel(rec || seatRec(...gps), dd);
+}
+
+// Fallback without the route: the heading is taken from the bus behind it on the same service, as travel runs from the
+// bus behind towards the one ahead. Without two usable positions the heading is unknown.
 function seatRec(busLat, busLng, behindLat, behindLng) {
   if (SUN_ALT < 5) return { side: 'any', bear: null, intensity: 'none' };
   const [lat, lng, lat0, lng0] = [busLat, busLng, behindLat, behindLng].map(parseFloat);
@@ -1057,14 +1096,15 @@ function buildPanel(rec, isDD) {
   let bannerClass='good', emoji='', msg='';
   if(rec.side==='any') {
     bannerClass='any'; emoji='<i class="fa-solid fa-glasses"></i>';
-    msg = rec.intensity === 'unknown'
-      ? `Can't tell which way this bus is heading yet, so there's no seat advice for it.`
+    msg = rec.intensity === 'both' ? `The bus turns along the way, so both sides get about the same sun. <span class="rec-strong">Any seat is fine</span>.`
+      : rec.intensity === 'unknown' ? `Can't tell which way this bus is heading yet, so there's no seat advice for it.`
+      : SUN_ALT >= 5 ? `The sun is hardly on the windows, so <span class="rec-strong">any seat is comfortable</span>.`
       : `The sun is low, so <span class="rec-strong">any seat is comfortable</span>.`;
   } else {
     emoji=rec.side==='left'?'<i class="fa-solid fa-arrow-left"></i>':'<i class="fa-solid fa-arrow-right"></i>';
     const oppSide = rec.side === 'left' ? 'right' : 'left';
     const howMuch = rec.intensity==='high' ? 'directly' : 'partially';
-    msg=`Sit on the <span class="rec-strong">${rec.side} side</span> for shade. The sun is ${howMuch} on the ${oppSide} windows.`;
+    msg=`Sit on the <span class="rec-strong">${rec.side} side</span> for shade${rec.stops ? ` over the next ${rec.stops === 1 ? 'stop' : rec.stops + ' stops'}` : ''}. The sun is ${howMuch} on the ${oppSide} windows.`;
     bannerClass=rec.intensity==='high'?'hot':'good';
   }
   return `
