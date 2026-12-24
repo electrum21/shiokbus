@@ -98,6 +98,36 @@ function clearNearby() {
   
 }
 
+// ── INTERCHANGES AND TERMINALS ──
+// Taken from LTA's stop list, so one that opens or closes appears or goes by itself.
+// Left out: other stops named after one, terminals in Johor Bahru, and ones that are not for buses.
+const NOT_BUS_TERMINALS = new Set(['28239', '64541', '46008', '46239', '47711', '23409', '95049']);
+// Bus terminals whose stop has another kind of name
+const OTHER_TERMINALS = { '02099': 'Marina Centre', '14519': 'Resorts World Sentosa', '21009': 'Tuas Port', '95129': 'Changi Airport T2' };
+const FULL_WORDS = { Bt: 'Bukit', Ctrl: 'Central', Pk: 'Park', Nth: 'North', Upp: 'Upper', Lor: 'Lorong', Pl: 'Place', Stn: 'Station', Temp: 'Temporary' };
+
+function busInterchanges(stops) {
+  const list = { Int: [], Ter: [] };
+  for (const s of stops) {
+    const [, name, kind] = s.Description?.match(/^(?!Bef |Aft |Opp )(.+) (Int|Ter)$/) || [];
+    if (!kind || s._isPrivate || NOT_BUS_TERMINALS.has(s.BusStopCode) || / Ferry$/.test(name) || s.BusStopCode in OTHER_TERMINALS) continue;
+    list[kind].push({ code: s.BusStopCode, name: name.replace(/\w+/g, w => FULL_WORDS[w] || w).replace(/ St$/, ' Street') });
+  }
+  for (const [code, name] of Object.entries(OTHER_TERMINALS)) {
+    if (code in UNLISTED_STOPS || stops.some(s => s.BusStopCode === code)) list.Ter.push({ code, name });
+  }
+  Object.values(list).forEach(l => l.sort((a, b) => a.name.localeCompare(b.name)));
+  return { interchanges: list.Int, terminals: list.Ter };
+}
+
+function renderInterchanges() {
+  if (!ALL_STOPS) return;
+  const { interchanges, terminals } = busInterchanges(ALL_STOPS);
+  const html = list => list.map(s => `<button class="int-card" onclick="quickLoad('${s.code}')"><span class="int-name">${escapeHtml(s.name)}</span></button>`).join('');
+  document.getElementById('interchange-list').innerHTML = html(interchanges);
+  document.getElementById('terminal-list').innerHTML = html(terminals);
+}
+
 // ── BUS CARD ──
 // One line per bus: a pill with where it comes from, its number and where it goes from this stop, then the next times. Tapping it opens the actions and seat advice.
 // Used for public buses, private timetables and campus shuttles.
@@ -416,18 +446,20 @@ async function refreshArrivals(btn) {
   }
 }
 
+const serviceCount = n => `${n} ${n === 1 ? 'Service' : 'Services'}`;
+
 function render(code, data) {
   _arrivalsAt = Date.now();
   document.getElementById('results-stop').classList.remove('refreshed');
   window._lastRenderCode = code;
   const svcs = data.Services || [];
   const stopInfo = stopByCode(code);
-  const name = stopInfo?.Description || 'Bus Stop ' + code;
+  const name = stopName(code) || 'Bus Stop ' + code;
   const road = stopInfo?.RoadName || '';
 
   if (!svcs.length && !hasNtu(code) && !hasNus(code)) {
     document.getElementById('results-stop').innerHTML =
-      `<div class="error-card">No bus services found for stop ${code}.</div>`;
+      `<div class="error-card">LTA has no arrival times for ${stopName(code) ? `${escapeHtml(name)} (${code})` : `stop ${code}`} right now.</div>`;
     return;
   }
 
@@ -448,7 +480,7 @@ function render(code, data) {
     </div>
     <div class="news-slot" data-news-stop="${code}"></div>
     <div class="refresh-row">
-      <div class="results-label">${svcs.length} Services</div>
+      <div class="results-label">${serviceCount(svcs.length)}</div>
       <div class="refresh-group"><span id="arrivals-age">Updated Just Now</span>
       <button class="refresh-btn" onclick="refreshArrivals(this)">↻ Refresh</button></div>
     </div>`;
@@ -533,7 +565,7 @@ function render(code, data) {
     privateCount++;
   });
   if (privateCount) {
-    html = html.replace(`${svcs.length} Services`, `${svcs.length + privateCount} Services`);
+    html = html.replace(`>${serviceCount(svcs.length)}<`, `>${serviceCount(svcs.length + privateCount)}<`);
     html += privateHtml;
   }
 

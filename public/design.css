@@ -124,7 +124,9 @@ body.light #alert-bar { background: #F5B82E; }
 .interchange-grid { grid-template-columns: repeat(2, 1fr); gap: 0 16px; }
 .int-card, body.light .int-card { padding: 14px 0; border: 0; border-bottom: 1px solid var(--card-border); border-radius: 0; background: none; text-align: left; }
 .int-card:hover, body.light .int-card:hover { transform: none; background: none; border-color: var(--green); }
-.int-name { font: 500 15px/1.2 var(--body); }
+.int-card { min-height: 46px; color: var(--white); }
+.int-name { margin: 0; font: 500 15px/1.2 var(--body); }
+#quickChips h2 + .interchange-grid + h2 { margin-top: 28px; }
 
 /* Nearby */
 .nearby-header { align-items: flex-end; margin-bottom: 4px; }
