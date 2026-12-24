@@ -14,7 +14,7 @@ A mobile-first Singapore bus app with real-time arrivals, full route exploration
 | :---: | :---: | :---: | :---: |
 | <img src="docs/screenshots/stop-arrivals.jpg" width="230" alt="Stop page with a pill for each bus, its next three times and a warning that it skips the stop tonight"> | <img src="docs/screenshots/seat-advice.jpg" width="230" alt="An opened bus advising the right side for shade, with a seat map"> | <img src="docs/screenshots/live-map.jpg" width="230" alt="Live map of service 291 with seven buses on it"> | <img src="docs/screenshots/route-page.jpg" width="230" alt="Route page of service 14 with one stop opened"> |
 | **Seating** | **Trip planner** | **My Buses (light theme)** | **Campus shuttles** |
-| <img src="docs/screenshots/where-to-sit.jpg" width="230" alt="A trip on service 14 coloured by sun intensity, advising the right side"> | <img src="docs/screenshots/trip-planner.jpg" width="230" alt="Three routes from Tampines to Orchard, with the first one opened"> | <img src="docs/screenshots/my-buses-light.jpg" width="230" alt="Pinned buses at two stops with live times"> | <img src="docs/screenshots/campus-shuttles.jpg" width="230" alt="NTU Brown and Red shuttles listed with public bus 179"> |
+| <img src="docs/screenshots/seating.jpg" width="230" alt="A trip on service 14, coloured by sun intensity on a map"> | <img src="docs/screenshots/trip-planner.jpg" width="230" alt="Three routes from Tampines to Orchard, with the first one opened"> | <img src="docs/screenshots/my-buses-light.jpg" width="230" alt="Pinned buses at two stops with live times"> | <img src="docs/screenshots/campus-shuttles.jpg" width="230" alt="NTU Brown and Red shuttles listed with public bus 179"> |
 
 *Taken from the live site on 24 December 2026.*
 
