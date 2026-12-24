@@ -218,10 +218,15 @@ body.light #alert-bar { background: #F5B82E; }
 .dir-toggle.single .dir-btn { display: flex; flex-direction: column; justify-content: center; text-align: center; cursor: default; }
 .dir-btn-loop, body.light .dir-btn-loop { font: 400 12px var(--body); color: inherit; opacity: 1; }
 .route-tools { display: flex; flex-wrap: wrap; gap: 8px; }
-.route-freq { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; margin: 12px 0 0; }
-.route-freq[hidden] { display: none; }
-.route-freq dt { font: 400 13px var(--body); color: var(--muted); }
-.route-freq dd { margin: 0; font-size: 16px; font-weight: 700; }
+.route-details { margin-top: 12px; }
+.route-details[hidden] { display: none; }
+.route-details h3 { margin: 16px 0 0; font-size: 16px; }
+.route-details p { margin: 2px 0 0; font: 400 13px/1.35 var(--body); color: var(--muted); }
+.route-details dl { margin: 8px 0 0; }
+.route-details dt { font: 400 14px var(--body); color: var(--muted); }
+.route-details dd { margin: 0; font-size: 16px; font-weight: 700; }
+.route-hours div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 16px; padding: 6px 0; border-bottom: 1px solid var(--card-border); }
+.route-freq { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; }
 .route-sticky-header .empty-note { margin: 10px 0 0; font-size: 13px; }
 .stops-scroll-wrap { margin-top: 14px; padding: 0; overflow: visible; max-height: none; }
 .route-stop-item { gap: 12px; }

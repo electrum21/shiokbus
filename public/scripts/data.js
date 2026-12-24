@@ -593,6 +593,8 @@ function injectPrivateIntoServices() {
         LoopDesc: svc.LoopDesc || dir.LoopDesc || '',
         Fare: svc.Fare,
         OperatingHours: dir.OperatingHours,
+        Headways: dir.Headways,
+        HolidayHeadways: dir.HolidayHeadways,
         _isPrivate: !['TTS','TONG TAR TRANSPORT'].includes((svc.Operator||'').toUpperCase()),
         _isScheduled: !svc._isNtu && !svc._isNus, // NTU/NUS ETAs come live from the Worker, not from a timetable
         _isNtu: !!svc._isNtu,

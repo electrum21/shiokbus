@@ -98,7 +98,7 @@ For night rides or when the sun is below 3° altitude the app returns "any seat 
 
 ### Route pages
 - Every stop in order, with a direction switch. Open a stop for live arrivals, first and last buses, and its location
-- **Seating**, **Frequency** (by time of day) and **Live** sit under the service number
+- **Seating**, **Details** (first and last bus for each day, and how often it runs through the day) and **Live** sit under the service number
 - Loop services show the stop they turn around at. Services with two loops, such as 291, show both, and each visit to a shared stop is labelled correctly
 - Operator colours: SBS Transit (purple), SMRT (red), Tower Transit (green), Go-Ahead (gold), other private operators (navy)
 

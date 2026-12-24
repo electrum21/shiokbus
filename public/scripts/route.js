@@ -122,6 +122,31 @@ function buildRouteSeatingPanel(analysis) {
   </div>`;
 }
 
+// First and last bus from the first stop, days with the same times on one line: [['Daily', '05:20 – 23:45']].
+// LTA counts public holidays as Sundays, and writes times after midnight as 24xx.
+function operatingHours(stop) {
+  const time = t => /^\d{4}$/.test(t || '') ? String(t.slice(0, 2) % 24).padStart(2, '0') + ':' + t.slice(2) : '';
+  const days = ['WD', 'SAT', 'SUN'].map(d => {
+    const first = time(stop?.[d + '_FirstBus']), last = time(stop?.[d + '_LastBus']);
+    return !first ? 'No Service' : !last || first === last ? `${first} Only` : `${first} – ${last}`;
+  });
+  const [wd, sat, sun] = days;
+  if (days.every(t => t === 'No Service')) return [];
+  if (wd === sat && sat === sun) return [['Daily', wd]];
+  if (wd === sat) return [['Mon to Sat', wd], ['Sun and Public Holidays', sun]];
+  if (sat === sun) return [['Mon to Fri', wd], ['Sat, Sun and Public Holidays', sat]];
+  return [['Mon to Fri', wd], ['Sat', sat], ['Sun and Public Holidays', sun]];
+}
+
+// "7:00am – 12:00am" as "07:00 – 00:00", like the times from LTA
+const to24Hour = text => text.replace(/(\d+):(\d+)\s*(am|pm)/gi, (_, h, m, half) => String(h % 12 + (/pm/i.test(half) ? 12 : 0)).padStart(2, '0') + ':' + m);
+
+function toggleRouteDetails(btn) {
+  const panel = document.getElementById('route-details');
+  panel.hidden = !panel.hidden;
+  btn.setAttribute('aria-expanded', !panel.hidden);
+}
+
 function formatFreq(freq) {
   if (!freq || freq === '-' || freq === '0') return null;
   // Reject zero-range values like "0-0", "00-00"
@@ -185,7 +210,14 @@ function renderRoute(rd, allStops) {
   const opBg = ((isNtuSvc || isNusSvc) && svcInfo.Color) ? svcInfo.Color : opToColor(operator, !!(rd.svcMap?.[svcNormKey + '-1']?._isPrivate || rd.svcMap?.[svcNormKey + '-2']?._isPrivate));
 
   const freqs = [['Morning Peak', amPeak], ['Daytime', amOff], ['Evening Peak', pmPeak], ['Night', pmOff]].filter(([, f]) => f);
-  const hours = svcInfo?._isScheduled ? svcInfo.OperatingHours : '';
+  const addHeadways = (list, note) => (list || []).forEach(h => freqs.push([`${h.from} – ${h.to.replace(/^24/, '00')}${note}`, `${h.every} min`]));
+  addHeadways(svcInfo?.Headways, '');
+  addHeadways(svcInfo?.HolidayHeadways, ' (Holidays)');
+  const hours = operatingHours(dir.stops[0]);
+  if (!hours.length && svcInfo?._isScheduled && svcInfo.OperatingHours) hours.push(['', to24Hour(svcInfo.OperatingHours)]);
+  // Changing direction keeps the details open
+  const oldDetails = document.getElementById('route-details');
+  const detailsOpen = !!oldDetails && !oldDetails.hidden && oldDetails.dataset.svc === rd.svc;
 
   // Compute sun seating recommendation for the whole route
   // NTU campus loops circle forever, so the closing leg (last stop back to the first) is part of the ride
@@ -252,10 +284,15 @@ function renderRoute(rd, allStops) {
   html += `</div>`; // close dir-toggle
   html += `<div class="route-tools">
       <button class="secondary-btn" id="journey-details-btn" onclick="toggleJourneyDetails()" aria-expanded="false"><i class="fa-solid fa-sun"></i> Seating</button>
-      ${freqs.length || hours ? `<button class="secondary-btn" onclick="const f=document.getElementById('route-freq');f.hidden=!f.hidden;this.setAttribute('aria-expanded',!f.hidden)" aria-expanded="false"><i class="fa-regular fa-clock"></i> ${freqs.length ? 'Frequency' : 'Hours'}</button>` : ''}
+      ${freqs.length || hours.length ? `<button class="secondary-btn" onclick="toggleRouteDetails(this)" aria-expanded="${detailsOpen}" aria-controls="route-details"><i class="fa-regular fa-clock"></i> Details</button>` : ''}
       ${isNtuSvc ? ntuLiveButton(rd.svc) : isNusSvc ? nusLiveButton(rd.svc) : dir.stops.some(s => s._pbsStop) ? '' : publicLiveButton(rd.svc)}
     </div>
-    <dl class="route-freq" id="route-freq" hidden>${freqs.map(([when, f]) => `<div><dt>${when}</dt><dd>${f}</dd></div>`).join('')}${hours ? `<div><dt>Runs</dt><dd>${escapeHtml(hours)}</dd></div>` : ''}</dl>
+    <div class="route-details" id="route-details" data-svc="${escapeHtml(rd.svc)}"${detailsOpen ? '' : ' hidden'}>
+      ${hours.length ? `<h3>Operating Hours</h3>
+      <p>First and last bus from ${escapeHtml(stopMap[padCode(dir.stops[0]?.BusStopCode)]?.Description || dir.stops[0]?._pbsStop?.Description || 'the first stop')}</p>
+      <dl class="route-hours">${hours.map(([when, t]) => `<div>${when ? `<dt>${when}</dt>` : ''}<dd>${escapeHtml(t)}</dd></div>`).join('')}</dl>` : ''}
+      ${freqs.length ? `<h3>Frequency</h3><dl class="route-freq">${freqs.map(([when, f]) => `<div><dt>${when}</dt><dd>${f}</dd></div>`).join('')}</dl>` : ''}
+    </div>
     ${svcInfo?._isScheduled ? '<p class="empty-note">Times for this service are estimated from its schedule.</p>' : ''}
     <div id="journey-details-here"></div>`;
 
