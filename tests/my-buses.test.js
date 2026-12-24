@@ -1,0 +1,73 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { loadApp, PUBLIC } = require('./load-app');
+
+const NOW = '2026-12-24T12:00:00+08:00';
+const at = min => new Date(Date.parse(NOW) + min * 60000).toISOString();
+const bus = (...mins) => ({ ServiceNo: '14', NextBus: { EstimatedArrival: at(mins[0]) }, NextBus2: { EstimatedArrival: mins[1] ? at(mins[1]) : '' }, NextBus3: { EstimatedArrival: '' } });
+
+function appWith(answers) {
+  const app = loadApp({ now: NOW });
+  app.run(`
+    var els = {}, fired = [], toasts = [];
+    document.getElementById = id => (els[id] ||= { style: {}, value: '', textContent: '', innerHTML: '' });
+    toast = m => toasts.push(m);
+    var answers = ${JSON.stringify(answers)};
+    fetchArrivalsFor = async () => { const a = answers.length > 1 ? answers.shift() : answers[0]; if (!a) throw new Error('offline'); return { '09048': [a] }; };
+  `);
+  return app;
+}
+
+test('an alert follows one bus as its time changes, and does not jump to the next one', async () => {
+  // Followed bus is 10 min away. It speeds up, then passes out of the list; the other bus is 20 min behind.
+  const app = appWith([bus(9, 30), bus(8, 30), bus(6, 30)]);
+  app.run(`startAlert('09048', '14', 5, ${Date.parse(at(10))})`);
+  const step = async min => { app.setNow(at(min)); await app.run('alertTick()'); };
+  await step(1); await step(1.5);
+  assert.equal(app.run('minsFrom(_alert.eta)'), 6);
+  await step(2);
+  assert.equal(app.run('_alert'), null, '6 min from the start is 4 min away: fired');
+  assert.match(app.run('toasts.at(-1)'), /Bus 14 is 4 min away/);
+});
+
+test('an alert still goes off if the connection drops, and only once', async () => {
+  const app = appWith([null]);
+  app.run(`startAlert('09048', '14', 2, ${Date.parse(at(6))})`);
+  for (const min of [1, 3, 3.9, 4.1, 5]) { app.setNow(at(min)); await app.run('alertTick()'); }
+  assert.equal(app.run(`toasts.filter(t => /Bus 14 is/.test(t)).length`), 1);
+});
+
+test('choices skip buses that are already too close', async () => {
+  const app = appWith([bus(4, 14)]);
+  await app.run(`openAlertChoice('09048', '14')`);
+  const html = app.run(`els['alert-options'].innerHTML`);
+  assert.match(html, /2 min before<\/b><span>bus arriving in 4 min/);
+  assert.match(html, /5 min before<\/b><span>bus arriving in 14 min/);
+});
+
+test('pins toggle, stop at the limit and ignore damaged storage', () => {
+  const app = appWith([bus(4)]);
+  assert.equal(app.run('PINS.length'), 0);
+  app.run(`togglePin('09048', '14')`);
+  assert.equal(app.run(`isPinned('09048', '14')`), true);
+  app.run(`togglePin('09048', '14')`);
+  assert.equal(app.run('PINS.length'), 0);
+  app.run(`for (let i = 0; i < 12; i++) togglePin('0904' + (i % 10), String(100 + i))`);
+  assert.equal(app.run('PINS.length'), 10);
+});
+
+test('a pinned bus that skips its stop today carries a warning', () => {
+  const app = appWith([bus(4)]);
+  app.run(`NEWS = [{ id: 'x', kind: 'diversion', title: 't', dates: ['2026-12-24'], time: '6pm to last bus', services: ['14', '36'], source: 's',
+    stops: [{ code: '09048', change: 'skipped', services: ['14'] }] }]`);
+  assert.match(app.run(`pinRowHtml({ stop: '09048', svc: '14' })`), /Today, 6pm to last bus: Service 14 does not stop here/);
+  assert.doesNotMatch(app.run(`pinRowHtml({ stop: '09047', svc: '14' })`), /pin-warn/);
+});
+
+test('files needed to install the site exist', () => {
+  const m = JSON.parse(fs.readFileSync(path.join(PUBLIC, 'manifest.json'), 'utf8'));
+  for (const i of [...m.icons, ...m.shortcuts.flatMap(s => s.icons)]) assert.ok(fs.existsSync(path.join(PUBLIC, i.src)), i.src);
+  for (const f of ['sw.js', 'offline.html', 'assets/icon-apple-180.png']) assert.ok(fs.existsSync(path.join(PUBLIC, f)), f);
+});

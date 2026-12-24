@@ -56,8 +56,8 @@ window.addEventListener('DOMContentLoaded', () => {
   if (ALL_SERVICES) renderServiceBrowseList();
   const svcPreload = ALL_SERVICES ? Promise.resolve(ALL_SERVICES) : fetchAllServices().catch(e => logError('loading services', e));
   const stopsPreload = ALL_STOPS ? Promise.resolve(ALL_STOPS) : fetchAllStops().catch(e => logError('loading stops', e));
-  Promise.resolve(svcPreload).then(() => { renderServiceBrowseList(); if (currentTab === 'news') renderNews(); }); // both use operator colours
-  Promise.resolve(stopsPreload).then(() => renderServiceBrowseList());
+  Promise.resolve(svcPreload).then(() => { renderServiceBrowseList(); if (currentTab === 'news') renderNews(); renderMyBuses(); }); // all use operator colours
+  Promise.resolve(stopsPreload).then(() => { renderServiceBrowseList(); renderMyBuses(); });
   const pbsPreload = fetchPBSServices().then(() => renderServiceBrowseList()).catch(e => logError('loading private services', e));
   loadMrtData().then(() => {
     startTrainAlertPolling();
@@ -121,6 +121,7 @@ window.addEventListener('DOMContentLoaded', () => {
   renderSettingsAlerts();
   startView(defaultTab, Promise.allSettled([svcPreload, stopsPreload, pbsPreload]));
   setInterval(arrivalsTick, 5000);
+  startMyBuses();
   fetchRainForecast();
   loadNews();
   setInterval(fetchRainForecast, 5 * 60 * 1000);
@@ -134,6 +135,7 @@ document.addEventListener('visibilitychange', () => {
   } else if (!window._sunInterval) {
     calcSun();
     arrivalsTick();
+    pinsTick();
     if (Date.now() - _rainFetchedAt > 5 * 60 * 1000) fetchRainForecast();
     if (trainAlertsPollTimer && Date.now() - _trainAlertsFetchedAt > 2 * 60 * 1000) fetchTrainAlerts();
     loadNews(); // no-op unless the last load is over an hour old

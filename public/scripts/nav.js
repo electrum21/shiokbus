@@ -34,6 +34,7 @@ function syncUrl() {
   queueMicrotask(() => {
     _syncQueued = false;
     const view = currentView(), url = viewUrl(view);
+    showMyBuses();
     document.title = view.stop ? `${stopByCode(view.stop)?.Description || 'Stop ' + view.stop} · shiokbus`
       : view.service ? `Service ${formatSvcNo(view.service)} · shiokbus` : 'shiokbus';
     if (url !== _viewUrl) {

@@ -346,6 +346,7 @@ function onServiceInput() {
     setServiceBrowseVisible(true);
   }
   renderServiceBrowseList(val);
+  showMyBuses(); // makes way while a number is typed
 }
 
 function selectService(svc) {

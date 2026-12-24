@@ -4305,3 +4305,223 @@ body.light .news-poster {
 #results-stop.refreshed .bus-card {
   animation: none;
 }
+
+/* MY BUSES */
+#my-buses:not(:empty) {
+  margin-bottom: 14px;
+}
+
+.pins-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.pins-head .fav-header {
+  margin: 0;
+  flex: 1;
+}
+
+#pins-age {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.pins-edit {
+  background: none;
+  border: none;
+  padding: 6px;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pin-stop {
+  background: var(--card-bg);
+  border: 1.5px solid var(--card-border);
+  border-radius: 14px;
+  padding: 10px 6px 6px 12px;
+  margin-bottom: 8px;
+}
+
+.pin-stop-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--white);
+  margin-bottom: 4px;
+}
+
+.pin-stop-name span {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.pin-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.pin-main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--white);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pin-main .svc-drop-num {
+  min-width: 56px;
+  font-size: 15px;
+}
+
+.pin-times {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.pin-times b {
+  font-size: 19px;
+  min-width: 58px;
+}
+
+.pin-times span {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.pin-btn,
+.card-icon-btn {
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.pin-btn {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.card-icon-btn.on {
+  color: var(--yellow);
+}
+
+.pin-warn {
+  width: 100%;
+  padding: 0 8px 8px 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--yellow);
+}
+
+.pins-hint {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 4px 4px 12px;
+  border: 1.5px dashed var(--card-border);
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.pins-hint span {
+  flex: 1;
+}
+
+.card-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.card-icon-btn {
+  min-width: 30px;
+  min-height: 30px;
+}
+
+/* ARRIVAL ALERT */
+.alert-option {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 12px 14px;
+  background: none;
+  border: 1.5px solid var(--card-border);
+  border-radius: 12px;
+  color: var(--white);
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.alert-option:hover {
+  border-color: var(--yellow);
+}
+
+.alert-option span {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+#alert-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  z-index: 998;
+  width: min(92vw, 460px);
+  box-sizing: border-box;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 6px 6px 16px;
+  border-radius: 14px;
+  background: var(--yellow);
+  color: #08101A;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  box-shadow: 0 6px 24px #00000060;
+}
+
+#alert-bar span {
+  flex: 1;
+}
+
+#alert-bar button {
+  min-width: 44px;
+  min-height: 44px;
+  background: none;
+  border: none;
+  color: inherit;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.settings-tip {
+  margin-bottom: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+#settings-install .settings-signin-btn {
+  margin-bottom: 12px;
+}

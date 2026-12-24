@@ -352,8 +352,12 @@ function arrivalsTick() {
   const el = document.getElementById('arrivals-age');
   if (!el || document.hidden || !el.offsetParent) return;
   if (Date.now() - Math.max(_arrivalsAt, _arrivalsTried) >= ARRIVALS_REFRESH_MS) refreshArrivals();
-  const s = Math.round((Date.now() - _arrivalsAt) / 1000);
-  el.textContent = s < 10 ? 'Updated just now' : s < 90 ? `Updated ${s - s % 5}s ago` : `Updated ${Math.round(s / 60)} min ago`;
+  el.textContent = ageText(_arrivalsAt);
+}
+
+function ageText(at) {
+  const s = Math.round((Date.now() - at) / 1000);
+  return s < 10 ? 'Updated just now' : s < 90 ? `Updated ${s - s % 5}s ago` : `Updated ${Math.round(s / 60)} min ago`;
 }
 
 // Updates the times in place: open panels, focus and scroll position stay, and nothing animates.
@@ -522,9 +526,11 @@ function render(code, data) {
           `}
         </div>
         <div class="card-right">
-          <div style="display:flex;flex-direction:column;gap:6px;align-items:stretch">
+          <div class="card-actions">
             <button class="sun-toggle-btn fav-btn" data-key="svc_${favSvcId(s.ServiceNo)}" onclick="event.stopPropagation();addSvcFavSmart('${s.ServiceNo}')" style="justify-content:center;font-size:16px;color:${(window._favs||{})['svc_'+favSvcId(s.ServiceNo)]?'var(--yellow)':'var(--muted)'}">${(window._favs||{})['svc_'+favSvcId(s.ServiceNo)]?'<i class="fa-solid fa-star"></i>':'<i class="fa-regular fa-star"></i>'}</button>
             <div class="sun-toggle-btn" style="color:var(--cyan);background:none;border-color:transparent;justify-content:center" onclick="toggleStopTiming(${i},'${s.ServiceNo}','${code}')"><i class="fa-regular fa-clock"></i></div>
+            <button class="card-icon-btn" data-pin="${code}|${s.ServiceNo}" onclick="togglePin('${code}','${s.ServiceNo}')"><i class="fa-solid fa-thumbtack"></i></button>
+            <button class="card-icon-btn" onclick="openAlertChoice('${code}','${s.ServiceNo}')" title="Alert me before it arrives" aria-label="Alert me before bus ${s.ServiceNo} arrives"><i class="fa-regular fa-bell"></i></button>
           </div>
         </div>
       </div>
@@ -554,6 +560,7 @@ function render(code, data) {
   }
 
   document.getElementById('results-stop').innerHTML = html;
+  updatePinButtons();
   fillNewsSlots();
   renderNtuStopCards(code, svcs.length);
   renderNusStopCards(code, svcs.length);

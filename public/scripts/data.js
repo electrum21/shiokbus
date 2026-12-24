@@ -112,6 +112,7 @@ function clearServiceSearch() {
   document.getElementById('serviceInput').value = '';
   document.getElementById('results-service').innerHTML = '';
   setServiceBrowseVisible(true);
+  renderServiceBrowseList(); // drop the filter that typing left behind
 }
 
 

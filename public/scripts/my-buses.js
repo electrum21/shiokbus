@@ -1,0 +1,275 @@
+// my-buses.js: Pinned buses on the start page, arrival alerts, and installing the site.
+// ── PINS ──
+// A pin is one service at one stop. Kept on this device, so it works without signing in.
+const PINS_KEY = 'shiokbus_pins', PINS_HINT_KEY = 'shiokbus_pins_hint', MAX_PINS = 10;
+let PINS = (() => {
+  try {
+    const list = JSON.parse(localStorage.getItem(PINS_KEY));
+    return Array.isArray(list) ? list.filter(p => /^\d{5}$/.test(p?.stop) && /^[A-Za-z0-9]{1,6}$/.test(p?.svc)).slice(0, MAX_PINS) : [];
+  } catch(e) { return []; }
+})();
+let _pinArrivals = {}; // stop code → its Services, from the last successful request
+let _pinsAt = 0, _pinsTried = 0, _pinsBusy = false, _pinsEditing = false;
+
+const isPinned = (stop, svc) => PINS.some(p => p.stop === stop && p.svc === svc);
+
+function togglePin(stop, svc) {
+  if (isPinned(stop, svc)) {
+    PINS = PINS.filter(p => p.stop !== stop || p.svc !== svc);
+    toast('Removed from My Buses');
+  } else if (PINS.length >= MAX_PINS) {
+    toast(`My Buses is full (${MAX_PINS}). Remove one first.`);
+    return;
+  } else {
+    PINS.push({ stop, svc });
+    toast('<i class="fa-solid fa-thumbtack"></i> Added to My Buses');
+  }
+  try { localStorage.setItem(PINS_KEY, JSON.stringify(PINS)); } catch(e) { logError('saving pins', e); }
+  _pinsTried = 0; // fetch the new stop now rather than at the next refresh
+  updatePinButtons();
+  showMyBuses();
+}
+
+function updatePinButtons() {
+  document.querySelectorAll('[data-pin]').forEach(btn => {
+    const [stop, svc] = btn.dataset.pin.split('|');
+    const on = isPinned(stop, svc), label = on ? 'Remove from My Buses' : 'Add to My Buses';
+    btn.classList.toggle('on', on);
+    btn.title = label;
+    btn.setAttribute('aria-label', label);
+    btn.setAttribute('aria-pressed', on);
+  });
+}
+
+// ── MY BUSES PANEL ──
+// Shown on the Service and Stop tabs while nothing is being searched.
+function showMyBuses() {
+  const box = document.getElementById('my-buses');
+  if (!box) return;
+  const idle = (currentTab === 'service' && !_shownSvc && !document.getElementById('serviceInput').value.trim())
+    || (currentTab === 'stop' && !_shownStop);
+  box.style.display = idle ? '' : 'none';
+  if (!idle) return;
+  if (!PINS.length) _pinsEditing = false;
+  renderMyBuses();
+  pinsTick();
+}
+
+function dismissPinsHint() {
+  try { localStorage.setItem(PINS_HINT_KEY, 'off'); } catch(e) { logError('saving hint', e); }
+  renderMyBuses();
+}
+
+function pinTimes(p) {
+  const services = _pinArrivals[p.stop];
+  if (!services) return null;
+  const s = services.find(x => x.ServiceNo === p.svc);
+  return s ? busEtas(s).map(t => Math.max(0, minsFrom(t))) : [];
+}
+
+function pinRowHtml(p) {
+  const times = pinTimes(p), now = newsForService(p.svc).find(n => newsPhase(n).phase === 'now' &&
+    newsStopsFor(n, p.svc).some(st => st.code === p.stop && st.change !== 'added'));
+  const info = ALL_SERVICES?.[normalizeServiceNo(p.svc) + '-1'] || ALL_SERVICES?.[normalizeServiceNo(p.svc) + '-2'];
+  const min = m => m <= 0 ? 'Arr' : m + ' min';
+  const times_ = !times ? '<span class="pin-none">…</span>' : !times.length ? '<span class="pin-none">No times now</span>'
+    : `<b>${min(times[0])}</b><span>${times.slice(1).map(min).join(' · ')}</span>`;
+  return `<div class="pin-row">
+    <button class="pin-main" onclick="quickLoad('${p.stop}')" aria-label="Bus ${escapeHtml(p.svc)}, open stop">
+      <span class="svc-drop-num ${opClass(info?.Operator || '', false)}">${escapeHtml(formatSvcNo(normalizeServiceNo(p.svc)))}</span>
+      <span class="pin-times">${times_}</span>
+    </button>
+    ${_pinsEditing
+      ? `<button class="pin-btn" onclick="togglePin('${p.stop}','${p.svc}')" title="Remove" aria-label="Remove bus ${escapeHtml(p.svc)}"><i class="fa-solid fa-xmark"></i></button>`
+      : `<button class="pin-btn" onclick="openAlertChoice('${p.stop}','${p.svc}')" title="Alert me" aria-label="Alert me before bus ${escapeHtml(p.svc)} arrives"><i class="fa-regular fa-bell"></i></button>`}
+    ${now ? `<div class="pin-warn"><i class="fa-solid fa-triangle-exclamation"></i> ${escapeHtml(newsWhen(now))}: ${escapeHtml(newsStopHere({ ...now, stops: newsStopsFor(now, p.svc).map(st => ({ ...st, services: [p.svc] })) }, p.stop))}</div>` : ''}
+  </div>`;
+}
+
+function renderMyBuses() {
+  const box = document.getElementById('my-buses');
+  if (!box) return;
+  if (!PINS.length) {
+    let hide = false;
+    try { hide = localStorage.getItem(PINS_HINT_KEY) === 'off'; } catch(e) { /* show it */ }
+    box.innerHTML = hide ? '' : `<div class="pins-hint"><i class="fa-solid fa-thumbtack"></i>
+      <span>See your usual buses here. Open a stop and tap the pin next to a bus.</span>
+      <button class="pin-btn" onclick="dismissPinsHint()" aria-label="Hide this tip"><i class="fa-solid fa-xmark"></i></button></div>`;
+    return;
+  }
+  const stops = [...new Set(PINS.map(p => p.stop))];
+  box.innerHTML = `<div class="pins-head"><span class="fav-header"><i class="fa-solid fa-thumbtack"></i> My Buses</span>
+      <span id="pins-age"></span>
+      <button class="pins-edit" onclick="_pinsEditing=!_pinsEditing;renderMyBuses()">${_pinsEditing ? 'Done' : 'Edit'}</button></div>
+    ${stops.map(code => `<div class="pin-stop"><div class="pin-stop-name">${escapeHtml(stopByCode(code)?.Description || 'Stop ' + code)} <span>${code}</span></div>
+      ${PINS.filter(p => p.stop === code).map(pinRowHtml).join('')}</div>`).join('')}`;
+  updatePinsAge();
+}
+
+function updatePinsAge() {
+  const el = document.getElementById('pins-age');
+  if (el) el.textContent = _pinsAt ? ageText(_pinsAt) : '';
+}
+
+// Arrivals for several stops in one request: { code: Services }. Stops that failed are left out.
+async function fetchArrivalsFor(codes) {
+  const res = await fetch(`${PROXY_URL}?endpoint=BusArrivals&stops=${codes.join(',')}`, { headers: await getProxyHeaders() });
+  if (!res.ok) throw new Error('arrivals ' + res.status);
+  const got = (await res.json()).stops || {};
+  return Object.fromEntries(codes.filter(c => got[c]?.Services).map(c => [c, got[c].Services]));
+}
+
+// Runs every 5 s: refreshes the panel while it is on screen
+async function pinsTick() {
+  const box = document.getElementById('my-buses');
+  if (!PINS.length || !box?.offsetParent || document.hidden) return;
+  updatePinsAge();
+  if (_pinsBusy || Date.now() - _pinsTried < ARRIVALS_REFRESH_MS) return;
+  _pinsBusy = true;
+  _pinsTried = Date.now();
+  try {
+    const got = await fetchArrivalsFor([...new Set(PINS.map(p => p.stop))]);
+    if (Object.keys(got).length) { _pinArrivals = { ..._pinArrivals, ...got }; _pinsAt = Date.now(); }
+    const focus = [...box.querySelectorAll('button')].indexOf(document.activeElement);
+    renderMyBuses();
+    if (focus >= 0) box.querySelectorAll('button')[focus]?.focus({ preventScroll: true });
+  } catch(e) {
+    logError('loading My Buses', e); // the old times stay, with their age
+  } finally {
+    _pinsBusy = false;
+  }
+}
+
+// ── ARRIVAL ALERT ──
+// One alert at a time. It follows a particular bus: LTA only sends arrival times, so between requests the bus is
+// recognised as the one whose new time is closest to its last one.
+const ALERT_POLL_MS = 20000, ALERT_MATCH_MS = 6 * 60000, ALERT_CHOICES = [2, 5, 10];
+let _alert = null; // { stop, svc, mins, eta, name, polledAt }
+let _alertAudio = null, _wakeLock = null;
+
+function busEtas(service) {
+  return [service.NextBus, service.NextBus2, service.NextBus3].map(b => b?.EstimatedArrival).filter(Boolean);
+}
+// The time of the followed bus in a new list, or null if it is no longer there (passed, or dropped by LTA)
+function matchBus(etas, last) {
+  const best = etas.map(t => new Date(t).getTime()).sort((a, b) => Math.abs(a - last) - Math.abs(b - last))[0];
+  return best !== undefined && Math.abs(best - last) <= ALERT_MATCH_MS ? best : null;
+}
+
+async function openAlertChoice(stop, svc) {
+  let service;
+  try { service = (await fetchArrivalsFor([stop]))[stop]?.find(s => s.ServiceNo === svc); } catch(e) { logError('loading times for an alert', e); }
+  const etas = service ? busEtas(service) : [];
+  if (!etas.length) { toast(`No arrival times for bus ${escapeHtml(svc)} right now`); return; }
+  // For each choice, the first bus that is still further away than that
+  const options = ALERT_CHOICES.map(mins => ({ mins, eta: etas.find(t => minsFrom(t) > mins) })).filter(o => o.eta);
+  if (!options.length) { toast('The buses listed are already very close'); return; }
+  const name = formatSvcNo(normalizeServiceNo(svc));
+  document.getElementById('alert-title').textContent = `Alert me before bus ${name}`;
+  document.getElementById('alert-stop').textContent = stopByCode(stop)?.Description || 'Stop ' + stop;
+  document.getElementById('alert-options').innerHTML = options.map(o =>
+    `<button class="alert-option" onclick="startAlert('${stop}','${svc}',${o.mins},${new Date(o.eta).getTime()})"><b>${o.mins} min before</b><span>bus arriving in ${minsFrom(o.eta)} min</span></button>`).join('');
+  document.getElementById('alert-modal').style.display = 'flex';
+}
+function closeAlertChoice() { document.getElementById('alert-modal').style.display = 'none'; }
+
+function startAlert(stop, svc, mins, eta) {
+  closeAlertChoice();
+  _alert = { stop, svc, mins, eta, name: formatSvcNo(normalizeServiceNo(svc)), polledAt: Date.now() };
+  // Both need a tap to be allowed, so they are set up now
+  try { _alertAudio ||= new (window.AudioContext || window.webkitAudioContext)(); _alertAudio.resume(); } catch(e) { logError('preparing alert sound', e); }
+  if (window.Notification?.permission === 'default') Notification.requestPermission().catch(() => {});
+  holdScreen();
+  renderAlertBar();
+}
+function cancelAlert() {
+  _alert = null;
+  _wakeLock?.release().catch(() => {});
+  _wakeLock = null;
+  renderAlertBar();
+}
+
+// A locked phone pauses web pages, so the screen is kept on while an alert is waiting (where the browser allows it)
+async function holdScreen() {
+  if (!_alert || document.hidden || !navigator.wakeLock) return;
+  try {
+    const lock = await navigator.wakeLock.request('screen');
+    if (_alert) _wakeLock = lock; else lock.release();
+  } catch(e) { logError('keeping the screen on', e); }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { holdScreen(); alertTick(); } });
+
+function renderAlertBar() {
+  const bar = document.getElementById('alert-bar');
+  if (!bar) return;
+  bar.style.display = _alert ? 'flex' : 'none';
+  if (!_alert) return;
+  document.getElementById('alert-bar-text').textContent =
+    `Bus ${_alert.name} in ${Math.max(0, minsFrom(_alert.eta))} min · alert at ${_alert.mins} min. Keep ShiokBus open.`;
+}
+
+// Runs every 5 s while an alert is set
+async function alertTick() {
+  const a = _alert;
+  if (!a) return;
+  if (Date.now() - a.polledAt >= ALERT_POLL_MS) {
+    a.polledAt = Date.now();
+    try {
+      const service = (await fetchArrivalsFor([a.stop]))[a.stop]?.find(s => s.ServiceNo === a.svc);
+      const eta = service && matchBus(busEtas(service), a.eta);
+      if (eta) a.eta = eta;
+    } catch(e) { logError('updating the alert', e); } // carries on counting down from the last known time
+  }
+  if (_alert !== a) return; // cancelled or replaced meanwhile
+  if (minsFrom(a.eta) <= a.mins) fireAlert(); else renderAlertBar();
+}
+
+function fireAlert() {
+  const a = _alert, mins = Math.max(0, minsFrom(a.eta));
+  const title = mins ? `Bus ${a.name} is ${mins} min away` : `Bus ${a.name} is arriving`;
+  const body = stopByCode(a.stop)?.Description || 'Stop ' + a.stop;
+  cancelAlert();
+  toast(`<i class="fa-solid fa-bell"></i> ${escapeHtml(title)}`, 15000);
+  navigator.vibrate?.([300, 150, 300, 150, 300]);
+  try {
+    for (const at of [0, .35, .7]) {
+      const o = _alertAudio.createOscillator(), g = _alertAudio.createGain(), t = _alertAudio.currentTime + at;
+      o.frequency.value = 880; g.gain.setValueAtTime(.25, t); g.gain.exponentialRampToValueAtTime(.001, t + .3);
+      o.connect(g).connect(_alertAudio.destination); o.start(t); o.stop(t + .3);
+    }
+  } catch(e) { logError('playing alert sound', e); }
+  if (window.Notification?.permission === 'granted') {
+    // Android only allows notifications through the service worker
+    navigator.serviceWorker?.ready.then(reg => reg.showNotification(title, {
+      body, icon: '/assets/icon-192.png', tag: 'arrival', data: { url: '/?stop=' + a.stop } })).catch(e => logError('showing notification', e));
+  }
+}
+
+// ── INSTALLING ──
+let _installPrompt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); _installPrompt = e; renderInstallRow(); });
+window.addEventListener('appinstalled', () => { _installPrompt = null; renderInstallRow(); });
+
+// Settings row: a button where the browser offers installing, instructions on iPhone, nothing otherwise
+function renderInstallRow() {
+  const el = document.getElementById('settings-install');
+  if (!el) return;
+  const installed = window.matchMedia?.('(display-mode: standalone)').matches || navigator.standalone;
+  const iPhone = /iPhone|iPad/.test(navigator.userAgent || '');
+  el.innerHTML = installed ? '' : _installPrompt
+    ? '<button class="settings-signin-btn" onclick="installApp()"><i class="fa-solid fa-mobile-screen"></i> Add ShiokBus to home screen</button>'
+    : iPhone ? '<div class="settings-tip">To add ShiokBus to your home screen, tap Share in Safari, then Add to Home Screen.</div>' : '';
+}
+async function installApp() {
+  const prompt = _installPrompt;
+  _installPrompt = null; // it can only be used once
+  if (prompt) await prompt.prompt();
+  renderInstallRow();
+}
+
+function startMyBuses() {
+  setInterval(pinsTick, 5000);
+  setInterval(alertTick, 5000);
+  renderInstallRow();
+  navigator.serviceWorker?.register('/sw.js').catch(e => logError('registering service worker', e));
+}

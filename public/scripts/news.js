@@ -147,6 +147,7 @@ async function _loadNews() {
 function updateNewsUi() {
   updateNewsBadge();
   fillNewsSlots();
+  renderMyBuses(); // warns about pinned buses that skip their stop
   if (currentTab === 'news') renderNews();
   if (window._currentUser) renderFavourites();
 }

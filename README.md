@@ -342,6 +342,7 @@ shiokbus/
 ├── dist/                       # Data synced from LTA (stops, routes, services, MRT stations)
 ├── public/                     # Deployed site
 │   ├── index.html              # HTML structure and entry point
+│   ├── manifest.json, sw.js, offline.html  # Home screen install and offline page (nothing else is cached)
 │   ├── styles.css              # All application styles
 │   ├── assets/
 │   │   ├── pbs-services.json       # PBS timetable data (hand-curated)
@@ -371,6 +372,7 @@ shiokbus/
 │       ├── stop-view.js        # Near Me, stop arrivals, private timetables, public holidays
 │       ├── favourites.js       # Favourites, stop location map
 │       ├── news.js             # News page and change notices on services, stops and favourites
+│       ├── my-buses.js         # Pinned buses panel, arrival alerts, installing the site
 │       ├── mrt-names.js        # Stop names and MRT pills
 │       ├── planner.js          # Journey planner search
 │       ├── plan-results.js     # Journey planner results
