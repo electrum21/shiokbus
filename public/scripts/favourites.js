@@ -89,6 +89,7 @@ function attachFavGridHandlers(grid, type, keys) {
   let touchDragEl = null;
   let touchClone = null;
   let touchOver = null;
+  let touchFrom = null; // where the finger went down
 
   grid.querySelectorAll('.fav-card').forEach(card => {
     // Remove button
@@ -102,6 +103,7 @@ function attachFavGridHandlers(grid, type, keys) {
 
     // ── DESKTOP DRAG ──
     card.addEventListener('dragstart', e => {
+      if (touchClone) { e.preventDefault(); return; } // already being moved by finger
       dragSrc = card;
       isDragging = true;
       setTimeout(() => card.classList.add('dragging'), 0);
@@ -128,8 +130,12 @@ function attachFavGridHandlers(grid, type, keys) {
     });
 
     // ── TOUCH LONG-PRESS + DRAG ──
+    // Opening a card is left to the click event below: the browser sends it for a tap, never for a scroll.
     card.addEventListener('touchstart', e => {
       isDragging = false;
+      clearTimeout(longPressTimer);
+      if (e.touches.length > 1 || e.target.closest('[data-remove]')) return;
+      touchFrom = { x: e.touches[0].clientX, y: e.touches[0].clientY };
       longPressTimer = setTimeout(() => {
         isDragging = true;
         touchDragEl = card;
@@ -146,7 +152,9 @@ function attachFavGridHandlers(grid, type, keys) {
 
     card.addEventListener('touchmove', e => {
       if (!isDragging || !touchClone) {
-        clearTimeout(longPressTimer);
+        const { clientX, clientY } = e.touches[0];
+        // a finger is never quite still, so only a real move cancels the hold
+        if (!touchFrom || Math.hypot(clientX - touchFrom.x, clientY - touchFrom.y) > 8) clearTimeout(longPressTimer);
         return;
       }
       e.preventDefault();
@@ -170,16 +178,13 @@ function attachFavGridHandlers(grid, type, keys) {
 
     card.addEventListener('touchend', e => {
       clearTimeout(longPressTimer);
+      if (isDragging) e.preventDefault(); // letting go after a hold is not a tap
       card.classList.remove('long-press-ready');
       if (touchClone) { touchClone.remove(); touchClone = null; }
       if (touchDragEl) touchDragEl.style.opacity = '';
       grid.querySelectorAll('.fav-card').forEach(c => c.classList.remove('drag-over', 'long-press-ready'));
       if (isDragging && touchOver && touchOver !== touchDragEl) {
         reorderFavs(grid, type, touchDragEl.dataset.key, touchOver.dataset.key);
-      } else if (!isDragging) {
-        // Normal tap → card click
-        const key = card.dataset.key;
-        if (key) favCardClick(key);
       }
       isDragging = false;
       touchDragEl = null;
@@ -195,7 +200,7 @@ function attachFavGridHandlers(grid, type, keys) {
       isDragging = false; touchDragEl = null; touchOver = null;
     });
 
-    // Desktop click (only if not a drag)
+    // Click or tap (only if not a drag)
     card.addEventListener('click', e => {
       if (e.target.closest('[data-remove]')) return;
       if (!isDragging) favCardClick(card.dataset.key);
