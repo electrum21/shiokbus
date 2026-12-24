@@ -146,6 +146,7 @@ function busCardHtml({ id, attrs = '', svc, stop, dir = null, plate, to = '', fr
         </button>
       </div>
       <div data-news-skip="${stop}|${svc}"></div>
+      <div data-last-bus="${stop}|${svc}|${dir || ''}"></div>
       <div class="sun-panel" id="sp${id}"><div class="sun-inner">
         <div class="action-bar">
           ${actionButton('fa-route', 'Route', `goToService('${svc}', '${stop}'${dir ? `, ${dir}` : ''})`)}
@@ -211,7 +212,7 @@ function isTodayPublicHoliday() {
 }
 
 function isTodayWeekend() {
-  const dow = new Date().getDay(); // 0 = Sun, 6 = Sat
+  const dow = sgNow().getDay(); // 0 = Sun, 6 = Sat
   return dow === 0 || dow === 6;
 }
 
@@ -246,7 +247,7 @@ function isServiceOperatingToday(serviceNo) {
 function isServiceOperatingNow(operatingHours, dayOnly = false) {
   if (!operatingHours) return true; // no restriction — assume always on
 
-  const now = new Date();
+  const now = sgNow();
   const dow = now.getDay(); // 0=Sun,1=Mon,...,6=Sat
   const nowMins = now.getHours() * 60 + now.getMinutes();
   const h = operatingHours;
@@ -335,7 +336,7 @@ function privateDepartures(privateSvc, dir, day) {
 function synthesisePrivateArrivals(privateSvc, dir, stop = {}) {
   if (stop.AlightOnly) return null; // nobody can board at the end of a one-way shuttle
   const hours = dir.OperatingHours || privateSvc.OperatingHours || '';
-  const now = new Date();
+  const now = sgNow();
   const nowMins = now.getHours() * 60 + now.getMinutes();
   const upcoming = [];
   for (const back of [1, 0]) {
@@ -412,7 +413,8 @@ async function refreshArrivals(btn) {
     const data = await fetchLTA(code);
     if (req !== _stopReq || code !== window._lastRenderCode) return;
     const box = document.getElementById('results-stop');
-    const open = {}, campus = {}, newsOpen = !!box.querySelector('.news-group[open]');
+    const open = {}, campus = {}, newsOpen = !!box.querySelector('.news-group[open]'),
+      idleOpen = box.querySelector('#not-running details')?.open;
     box.querySelectorAll('.bus-card[data-svc]').forEach(card => {
       const timing = card.querySelector('.stop-timing-panel');
       open[card.dataset.svc] = { sun: card.querySelector('.sun-panel').classList.contains('open'),
@@ -434,6 +436,8 @@ async function refreshArrivals(btn) {
       }
     });
     if (newsOpen) box.querySelector('.news-group')?.setAttribute('open', '');
+    const idle = box.querySelector('#not-running details');
+    if (idle && idleOpen !== undefined) idle.open = idleOpen;
     // Campus times arrive a moment later: show the previous ones until then
     for (const id in campus) { const el = document.getElementById(id); if (el && campus[id]) el.innerHTML = campus[id]; }
     updateFavButtons();
@@ -452,14 +456,14 @@ function render(code, data) {
   _arrivalsAt = Date.now();
   document.getElementById('results-stop').classList.remove('refreshed');
   window._lastRenderCode = code;
-  const svcs = data.Services || [];
+  const svcs = (data.Services || []).filter(s => s.NextBus?.EstimatedArrival);
   const stopInfo = stopByCode(code);
   const name = stopName(code) || 'Bus Stop ' + code;
   const road = stopInfo?.RoadName || '';
 
-  if (!svcs.length && !hasNtu(code) && !hasNus(code)) {
+  if (!svcs.length && !hasNtu(code) && !hasNus(code) && !stopName(code)) {
     document.getElementById('results-stop').innerHTML =
-      `<div class="error-card">LTA has no arrival times for ${stopName(code) ? `${escapeHtml(name)} (${code})` : `stop ${code}`} right now.</div>`;
+      `<div class="error-card">LTA has no arrival times for stop ${code} right now.</div>`;
     return;
   }
 
@@ -487,7 +491,6 @@ function render(code, data) {
 
   svcs.forEach((s,i) => {
     const nb=s.NextBus, nb2=s.NextBus2, nb3=s.NextBus3;
-    if (!nb.EstimatedArrival) return; // no bus data at all — skip card
     const m1=minsFrom(nb.EstimatedArrival);
     const m2=nb2.EstimatedArrival ? minsFrom(nb2.EstimatedArrival) : null;
     const m3=nb3.EstimatedArrival ? minsFrom(nb3.EstimatedArrival) : null;
@@ -568,12 +571,18 @@ function render(code, data) {
     html = html.replace(`>${serviceCount(svcs.length)}<`, `>${serviceCount(svcs.length + privateCount)}<`);
     html += privateHtml;
   }
+  if (!svcs.length && !privateCount && !hasNtu(code) && !hasNus(code)) html = html.replace(`>${serviceCount(0)}<`, '>No Buses Now<') + '<p class="empty-note">No buses are on their way to this stop right now.</p>';
 
   document.getElementById('results-stop').innerHTML = html;
   updatePinButtons();
-  fillNewsSlots();
   renderNtuStopCards(code, svcs.length);
   renderNusStopCards(code, svcs.length);
+  if (/^\d{5}$/.test(code)) {
+    document.getElementById('results-stop').insertAdjacentHTML('beforeend',
+      `<div id="not-running" data-stop="${code}" data-live="${svcs.map(s => s.ServiceNo).join(',')}"></div>`);
+  }
+  loadStopTimes(code);
+  fillNewsSlots();
 
   // Inject train alert warning button if this stop's MRT lines are disrupted
   // (only needed when MRT_LOOKUP is already populated; else loadMrtData().then() handles it)
@@ -844,7 +853,7 @@ function buildSinglePrivateRow(code, stopEntry) {
   if (!timings || !Object.keys(timings).length) return '';
 
   // Compute upcoming scheduled arrivals (next 3) relative to now
-  const now = new Date();
+  const now = sgNow();
   const todayMins = now.getHours() * 60 + now.getMinutes();
 
   function hhmmmToMins(hhmm) {

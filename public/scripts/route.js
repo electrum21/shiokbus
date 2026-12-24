@@ -348,6 +348,7 @@ function renderRoute(rd, allStops) {
                 ${s.BusStopCode ? actionButton('fa-sign-hanging', 'Stop', `quickLoad('${s.BusStopCode}')`)
                   + actionButton('fa-location-dot', 'Map', `viewStopOnMap('${s.BusStopCode}','${esc(name)}','${esc(road)}','${esc(rd.svc)}')`)
                   + favActionButton('stop_' + s.BusStopCode, 'Save', `addStopFav('${s.BusStopCode}','${esc(name)}','${esc(road)}')`) : ''}
+                ${canAlightAt(dir.stops, stopMap, i) ? actionButton('fa-regular fa-bell', 'Alight Alert', `startAlightAlert(${i})`) : ''}
                 ${timingRows ? actionButton('fa-regular fa-clock', 'First / Last', `toggleRouteTiming('rtp-${stopKey}-${i}', this)`) : ''}
                 ${timingRows || s._pbsStop ? actionButton('fa-rotate-right', 'Refresh', `loadArrivalsInRoute('${stopKey}', '${s.StopSequence}')`) : ''}
               </div>

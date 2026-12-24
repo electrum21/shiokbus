@@ -9,7 +9,34 @@ let PINS = (() => {
   try { return validPins(JSON.parse(localStorage.getItem(PINS_KEY))); } catch(e) { return []; }
 })();
 let _pinArrivals = {}; // stop code → its Services, from the last successful request
-let _pinsAt = 0, _pinsTried = 0, _pinsBusy = false, _pinsEditing = false;
+let _pinsAt = 0, _pinsTried = 0, _pinsBusy = false, _pinsEditing = false, _pinsFailed = false;
+
+// The last times are kept on the device, for when the site is opened again with a weak signal and for offline.html,
+// which reads this too: { at, stops: { code: { name, buses: { svc: [time, …] } } } }
+const PIN_TIMES_KEY = 'shiokbus_pin_times', PIN_TIMES_KEEP_MS = 60 * 60000;
+function savePinTimes() {
+  const stops = {};
+  for (const { stop, svc } of PINS) {
+    const s = _pinArrivals[stop]?.find(x => x.ServiceNo === svc);
+    if (!s) continue;
+    stops[stop] ||= { name: stopName(stop) || 'Stop ' + stop, buses: {} };
+    stops[stop].buses[svc] = busEtas(s);
+  }
+  try { localStorage.setItem(PIN_TIMES_KEY, JSON.stringify({ at: _pinsAt, stops })); } catch(e) { logError('saving times', e); }
+}
+function restorePinTimes() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(PIN_TIMES_KEY));
+    if (!saved || !(Date.now() - saved.at < PIN_TIMES_KEEP_MS)) return;
+    for (const [code, { buses }] of Object.entries(saved.stops)) {
+      _pinArrivals[code] = Object.entries(buses).map(([ServiceNo, times]) => {
+        const [NextBus, NextBus2, NextBus3] = times.map(EstimatedArrival => ({ EstimatedArrival }));
+        return { ServiceNo, NextBus, NextBus2, NextBus3 };
+      });
+    }
+    _pinsAt = saved.at;
+  } catch(e) { logError('reading saved times', e); }
+}
 
 const isPinned = (stop, svc) => PINS.some(p => p.stop === stop && p.svc === svc);
 
@@ -101,7 +128,10 @@ function pinsSignedOut() {
   const unsent = pinFlag(PINS_UNSENT_KEY);
   pinFlag(PINS_OWNER_KEY, null);
   pinFlag(PINS_UNSENT_KEY, null);
-  if (!unsent) setPins([]);
+  if (!unsent) {
+    setPins([]);
+    try { localStorage.removeItem(PIN_TIMES_KEY); } catch(e) { logError('removing saved times', e); }
+  }
 }
 
 function updatePinButtons() {
@@ -128,14 +158,21 @@ function pinTimes(p) {
   const services = _pinArrivals[p.stop];
   if (!services) return null;
   const s = services.find(x => x.ServiceNo === p.svc);
-  return s ? busEtas(s).map(t => Math.max(0, minsFrom(t))) : [];
+  return s ? busEtas(s).filter(t => Date.now() - new Date(t) < 90000).map(t => Math.max(0, minsFrom(t))) : []; // not those that have left
+}
+
+// Instead of times: why there are none
+function pinStatus(p) {
+  if (_pinsFailed) return 'No Connection';
+  const t = stopTimesOf(p.stop, p.svc);
+  return t ? notRunningText(t) : 'No Times Now';
 }
 
 function pinRowHtml(p) {
   const times = pinTimes(p), skip = newsSkipHere(p.svc, p.stop);
   const info = ALL_SERVICES?.[normalizeServiceNo(p.svc) + '-1'] || ALL_SERVICES?.[normalizeServiceNo(p.svc) + '-2'];
   const min = m => m <= 0 ? 'Arr' : m + ' min';
-  const times_ = !times ? '<span class="pin-none">…</span>' : !times.length ? '<span class="pin-none">No Times Now</span>'
+  const times_ = !times ? '<span class="pin-none">…</span>' : !times.length ? `<span class="pin-none">${pinStatus(p)}</span>`
     : `<b>${min(times[0])}</b><span>${times.slice(1).map(min).join(', ')}</span>`;
   return `<div class="pin-row">
     <button class="pin-main" onclick="quickLoad('${p.stop}')" aria-label="Bus ${escapeHtml(p.svc)}, open stop">
@@ -146,6 +183,7 @@ function pinRowHtml(p) {
       ? `<button class="pin-btn" onclick="togglePin('${p.stop}','${p.svc}')" title="Remove" aria-label="Remove bus ${escapeHtml(p.svc)}"><i class="fa-solid fa-xmark"></i></button>`
       : `<button class="pin-btn" onclick="openAlertChoice('${p.stop}','${p.svc}')" title="Alert Me" aria-label="Alert Me Before Bus ${escapeHtml(p.svc)} arrives"><i class="fa-regular fa-bell"></i></button>`}
     ${skip ? `<div class="bus-skip"><i class="fa-solid fa-triangle-exclamation"></i> Skips This Stop: ${escapeHtml(newsWhen(skip))}</div>` : ''}
+    ${times?.length ? lastBusHtml(p.stop, p.svc) : ''}
   </div>`;
 }
 
@@ -168,7 +206,7 @@ function renderMyBuses() {
 
 function updatePinsAge() {
   const el = document.getElementById('pins-age');
-  if (el) el.textContent = _pinsAt ? ageText(_pinsAt) : '';
+  if (el) el.textContent = (_pinsFailed ? 'No Connection. ' : '') + (_pinsAt ? ageText(_pinsAt) : '');
 }
 
 // Arrivals for several stops in one request: { code: Services }. Stops that failed are left out.
@@ -189,19 +227,24 @@ async function pinsTick() {
   _pinsTried = Date.now();
   try {
     const got = await fetchArrivalsFor([...new Set(PINS.map(p => p.stop))]);
-    if (Object.keys(got).length) { _pinArrivals = { ..._pinArrivals, ...got }; _pinsAt = Date.now(); }
+    _pinsFailed = false;
+    if (Object.keys(got).length) { _pinArrivals = { ..._pinArrivals, ...got }; _pinsAt = Date.now(); savePinTimes(); }
+    for (const stop of new Set(PINS.map(p => p.stop))) loadStopTimes(stop);
     const focus = [...box.querySelectorAll('button')].indexOf(document.activeElement);
     renderMyBuses();
     if (focus >= 0) box.querySelectorAll('button')[focus]?.focus({ preventScroll: true });
   } catch(e) {
     logError('loading My Buses', e); // the old times stay, with their age
+    _pinsFailed = true;
+    renderMyBuses();
   } finally {
     _pinsBusy = false;
   }
 }
 
 // ── ARRIVAL ALERT ──
-// One alert at a time. It follows a particular bus: LTA only sends arrival times, so between requests the bus is
+// One alert at a time, of this kind or an alight alert (alight-alert.js). It follows a particular bus: LTA only sends
+// arrival times, so between requests the bus is
 // recognised as the one whose new time is closest to its last one.
 const ALERT_POLL_MS = 20000, ALERT_MATCH_MS = 6 * 60000, ALERT_CHOICES = [2, 5, 10];
 let _alert = null; // { stop, svc, mins, eta, name, polledAt }
@@ -233,17 +276,23 @@ async function openAlertChoice(stop, svc) {
 }
 function closeAlertChoice() { document.getElementById('alert-modal').style.display = 'none'; }
 
-function startAlert(stop, svc, mins, eta) {
-  closeAlertChoice();
-  _alert = { stop, svc, mins, eta, name: formatSvcNo(normalizeServiceNo(svc)), polledAt: Date.now() };
-  // Both need a tap to be allowed, so they are set up now
+// What every alert needs. Sound and notifications have to be set up during a tap to be allowed.
+function prepareAlert() {
   try { _alertAudio ||= new (window.AudioContext || window.webkitAudioContext)(); _alertAudio.resume(); } catch(e) { logError('preparing alert sound', e); }
   if (window.Notification?.permission === 'default') Notification.requestPermission().catch(() => {});
   holdScreen();
   renderAlertBar();
 }
+
+function startAlert(stop, svc, mins, eta) {
+  closeAlertChoice();
+  cancelAlert();
+  _alert = { stop, svc, mins, eta, name: formatSvcNo(normalizeServiceNo(svc)), polledAt: Date.now() };
+  prepareAlert();
+}
 function cancelAlert() {
   _alert = null;
+  stopAlightAlert();
   _wakeLock?.release().catch(() => {});
   _wakeLock = null;
   renderAlertBar();
@@ -251,10 +300,10 @@ function cancelAlert() {
 
 // A locked phone pauses web pages, so the screen is kept on while an alert is waiting (where the browser allows it)
 async function holdScreen() {
-  if (!_alert || document.hidden || !navigator.wakeLock) return;
+  if (!(_alert || _alight) || document.hidden || !navigator.wakeLock) return;
   try {
     const lock = await navigator.wakeLock.request('screen');
-    if (_alert) _wakeLock = lock; else lock.release();
+    if (_alert || _alight) _wakeLock = lock; else lock.release();
   } catch(e) { logError('keeping the screen on', e); }
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { holdScreen(); alertTick(); } });
@@ -262,9 +311,9 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { ho
 function renderAlertBar() {
   const bar = document.getElementById('alert-bar');
   if (!bar) return;
-  bar.style.display = _alert ? 'flex' : 'none';
-  if (!_alert) return;
-  document.getElementById('alert-bar-text').textContent =
+  bar.style.display = _alert || _alight ? 'flex' : 'none';
+  if (!_alert && !_alight) return;
+  document.getElementById('alert-bar-text').textContent = _alight ? alightText() :
     `Bus ${_alert.name} in ${Math.max(0, minsFrom(_alert.eta))} min · Alert at ${_alert.mins} min. Keep ShiokBus open.`;
 }
 
@@ -287,9 +336,12 @@ async function alertTick() {
 function fireAlert() {
   const a = _alert, mins = Math.max(0, minsFrom(a.eta));
   const title = mins ? `Bus ${a.name} is ${mins} min away` : `Bus ${a.name} is arriving`;
-  const body = stopByCode(a.stop)?.Description || 'Stop ' + a.stop;
   cancelAlert();
-  toast(`<i class="fa-solid fa-bell"></i> ${escapeHtml(title)}`, 15000);
+  soundAlert(title, stopByCode(a.stop)?.Description || 'Stop ' + a.stop, '/?stop=' + a.stop);
+}
+
+function soundAlert(title, body, url) {
+  toast(`<i class="fa-solid fa-bell"></i> ${escapeHtml(title)}<br>${escapeHtml(body)}`, 15000);
   navigator.vibrate?.([300, 150, 300, 150, 300]);
   try {
     for (const at of [0, .35, .7]) {
@@ -301,7 +353,7 @@ function fireAlert() {
   if (window.Notification?.permission === 'granted') {
     // Android only allows notifications through the service worker
     navigator.serviceWorker?.ready.then(reg => reg.showNotification(title, {
-      body, icon: '/assets/icon-192.png', tag: 'arrival', data: { url: '/?stop=' + a.stop } })).catch(e => logError('showing notification', e));
+      body, icon: '/assets/icon-192.png', tag: 'arrival', data: { url } })).catch(e => logError('showing notification', e));
   }
 }
 
@@ -328,6 +380,7 @@ async function installApp() {
 }
 
 function startMyBuses() {
+  restorePinTimes();
   setInterval(pinsTick, 5000);
   setInterval(alertTick, 5000);
   renderInstallRow();

@@ -86,7 +86,7 @@ function campusRouteTimes(svc) {
 }
 
 // Short note for when a route has no ETA: null when the route should be running (or has no schedule data).
-function campusStatus(svc, now = new Date()) {
+function campusStatus(svc, now = sgNow()) {
   const sched = svc?.Schedule;
   if (!sched || !Object.keys(sched).length) return null;
   const holiday = typeof isTodayPublicHoliday === 'function' && isTodayPublicHoliday();

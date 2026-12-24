@@ -8,13 +8,50 @@
   body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; box-sizing: border-box; background: #000; color: #FFFEF5; font-family: system-ui, sans-serif; text-align: center; }
   h1 { font-size: 22px; margin: 0; }
   p { margin: 0; max-width: 300px; line-height: 1.5; color: #7F98C0; }
+  #times { width: 100%; max-width: 340px; text-align: left; }
+  #times:empty { display: none; }
+  h2 { font-size: 15px; margin: 18px 0 4px; }
+  .bus { display: flex; align-items: baseline; gap: 14px; padding: 10px 0; border-bottom: 1px solid #1E2C40; }
+  .bus b { min-width: 56px; font-size: 18px; }
+  .bus span { flex: 1; }
   button { margin-top: 8px; padding: 12px 24px; border: 0; border-radius: 12px; background: #D7181C; color: #fff; font: 700 15px system-ui, sans-serif; }
 </style>
 </head>
 <body>
 <h1>No Connection</h1>
 <p>ShiokBus needs the internet for live bus times. It will open again as soon as you are back online.</p>
+<div id="times"></div>
 <button onclick="location.reload()">Try Again</button>
-<script>addEventListener('online', () => location.reload());</script>
+<script>
+addEventListener('online', () => location.reload());
+// The last times of My Buses, saved by scripts/my-buses.js, counting down
+function showTimes() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('shiokbus_pin_times')), pins = JSON.parse(localStorage.getItem('shiokbus_pins')) || [];
+    const box = document.getElementById('times');
+    box.textContent = '';
+    if (!saved || Date.now() - saved.at > 60 * 60000) return;
+    const add = (tag, text, parent = box) => { const el = document.createElement(tag); el.textContent = text; parent.append(el); return el; };
+    let any = false;
+    for (const [code, stop] of Object.entries(saved.stops)) {
+      const rows = Object.entries(stop.buses).filter(([svc]) => pins.some(p => p.stop === code && p.svc === svc))
+        .map(([svc, times]) => [svc, times.map(t => Math.floor((new Date(t) - Date.now()) / 60000)).filter(m => m >= -1)]).filter(([, times]) => times.length);
+      if (!rows.length) continue;
+      any = true;
+      add('h2', stop.name);
+      rows.forEach(([svc, times]) => {
+        const row = add('div', '');
+        row.className = 'bus';
+        add('b', svc, row);
+        add('span', times.map(m => m <= 0 ? 'Arr' : m + ' min').join(', '), row);
+      });
+    }
+    const age = Math.round((Date.now() - saved.at) / 60000);
+    if (any) add('p', `Last known times, from ${age < 1 ? 'less than a minute' : age + ' min'} ago. Buses may have changed since.`).style.marginTop = '10px';
+  } catch (e) { console.error('showing the last times', e); }
+}
+showTimes();
+setInterval(showTimes, 10000);
+</script>
 </body>
 </html>

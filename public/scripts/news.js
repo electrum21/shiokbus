@@ -25,7 +25,7 @@ let _newsLoading = null, _newsLoadedAt = 0;
 // ── DATES ("YYYY-MM-DD") ──
 // Buses that run past midnight belong to the evening before, so the day changes at 4am.
 function newsToday() {
-  const d = new Date(Date.now() - 4 * 3600000);
+  const d = sgNow(-4 * 3600000);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 function daysBetween(a, b) { return Math.round((Date.parse(b) - Date.parse(a)) / 86400000); }
@@ -219,6 +219,10 @@ function newsGroupHtml(list, detail) {
 }
 
 // The change that makes a bus skip a stop today, if any
+// Whether a notice changes the first or last bus today, so LTA's usual times cannot be trusted
+function newsHoursToday(svc) {
+  return newsForService(svc).some(n => n.kind === 'hours' && newsPhase(n).phase === 'now');
+}
 function newsSkipHere(svc, stop) {
   return newsForService(svc).find(n => newsPhase(n).phase === 'now' &&
     newsStopsFor(n, svc).some(st => st.code === stop && (st.change === 'skipped' || st.change === 'removed')));
@@ -234,6 +238,7 @@ function fillNewsSlots() {
     const code = el.dataset.newsStop;
     el.innerHTML = newsGroupHtml(newsForStop(code), n => newsStopHere(n, code));
   });
+  fillLastBuses(); // some of its texts depend on the news
   document.querySelectorAll('[data-news-skip]').forEach(el => {
     const [stop, svc] = el.dataset.newsSkip.split('|'), n = newsSkipHere(svc, stop);
     el.innerHTML = n ? `<div class="bus-skip"><i class="fa-solid fa-triangle-exclamation"></i> Skips This Stop: ${escapeHtml(newsWhen(n))}</div>` : '';

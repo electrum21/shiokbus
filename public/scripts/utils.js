@@ -35,6 +35,12 @@ function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
+// The time in Singapore, for getHours(), getDay() and so on, whatever time zone the phone is set to.
+// `ms` moves it, e.g. -3600000 for an hour ago. Not for comparing with real times: use Date.now() for that.
+function sgNow(ms = 0) {
+  const now = Date.now() + ms;
+  return new Date(now + (480 + new Date(now).getTimezoneOffset()) * 60000);
+}
 function minsFrom(iso) {
   const d = Math.floor((new Date(iso) - Date.now()) / 60000);
   return d < -1 ? -1 : d; // -1 = already departed, 0 = arriving/just arrived, >0 = minutes away

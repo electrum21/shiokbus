@@ -42,11 +42,15 @@ The four pages are at the bottom of the screen on phones and at the top on wider
 - One row per bus: a pill in the operator's colour with where it comes from, its number and where it is going, then the next three times. The icon under each time shows the bus type (single deck, double deck, bendy) and its colour shows the crowd (green for seats, orange for standing, red for limited standing)
 - Times refresh every 30 seconds, with their age shown. Anything you have opened stays open
 - Tap a row for its actions: **Route**, **Alert Me**, **My Buses**, **First / Last** and **Save**, plus which side to sit on
+- In the last hour a row says when the **Last Bus** is. Buses that are not running are listed under **Not Running Now**, with their next first bus. On days when a notice changes the hours, it says so instead of giving the usual time
 - A rain badge appears on a stop when the data.gov.sg 2-hour forecast expects rain nearby
 
 ### My Buses and arrival alerts
 - Pin up to 10 buses at the stops where you take them; their live times are then the first thing on the Saved page. No account needed: pins are kept on the device, and synced between devices for people who are signed in
-- **Alert Me** warns you 2, 5 or 10 minutes before a bus arrives, with a sound, vibration and notification where the device allows them. It follows that one bus as its time changes. ShiokBus must stay open, because phones pause web pages in the background
+- **Alert Me** warns you 2, 5 or 10 minutes before a bus arrives, with a sound, vibration and notification where the device allows them. It follows that one bus as its time changes
+- **Alight Alert**, on any stop of a route page, follows your location on the bus and tells you two stops before. The location stays on the phone
+- For both alerts ShiokBus must stay open, because phones pause web pages in the background
+- Without a connection, My Buses keeps the last times and says how old they are, also on the offline page (for up to an hour)
 
 ### Service changes and bus news
 - Diversions, skipped stops and changed hours appear on the services and stops they affect, from 14 days before. A bus that skips the stop you are looking at today says so on its own row
@@ -223,6 +227,7 @@ Browser (index.html served from Firebase Hosting)
 | Route | `route` | Filters `bus-routes.json` by service number; result cached 5 hours in-worker |
 | Arrivals | `BusArrival` | Live pass-through to LTA DataMall BusArrival v3 |
 | Batch arrivals | `BusArrivals` | Arrivals for up to 25 stops in one request (`stops=54009,54011`); a stop that fails comes back as `null`. Used by the Live map and My Buses |
+| First and last buses | `StopTimes` | First and last bus of every service at a stop (`BusStopCode=54009`), from the nightly timetable; used for **Last Bus** and **Not Running Now** |
 | Route lines | `RouteLine` | Road-following line for a public service, built with OSRM and stored in R2; drawn on the Live map |
 | Journey | `onemap` | Proxies OneMap routing API with cached auth token |
 | Alerts | `TrainServiceAlerts` | Live pass-through to LTA DataMall train alerts |
