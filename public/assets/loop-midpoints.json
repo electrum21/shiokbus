@@ -299,12 +299,6 @@
     "Description": "Aft Seletar Camp",
     "StopSequence": 31
   },
-  "107M": {
-    "BusStopCode": "02089",
-    "RoadName": "Raffles Blvd",
-    "Description": "Promenade Stn/Pan Pacific",
-    "StopSequence": 35
-  },
   "110": {
     "BusStopCode": "95129",
     "RoadName": "PTB2 Basement",
@@ -481,15 +475,9 @@
   },
   "180": {
     "BusStopCode": "45009",
-    "RoadName": "Petir Rd",
+    "RoadName": "Bt Panjang Rd",
     "Description": "Bt Panjang Int",
     "StopSequence": 25
-  },
-  "181": {
-    "BusStopCode": "27461",
-    "RoadName": "Jurong West Ave 3",
-    "Description": "Opp Blk 276B",
-    "StopSequence": 10
   },
   "181M": {
     "BusStopCode": "27479",
@@ -523,9 +511,10 @@
   },
   "191": {
     "BusStopCode": "18201",
-    "RoadName": "Mediacorp Campus",
+    "RoadName": "Portsdown Rd",
     "Description": "Blk 227",
-    "StopSequence": 11
+    "StopSequence": 11,
+    "loopDesc": "Mediacorp Campus"
   },
   "194": {
     "BusStopCode": "22039",
@@ -829,12 +818,6 @@
     "Description": "Blk 689A",
     "StopSequence": 12
   },
-  "307": {
-    "BusStopCode": "44291",
-    "RoadName": "Teck Whye Ave",
-    "Description": "Opp CCK Polyclinic",
-    "StopSequence": 29
-  },
   "315": {
     "BusStopCode": "66509",
     "RoadName": "S'goon Nth Ave 5",
@@ -920,18 +903,6 @@
     "RoadName": "Fernvale Rd",
     "Description": "Thanggam Stn Exit B",
     "StopSequence": 10
-  },
-  "381": {
-    "BusStopCode": "65561",
-    "RoadName": "Punggol East",
-    "Description": "Blk 659A",
-    "StopSequence": 14
-  },
-  "382": {
-    "BusStopCode": "65441",
-    "RoadName": "Sumang Walk",
-    "Description": "Opp Blk 315B",
-    "StopSequence": 9
   },
   "382G": {
     "BusStopCode": "65441",
@@ -1285,12 +1256,6 @@
     "RoadName": "Admiralty St",
     "Description": "Nth Lk Bldg",
     "StopSequence": 24
-  },
-  "965": {
-    "BusStopCode": "67009",
-    "RoadName": "Sengkang Sq",
-    "Description": "Sengkang Int",
-    "StopSequence": 26
   },
   "966": {
     "BusStopCode": "92049",

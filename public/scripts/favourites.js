@@ -50,18 +50,7 @@ function renderFavourites() {
     let sub = f.sub || '';
     if (f.type === 'service' && ALL_SERVICES) {
       const svc = favSvcId(f.id);
-      const svcNorm = normalizeServiceNo(svc);
-      const info1 = ALL_SERVICES[svcNorm + '-1'] || null;
-      const info2 = ALL_SERVICES[svcNorm + '-2'] || null;
-      if (info1) {
-        const sn = c => stopByCode(c)?.Description || c || '';
-        const orig = sn(info1.OriginCode), dest = sn(info1.DestinationCode);
-        const loopD = info1.LoopDesc || '';
-        const isLoop = info1 && !info2 && (info1.OriginCode === info1.DestinationCode || !!info1.LoopDesc);
-        if (isLoop) sub = loopD ? orig + ' ↻ via ' + loopD : orig + ' ↻';
-        else if (info2) sub = orig + ' ↔ ' + dest;
-        else sub = orig + ' → ' + dest;
-      }
+      sub = serviceRouteText(normalizeServiceNo(svc)) || sub;
     }
     const news = newsFavLine(f);
     const info = f.type === 'service' && (ALL_SERVICES?.[normalizeServiceNo(f.id) + '-1'] || ALL_SERVICES?.[normalizeServiceNo(f.id) + '-2']);
@@ -322,27 +311,8 @@ function updateFavButtons() {
 
 // ── FAV HELPER ──
 function addSvcFavSmart(svc) {
-  // Use ALL_SERVICES to determine route type, ALL_STOPS for stop names
   svc = favSvcId(svc);
-  const svcNorm = normalizeServiceNo(svc);
-  const info1 = ALL_SERVICES && (ALL_SERVICES[svcNorm + '-1'] || null);
-  const info2 = ALL_SERVICES && (ALL_SERVICES[svcNorm + '-2'] || null);
-
-  if (!info1) { addSvcFav(svc, ''); return; }
-
-  const stopName = c => stopByCode(c)?.Description || c || '';
-  const orig = stopName(info1.OriginCode);
-  const dest = stopName(info1.DestinationCode);
-  const loopD = info1.LoopDesc || '';
-  const isLoop = info1 && !info2 && (info1.OriginCode === info1.DestinationCode || !!info1.LoopDesc);
-  const isBidir = !!info2;
-
-  let sub = '';
-  if (isLoop) sub = loopD ? orig + ' ↻ via ' + loopD : orig + ' ↻';
-  else if (isBidir) sub = orig + ' ↔ ' + dest;
-  else sub = orig + ' → ' + dest;
-
-  addSvcFav(svc, sub);
+  addSvcFav(svc, serviceRouteText(normalizeServiceNo(svc)));
 }
 
 function addSvcFavFromRoute(svc) {

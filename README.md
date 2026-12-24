@@ -384,7 +384,7 @@ shiokbus/
 │   │   ├── ntu-paths.json          # NTU road-following route polylines (generated)
 │   │   ├── nus-shuttle.json        # NUS routes, stops, timetable (generated)
 │   │   ├── nus-paths.json          # NUS road-following route polylines
-│   │   ├── loop-midpoints.json     # Loop service via-stop overrides
+│   │   ├── loop-midpoints.json     # Better known names for loop turnarounds (LTA's data decides what is a loop)
 │   │   ├── loop-desc-clear.json    # Services to suppress loop labels for
 │   │   ├── dual-loops.json         # Dual-loop service metadata (265, 291, 293, 358, 359, 811, 812, 911–913)
 │   │   ├── news.json               # Upcoming bus changes (hand-written, see below)

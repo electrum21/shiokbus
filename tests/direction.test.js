@@ -79,3 +79,33 @@ test('a loop that ends at a stop near its start goes home to that stop', async (
   assert.equal(label('1'), 'Opp Depot > ↻ Tampines St 96');
   assert.equal(label('6'), 'Tampines St 96 > Depot');
 });
+
+test("LTA's nightly data decides what is a loop, not the file of turnarounds", () => {
+  app.run(`
+    ALL_STOPS = [['65009', 'Punggol Int'], ['69009', 'Punggol Coast Int'], ['84009', 'Bedok Int'], ['95129', 'Changi Airport Ter 2'], ['7', 'X']].map(([BusStopCode, Description]) => ({ BusStopCode, Description, RoadName: '' }));
+    LOOP_SVC_MIDPOINTS = {
+      381: { BusStopCode: '7', RoadName: 'Punggol East', Description: 'Blk 659A', StopSequence: 14 },
+      24: { BusStopCode: '95129', RoadName: 'PTB2 Basement', Description: 'Changi Airport Ter 2', StopSequence: 30 },
+      248: { BusStopCode: '7', RoadName: 'Tuas Sth Way', Description: 'X', StopSequence: 3 },
+      162: { BusStopCode: '7', RoadName: 'Sin Ming Dr', Description: 'X', StopSequence: 3 } };
+    var loop = (no, LoopDesc, to = '84009') => { ALL_SERVICES[no + '-1'] = { ServiceNo: no, OriginCode: '84009', DestinationCode: to, LoopDesc }; delete ALL_SERVICES[no + '-2']; };
+    both('381', '65009', '69009');
+    loop('24', 'PTB2 Basement'); loop('248', 'Tuas South Ave 5'); loop('162', '');
+    loop('307', 'Choa Chu Kang St 62'); ALL_SERVICES['307-2'] = { ServiceNo: '307', OriginCode: '', DestinationCode: '', LoopDesc: 'Choa Chu Kang St 62' };
+  `);
+  const route = svc => app.run(`serviceRouteText('${svc}')`);
+  assert.equal(app.run(`loopInfo('381')`), null);
+  assert.equal(route('381'), 'Punggol Int ↔ Punggol Coast Int');
+  assert.equal(route('24'), 'Bedok Int ↻ via Changi Airport Ter 2', 'a better known name for the same road');
+  assert.equal(route('248'), 'Bedok Int ↻ via Tuas South Ave 5', 'extended: the file is out of date');
+  assert.equal(route('162'), 'Bedok Int ↻ via Sin Ming Dr', 'LTA names no road');
+  assert.equal(route('307'), 'Bedok Int ↻ via Choa Chu Kang St 62', 'an entry without stops is not a direction');
+  app.run(`loop('162', '', '69009')`);
+  assert.equal(route('162'), 'Bedok Int → Punggol Coast Int', 'no longer ends where it starts');
+});
+
+test('the turnaround follows the route when stops are added', () => {
+  const stops = app.run(`['84009', 'a', 'b', 'c', '95129', 'd', '84009'].map((BusStopCode, i) => ({ BusStopCode, StopSequence: i + 1 }))`);
+  assert.equal(app.run(`loopMidSeq(${JSON.stringify(stops)}, { stop: '95129', road: 'x', seq: 30 })`), 5);
+  assert.equal(app.run(`loopMidSeq(${JSON.stringify(stops)}, { stop: 'gone', road: 'x', seq: 30 })`), 4);
+});

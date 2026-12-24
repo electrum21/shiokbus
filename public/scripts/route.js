@@ -161,11 +161,7 @@ function renderRoute(rd, allStops) {
 
   const category = svcInfo?.Category || null;
   const operator = svcInfo?.Operator || null;
-  const _midpoint = LOOP_SVC_MIDPOINTS?.[rd.svc];
-  const loopDesc = (_midpoint
-    ? (/int|stn|hub|ter|ctr|zoo|wetland reserve/i.test(_midpoint.Description) ? _midpoint.Description : _midpoint.RoadName)
-    : null)
-    || svcInfo?.LoopDesc || null;
+  const loopDesc = loopInfo(svcNormKey)?.place || (rd.directions.length === 1 && svcInfo?.LoopDesc) || null;
   const amPeak   = formatFreq(svcInfo?.AM_Peak_Freq);
   const amOff    = formatFreq(svcInfo?.AM_Offpeak_Freq);
   const pmPeak   = formatFreq(svcInfo?.PM_Peak_Freq);

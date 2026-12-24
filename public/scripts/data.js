@@ -245,33 +245,61 @@ const _loopSeqCache = {};
 // A loop's turnaround as a destination: the bus goes there and comes back
 function turnTo(place) { return place ? `↻ ${place}` : ''; }
 
-// Turnaround of a loop service: from loop-midpoints.json, or else the road LTA names for it (LoopDesc), in which case
-// the sequence number is worked out from the route (loopMidSeq). null if the service is not a loop.
-function loopInfo(serviceNo) {
-  if (LOOP_SVC_MIDPOINTS[serviceNo]) return LOOP_SVC_MIDPOINTS[serviceNo];
-  const svc = ALL_SERVICES?.[serviceNo + '-1'];
-  if (!svc?.LoopDesc || ALL_SERVICES[serviceNo + '-2'] || svc._isPrivate) return null;
-  return { loopDesc: svc.LoopDesc };
+// The direction 2 entry of a service, or null. LTA has entries without any stops (307), which do not count.
+function secondDirection(serviceNo) {
+  const d2 = ALL_SERVICES?.[serviceNo + '-2'];
+  return d2 && (d2.OriginCode || d2._isPrivate) ? d2 : null;
 }
+
+// Where a loop service turns around: { place, road, stop, seq }, or null if it is not a loop.
+// LTA's nightly data decides, so a loop that becomes a two-way service (381 in September 2026) or turns around on
+// another road is right the next day. loop-midpoints.json only adds what LTA leaves out: a better known name for the
+// same road ("Changi Airport Ter 2" for "PTB2 Basement"), the stop, and loops without a road in LTA's data.
+function loopInfo(serviceNo) {
+  const svc = ALL_SERVICES?.[serviceNo + '-1'];
+  if (!svc || svc._isPrivate || svc._isNtu || svc._isNus || secondDirection(serviceNo)) return null;
+  const file = LOOP_SVC_MIDPOINTS[serviceNo];
+  if (file && (svc.LoopDesc ? svc.LoopDesc === file.RoadName : endsAtStart(svc))) {
+    const landmark = /int|stn|hub|ter|ctr|zoo|wetland reserve/i.test(file.Description) ? file.Description : '';
+    return { place: file.loopDesc || landmark || file.RoadName, road: file.RoadName, stop: file.BusStopCode, seq: file.StopSequence };
+  }
+  return svc.LoopDesc ? { place: svc.LoopDesc, road: svc.LoopDesc } : null;
+}
+
+// "Punggol Int ↔ Punggol Coast Int", "Punggol Int ↻ via Sumang Walk": the route of a service in one line
+function serviceRouteText(svc) {
+  const info1 = ALL_SERVICES?.[svc + '-1'];
+  if (!info1) return '';
+  const name = code => stopName(code) || code || '';
+  const from = name(info1.OriginCode), to = name(info1.DestinationCode), dual = DUAL_LOOP_SVCS[svc];
+  const two = secondDirection(svc), place = loopInfo(svc)?.place || (!two && info1.LoopDesc); // private loops name theirs
+  if (!from) return '';
+  if (dual) return `${from} ↻ via ${[dual.dir1, dual.dir2].filter(Boolean).join(' / ')}`;
+  if (place) return `${from} ↻ via ${place}`;
+  if (two) return `${from} ↔ ${to}`;
+  return endsAtStart(info1) ? `${from} ↻` : `${from} → ${to}`;
+}
+
 // Whether it ends where it starts. Woodlands Int has two codes, so names are compared as well. Some loops end at a stop
 // nearby instead, such as 18M: "Opp SBST Bedok Nth Depot" to "SBST Bedok Nth Depot".
 function endsAtStart(svc) {
   return svc.OriginCode === svc.DestinationCode || stopName(svc.OriginCode) === stopName(svc.DestinationCode);
 }
-function loopMidSeq(stops, loopDesc) {
-  const seqs = stops.map(s => s.StopSequence).sort((a, b) => a - b);
-  const there = stops.filter(s => stopByCode(s.BusStopCode)?.RoadName === loopDesc).map(s => s.StopSequence).sort((a, b) => a - b);
-  return there.length ? there[Math.floor((there.length - 1) / 2)] : seqs[Math.floor((seqs.length - 1) / 2)];
+// Sequence number of the turnaround on today's route: at the known stop if the bus still calls there, else the middle
+// of the stops on that road, else the middle of the route
+function loopMidSeq(stops, info) {
+  const middle = list => list.sort((a, b) => a - b)[Math.floor((list.length - 1) / 2)];
+  const at = stops.filter(s => s.BusStopCode === info.stop).map(s => s.StopSequence);
+  if (at.length) return at.sort((a, b) => Math.abs(a - info.seq) - Math.abs(b - info.seq))[0];
+  const road = stops.filter(s => stopByCode(s.BusStopCode)?.RoadName === info.road).map(s => s.StopSequence);
+  return middle(road.length ? road : stops.map(s => s.StopSequence));
 }
 
 function getLoopDestLabel(serviceNo, currentStopCode) {
   const info = loopInfo(serviceNo);
   if (!info) return { from: null, to: null };
 
-  // Support both old format ({terminalCode, loopDesc, mid}) and new format ({BusStopCode, Description, StopSequence})
-  const mid = info.mid != null ? info.mid : info.StopSequence; // undefined if it has to come from the route
-  // loopLabel = the waypoint road name (e.g. "Bencoolen St", "Temasek Ave")
-  const loopLabel = info.loopDesc || (/int|stn|hub|ter|ctr|zoo|wetland reserve/i.test(info.Description) ? info.Description : null) || info.RoadName || '';
+  const loopLabel = info.place;
   // homeName = the scheduled terminal from ALL_SERVICES (e.g. "Bt Panjang Int" for 972)
   const svcData = ALL_SERVICES?.[normalizeServiceNo(serviceNo) + '-1'];
   const homeCode = svcData?.OriginCode;
@@ -279,7 +307,7 @@ function getLoopDestLabel(serviceNo, currentStopCode) {
   const outbound = { from: homeName,  to: turnTo(loopLabel) };
   const inbound  = { from: loopLabel, to: (svcData && !endsAtStart(svcData) && stopName(svcData.DestinationCode)) || homeName };
 
-  const loopStopCode = info.BusStopCode;
+  const loopStopCode = info.stop;
 
   // If the current stop IS the midpoint, always show it on top
   if (currentStopCode === loopStopCode) {
@@ -289,11 +317,10 @@ function getLoopDestLabel(serviceNo, currentStopCode) {
   // At the interchange the buses listed are setting off, whichever of its codes the route starts or ends at
   if (homeCode && (currentStopCode === homeCode || (endsAtStart(svcData) && currentStopCode === svcData.DestinationCode))) return outbound;
 
-  // Check static mid first (synchronous, no fetch needed)
   const cached = _loopSeqCache[serviceNo];
   if (cached) {
     const seq = cached[currentStopCode];
-    return (seq != null && seq > (mid ?? cached._mid)) ? inbound : outbound;
+    return (seq != null && seq > cached._mid) ? inbound : outbound;
   }
 
   // Fetch route once to get stop sequences, then re-render
@@ -311,11 +338,11 @@ function getLoopDestLabel(serviceNo, currentStopCode) {
         if (prev == null || s.StopSequence > prev) map[s.BusStopCode] = s.StopSequence;
       }
     });
-      map._mid = loopMidSeq(stops, loopLabel);
+      map._mid = loopMidSeq(stops, info);
       _loopSeqCache[serviceNo] = map;
       delete _loopSeqCache[serviceNo + '_pending'];
       const seq = map[currentStopCode];
-      const labels = (seq != null && seq > (mid ?? map._mid)) ? inbound : outbound;
+      const labels = (seq != null && seq > map._mid) ? inbound : outbound;
 
       document.querySelectorAll('.bus-card').forEach(col => {
         const numEl = col.querySelector('.bus-num');
@@ -484,17 +511,15 @@ function indexServices(raw) {
       map[normalizeServiceNo(s.ServiceNo) + '-' + s.Direction] = s;
   });
 
-  // Hardcoded LoopDesc overrides for services missing them in the source data, or inaccurate ones
+  // Turnaround roads for loops where LTA leaves them out. If LTA fills one in later, LTA's is used.
   const LOOPDESC_OVERRIDES = {
-    '92-1':   'Science Pk Dr',
     '146-1':  "Hougang St 21",
     '230M-1': 'Kim Keat Ave',
-    '299-1':  'Tampines St 96',
     '456-1':  'Thomson Rd',
     '805-1':  'Yishun Ave 1',
   };
   for (const [key, loopDesc] of Object.entries(LOOPDESC_OVERRIDES)) {
-    if (map[key]) map[key] = { ...map[key], LoopDesc: loopDesc };
+    if (map[key] && !map[key].LoopDesc) map[key] = { ...map[key], LoopDesc: loopDesc };
   }
 
   // Clear LoopDesc for services which have a LoopDesc but are actually not a loop

@@ -69,19 +69,10 @@ function serviceHistorySub(svc) {
   const info1 = ALL_SERVICES?.[svcNorm + '-1'] || null;
   const info2 = ALL_SERVICES?.[svcNorm + '-2'] || null;
   if (!info1) return '';
-  const orig = info1.OriginCode ? (stopName(info1.OriginCode) || info1.OriginCode) : '';
-  const dest = info1.DestinationCode ? (stopName(info1.DestinationCode) || info1.DestinationCode) : '';
-  const isLoop = info1 && !info2 && (info1.OriginCode === info1.DestinationCode || !!info1.LoopDesc);
   const isBidi = !!info2;
-  const isDualLoop = (svc in DUAL_LOOP_SVCS) || (isBidi && info1 && info2
-    && info1.OriginCode && info1.OriginCode === info1.DestinationCode
-    && info2.OriginCode && info2.OriginCode === info2.DestinationCode
-    && info1.OriginCode === info2.OriginCode);
-  const midpoint = LOOP_SVC_MIDPOINTS[svc];
-  const loopDesc = midpoint
-    ? (/int|stn|hub|ter|ctr|zoo|wetland reserve/i.test(midpoint.Description) ? midpoint.Description : midpoint.RoadName)
-    : (info1?.LoopDesc || '');
   const isPrivate = !!(info1?._isPrivate || info2?._isPrivate);
+  const orig = stopName(info1.OriginCode) || info1.OriginCode || '';
+  const dest = stopName(info1.DestinationCode) || info1.DestinationCode || '';
   if (info1?._isNtu) return ntuLoopLabel(info1, orig);
   if (info1?._isNus) return nusLoopLabel(info1, orig);
   if (isPrivate) {
@@ -89,17 +80,7 @@ function serviceHistorySub(svc) {
     const destDesc = info1?.DestinationDesc || dest;
     return isBidi ? `${origDesc} ↔ ${destDesc}` : `${origDesc} → ${destDesc}`;
   }
-  if (!orig) return '';
-  if (isDualLoop) {
-    const dualData = DUAL_LOOP_SVCS[svc] || {};
-    const loop1 = dualData.dir1 || info1.LoopDesc || '';
-    const loop2 = dualData.dir2 || info2?.LoopDesc || '';
-    const loops = [loop1, loop2].filter(Boolean).join(' / ');
-    return loops ? `${orig} ↻ via ${loops}` : `${orig} ↻`;
-  }
-  if (isBidi) return `${orig} ↔ ${dest}`;
-  if (isLoop) return loopDesc ? `${orig} ↻ via ${loopDesc}` : `${orig} ↻`;
-  return `${orig} → ${dest}`;
+  return serviceRouteText(svcNorm);
 }
 
 function rememberStopHistory(code) {
@@ -216,17 +197,7 @@ function buildServiceRowInner(svc) {
   const opCls = opClass(op, !!(info1?._isPrivate||info2?._isPrivate));
   const orig = info1?.OriginCode ? (stopName(info1.OriginCode) || info1.OriginCode) : '';
   const dest = info1?.DestinationCode ? (stopName(info1.DestinationCode) || info1.DestinationCode) : '';
-  const isLoop = info1 && !info2 && (info1.OriginCode === info1.DestinationCode || !!info1.LoopDesc);
   const isBidi = !!info2;
-  // Dual-loop: two directions both starting and ending at the same terminal
-  // Prefer build-time set; fall back to runtime detection
-  const isDualLoop = (svc in DUAL_LOOP_SVCS) || (isBidi && info1 && info2
-    && info1.OriginCode && info1.OriginCode === info1.DestinationCode
-    && info2.OriginCode && info2.OriginCode === info2.DestinationCode
-    && info1.OriginCode === info2.OriginCode);
-  const midpoint = LOOP_SVC_MIDPOINTS[svc];
-  const loopDesc = midpoint ? (/int|stn|hub|ter|ctr|zoo|wetland reserve/i.test(midpoint.Description) ? midpoint.Description : midpoint.RoadName)
-: (info1?.LoopDesc || '');
   const isPrivate = !!(info1?._isPrivate || info2?._isPrivate);
   let route = '';
   if (info1?._isNtu) {
@@ -237,16 +208,8 @@ function buildServiceRowInner(svc) {
     const origDesc = info1?.OriginDesc || orig;
     const destDesc = info1?.DestinationDesc || dest;
     route = isBidi ? `${origDesc} ↔ ${destDesc}` : `${origDesc} → ${destDesc}`;
-  } else if (orig) {
-    if (isDualLoop) {
-      const dualData = DUAL_LOOP_SVCS[svc] || {};
-      const loop1 = dualData.dir1 || info1.LoopDesc || '';
-      const loop2 = dualData.dir2 || info2?.LoopDesc || '';
-      const loops = [loop1, loop2].filter(Boolean).join(' / ');
-      route = loops ? `${orig} ↻ via ${loops}` : `${orig} ↻`;
-    } else if (isBidi) route = `${orig} ↔ ${dest}`;
-    else if (isLoop) route = loopDesc ? `${orig} ↻ via ${loopDesc}` : `${orig} ↻`;
-    else route = `${orig} → ${dest}`;
+  } else {
+    route = serviceRouteText(svc);
   }
   const ntuColor = (info1?._isNtu && info1.Color) || (info2?._isNtu && info2.Color)
     || (info1?._isNus && info1.Color) || (info2?._isNus && info2.Color) || ''; // NTU / NUS route colour
