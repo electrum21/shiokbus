@@ -118,7 +118,11 @@ body.light #alert-bar { background: #F5B82E; }
 .svc-browse-header .svc-browse-title { font-size: 18px; letter-spacing: 0; text-transform: none; color: var(--white); }
 .svc-browse-list { max-height: none; overflow: visible; border: 0; border-radius: 0; background: none; }
 .svc-browse-item, .svc-browse-item:first-child, .svc-browse-item:last-child { min-height: 52px; padding: 6px 0; gap: 14px; border-radius: 0; font-family: var(--body); }
-.svc-browse-item:hover, body.light .svc-browse-item:hover { background: var(--card-bg); }
+/* The highlight reaches past the row, so the pill does not touch its edge and still lines up with the heading */
+.svc-browse-list .svc-browse-item, .svc-browse-list .svc-browse-item:hover, body.light .svc-browse-list .svc-browse-item:hover { position: relative; isolation: isolate; background: none; }
+.svc-browse-item::before { content: ""; position: absolute; inset: 0 -12px; z-index: -1; border-radius: 10px; }
+@media (hover: hover) { .svc-browse-item:hover::before { background: var(--card-bg); } }
+.svc-browse-item:active::before, .svc-browse-item:focus-visible::before { background: var(--card-bg); }
 .svc-drop-cat, body.light .svc-drop-cat { font: 500 14px/1.35 var(--body); color: var(--muted); }
 .svc-browse-item .svc-drop-num { font-family: 'LTAIdentity', sans-serif; }
 .interchange-grid { grid-template-columns: repeat(2, 1fr); gap: 0 16px; }
