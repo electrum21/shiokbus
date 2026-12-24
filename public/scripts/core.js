@@ -121,6 +121,7 @@ window.addEventListener('DOMContentLoaded', () => {
   if (!['service', 'stop', 'plan', 'favs'].includes(defaultTab)) defaultTab = 'service';
   renderSettingsAlerts();
   startView(defaultTab, Promise.allSettled([svcPreload, stopsPreload, pbsPreload]));
+  inviteToGuide();
   setInterval(arrivalsTick, 5000);
   startMyBuses();
   fetchRainForecast();

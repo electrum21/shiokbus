@@ -139,6 +139,9 @@ The full MRT and LRT map, with pinch and scroll to zoom. Tap a station to see it
 - Every stop, service and page has its own address (`?stop=09048`, `?service=14`, `?tab=plan`), so links can be shared and the Back button works
 - Can be added to the home screen. Without a connection it shows a short offline page; nothing else is cached, so a new version always reaches people straight away
 
+### How to Use ShiokBus
+A guide inside the app with steps for every feature and buttons that open the real thing. It is in Settings and at the bottom of every page, and first-time visitors are invited to it once. **When a feature or a button name changes, update `public/scripts/guide.js` too.**
+
 ### Settings
 - Start page (Buses, Stops, Plan or Saved), dark or light theme, and train alerts on or off
 - Google sign-in

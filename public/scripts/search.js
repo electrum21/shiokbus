@@ -157,7 +157,7 @@ function selectRecentStop(code, name) {
 
 function switchTab(tab) {
   currentTab = tab;
-  ['stop','service','plan','news'].forEach(t => {
+  ['stop','service','plan','news','guide'].forEach(t => {
     const mode = document.getElementById('mode-'+t);
     const tabBtn = document.getElementById('tab-'+t);
     if (mode) mode.style.display = t===tab ? 'block' : 'none';
@@ -181,6 +181,7 @@ function switchTab(tab) {
   if (favTab) favTab.classList.toggle('active', tab==='favs');
   document.getElementById('news-btn')?.classList.toggle('active', tab==='news');
   if (tab === 'news') { loadNews(); renderNews(); }
+  showGuide(tab === 'guide');
   closeUnified();
   syncUrl();
 }

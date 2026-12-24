@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="assets/leaflet.css"/>
 <link rel="stylesheet" href="styles.css?v=20261224t" />
-<link rel="stylesheet" href="design.css?v=20261224zj" />
+<link rel="stylesheet" href="design.css?v=20261224zk" />
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous">
 
@@ -88,6 +88,12 @@
       <button class="search-tab" id="tab-stop" onclick="switchTab('stop')"><i class="fa-solid fa-sign-hanging"></i><span>Stops</span></button>
       <button class="search-tab" id="tab-plan" onclick="switchTab('plan')"><i class="fa-solid fa-route"></i><span>Plan</span></button>
     </nav>
+
+    <!-- For first-time visitors, until they open the guide or close it -->
+    <div id="guide-invite" hidden>
+      <button class="guide-invite-open" onclick="openGuide()"><i class="fa-solid fa-circle-question"></i><span><b>New Here?</b> See How to Use ShiokBus</span></button>
+      <button class="icon-btn" onclick="closeGuideInvite()" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+    </div>
 
     <!-- BUS STOP MODE (unified name + code search) -->
     <div id="mode-stop" style="display:none">
@@ -198,6 +204,7 @@
       <div id="news-list"></div>
       <div class="page-hint">Only changes we know about are listed. Check with LTA or the bus operator before an important trip.</div>
     </div>
+    <div id="mode-guide" style="display:none"></div>
     <div id="mode-favs" style="display:none">
       <section id="my-buses"></section>
       <div id="favs-signed-in" style="display:none">
@@ -286,6 +293,12 @@
     <div class="segmented" id="settings-alert-banner"></div>
   </div>
 
+  <!-- Help section -->
+  <div class="settings-section">
+    <div class="settings-section-title">Help</div>
+    <button class="settings-guide-btn" onclick="closeSettings();openGuide()"><i class="fa-solid fa-circle-question"></i> How to Use ShiokBus</button>
+  </div>
+
   <!-- About section -->
   <div class="settings-section">
     <div class="settings-section-title">About</div>
@@ -307,6 +320,7 @@
 </div>
 
 <footer style="text-align:center;padding:24px 20px 40px;font-size:11px;color:var(--muted);line-height:1.8;max-width:500px;margin:0 auto">
+  <button class="footer-link" onclick="openGuide()">How to Use ShiokBus</button><br>
   Bus Data from <a href="https://datamall.lta.gov.sg" target="_blank" rel="noopener" style="color:var(--muted);text-decoration:underline;text-underline-offset:2px">LTA DataMall</a>
   &nbsp;·&nbsp;
   <a href="https://datamall.lta.gov.sg/content/datamall/en/SingaporeOpenDataLicence.html" target="_blank" rel="noopener" style="color:var(--muted);text-decoration:underline;text-underline-offset:2px">Singapore Open Data Licence v1.0</a>
@@ -317,9 +331,9 @@
 <script src="scripts/ntu.js?v=20261223d"></script>
 <script src="scripts/nus.js?v=20261224n"></script>
 <script src="scripts/mrt-map.js?v=20261223d"></script>
-<script src="scripts/nav.js?v=20261224t"></script>
-<script src="scripts/core.js?v=20261224zf"></script>
-<script src="scripts/search.js?v=20261224zb"></script>
+<script src="scripts/nav.js?v=20261224zk"></script>
+<script src="scripts/core.js?v=20261224zk"></script>
+<script src="scripts/search.js?v=20261224zk"></script>
 <script src="scripts/route.js?v=20261224zh"></script>
 <script src="scripts/data.js?v=20261224zg"></script>
 <script src="scripts/stop-view.js?v=20261224zi"></script>
@@ -329,6 +343,7 @@
 <script src="scripts/stop-times.js?v=20261224zh"></script>
 <script src="scripts/my-buses.js?v=20261224zh"></script>
 <script src="scripts/alight-alert.js?v=20261224zh"></script>
+<script src="scripts/guide.js?v=20261224zk"></script>
 <script src="scripts/mrt-names.js?v=20261224v"></script>
 <script src="scripts/planner.js?v=20261224zh"></script>
 <script src="scripts/alerts.js?v=20261224n"></script>
