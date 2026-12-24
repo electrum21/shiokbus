@@ -14,15 +14,16 @@ let _pinsAt = 0, _pinsTried = 0, _pinsBusy = false, _pinsEditing = false;
 const isPinned = (stop, svc) => PINS.some(p => p.stop === stop && p.svc === svc);
 
 function togglePin(stop, svc) {
+  const what = `<b>${escapeHtml(`${svcTitle(svc)} at ${stopByCode(stop)?.Description || 'Stop ' + stop}`)}</b>`;
   if (isPinned(stop, svc)) {
     PINS = PINS.filter(p => p.stop !== stop || p.svc !== svc);
-    toast('Removed from My Buses');
+    toast(`Removed ${what} from My Buses`);
   } else if (PINS.length >= MAX_PINS) {
     toast(`My Buses is full (${MAX_PINS}). Remove one first.`);
     return;
   } else {
     PINS.push({ stop, svc });
-    toast('<i class="fa-solid fa-thumbtack"></i> Added to My Buses');
+    toast(`<i class="fa-solid fa-thumbtack"></i> Added ${what} to My Buses`);
   }
   try { localStorage.setItem(PINS_KEY, JSON.stringify(PINS)); } catch(e) { logError('saving pins', e); }
   _pinsTried = 0; // fetch the new stop now rather than at the next refresh

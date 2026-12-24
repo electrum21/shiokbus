@@ -248,6 +248,19 @@ document.addEventListener('click', e => {
   }
 });
 
+// "Bus 14" for a numbered service; names such as "NTU Blue" and "Sentosa Bus A" stand on their own
+function svcTitle(svc) {
+  const name = formatSvcNo(normalizeServiceNo(svc));
+  return name.includes(' ') ? name : `Bus ${name}`;
+}
+// What a favourite is, for messages (HTML): "Bus 14", "Hall 11 (27231)" or "Hall 11 → Novena Stn"
+function favTitle(f) {
+  const text = f?.type === 'service' ? svcTitle(f.id)
+    : f?.type === 'stop' ? `${stopByCode(f.id)?.Description || f.name} (${f.id})`
+    : f?.name || 'Favourite';
+  return `<b>${escapeHtml(text)}</b>`;
+}
+
 function addPlanFav() {
   if (!window._currentUser) { toast('Sign in to save favourite plans'); return; }
   const fromName = document.getElementById('planFromInput').value.trim();

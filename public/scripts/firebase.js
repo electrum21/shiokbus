@@ -102,13 +102,14 @@ window.authAction = async () => {
 window.toggleFav = async (key, data) => {
     if (!window._currentUser) { toast('Sign in to save favourites'); return; }
     const ref = doc(db, 'users', window._currentUser.uid, 'favourites', key);
+    const saved = window._favs?.[key]; // read now: the entry is gone once it has been removed
     try {
-        if (window._favs && window._favs[key]) {
+        if (saved) {
             await deleteDoc(ref);
-            toast('Removed from Favourites');
+            toast(`Removed ${favTitle(saved)} from Favourites`);
         } else {
             await setDoc(ref, data);
-            toast('Added to Favourites <i class="fa-solid fa-star"></i>');
+            toast(`<i class="fa-solid fa-star"></i> Added ${favTitle(data)} to Favourites`);
         }
         return true;
     } catch (e) {

@@ -71,3 +71,16 @@ test('files needed to install the site exist', () => {
   for (const i of [...m.icons, ...m.shortcuts.flatMap(s => s.icons)]) assert.ok(fs.existsSync(path.join(PUBLIC, i.src)), i.src);
   for (const f of ['sw.js', 'offline.html', 'assets/icon-apple-180.png']) assert.ok(fs.existsSync(path.join(PUBLIC, f)), f);
 });
+
+test('messages say what was saved or removed', () => {
+  const app = appWith([bus(4)]);
+  app.run(`ALL_STOPS = [{ BusStopCode: '27231', Description: "Prince George's Pk" }]`);
+  assert.equal(app.run(`favTitle({ type: 'service', id: '14', name: '14' })`), '<b>Bus 14</b>');
+  assert.equal(app.run(`favTitle({ type: 'service', id: 'Sentosa Bus A', name: 'Sentosa Bus A' })`).includes('Bus Sentosa'), false);
+  assert.match(app.run(`favTitle({ type: 'stop', id: '27231', name: 'Prince Georges Pk' })`), /George.*s Pk \(27231\)/);
+  assert.equal(app.run(`favTitle({ type: 'stop', id: '1', name: '<i>x' })`), '<b>&lt;i&gt;x (1)</b>');
+  assert.equal(app.run(`favTitle({ type: 'plan', name: 'Hall 11 → Novena Stn' })`), '<b>Hall 11 → Novena Stn</b>');
+  app.run(`renderMyBuses = showMyBuses = updatePinButtons = () => {}; togglePin('27231', '14'); togglePin('27231', '14')`);
+  assert.match(app.run('toasts[0]'), /Added <b>Bus 14 at Prince George/);
+  assert.match(app.run('toasts[1]'), /Removed <b>Bus 14 at Prince George/);
+});
