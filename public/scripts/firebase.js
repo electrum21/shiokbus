@@ -52,6 +52,7 @@ onAuthStateChanged(auth, user => {
         window.renderSettingsAccount && window.renderSettingsAccount();
         // Load UI preferences (theme/default tab) from Firestore
         window.loadUiPreferences && window.loadUiPreferences();
+        startPinSync(user.uid); // My Buses
         // Load alert banner preference
         window.renderSettingsAlerts && window.renderSettingsAlerts();
         // Subscribe to favourites
@@ -71,6 +72,7 @@ onAuthStateChanged(auth, user => {
         document.getElementById('auth-btn').title = 'Settings';
         window.renderSettingsAccount && window.renderSettingsAccount();
         window._favs = {};
+        pinsSignedOut();
         FAV_ORDER = { service: [], stop: [], plan: [] };
         if (unsubFavs) { unsubFavs(); unsubFavs = null; }
         window.updateFavButtons && window.updateFavButtons();

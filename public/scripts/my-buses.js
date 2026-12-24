@@ -1,12 +1,12 @@
 // my-buses.js: Pinned buses on the start page, arrival alerts, and installing the site.
 // ── PINS ──
-// A pin is one service at one stop. Kept on this device, so it works without signing in.
+// A pin is one service at one stop. Kept on this device, so it works without signing in, and in the Google account of
+// people who are signed in (see PIN SYNC).
 const PINS_KEY = 'shiokbus_pins', MAX_PINS = 10;
+const validPins = list => Array.isArray(list)
+  ? list.filter(p => /^\d{5}$/.test(p?.stop) && /^[A-Za-z0-9]{1,6}$/.test(p?.svc)).map(({ stop, svc }) => ({ stop, svc })).slice(0, MAX_PINS) : [];
 let PINS = (() => {
-  try {
-    const list = JSON.parse(localStorage.getItem(PINS_KEY));
-    return Array.isArray(list) ? list.filter(p => /^\d{5}$/.test(p?.stop) && /^[A-Za-z0-9]{1,6}$/.test(p?.svc)).slice(0, MAX_PINS) : [];
-  } catch(e) { return []; }
+  try { return validPins(JSON.parse(localStorage.getItem(PINS_KEY))); } catch(e) { return []; }
 })();
 let _pinArrivals = {}; // stop code → its Services, from the last successful request
 let _pinsAt = 0, _pinsTried = 0, _pinsBusy = false, _pinsEditing = false;
@@ -25,10 +25,83 @@ function togglePin(stop, svc) {
     PINS.push({ stop, svc });
     toast(`<i class="fa-solid fa-thumbtack"></i> Added ${what} to My Buses`);
   }
+  setPins(PINS);
+  pushPins();
+}
+
+function setPins(list) {
+  PINS = list;
   try { localStorage.setItem(PINS_KEY, JSON.stringify(PINS)); } catch(e) { logError('saving pins', e); }
-  _pinsTried = 0; // fetch the new stop now rather than at the next refresh
+  _pinsTried = 0; // fetch new stops now rather than at the next refresh
   updatePinButtons();
   showMyBuses();
+}
+
+// ── PIN SYNC ──
+// Signed-in people have the same pins on every device: field `pins` of users/{uid}/preferences/ui.
+// The first time an account is used on a device, the pins of both are joined. After that the account decides, except
+// for changes made here that have not reached it yet. Signing out takes the account's pins off the device.
+const PINS_OWNER_KEY = 'shiokbus_pins_owner';   // uid whose pins these are; none for pins made without an account
+const PINS_UNSENT_KEY = 'shiokbus_pins_unsent'; // set while a change has not been saved to the account
+let _pinSync = null;                            // { ref, stop, ready, sending }
+
+function pinFlag(key, value) {
+  try {
+    if (value === undefined) return localStorage.getItem(key);
+    if (value === null) localStorage.removeItem(key); else localStorage.setItem(key, value);
+  } catch(e) { logError('saving pins', e); }
+  return null;
+}
+
+function pushPins() {
+  if (!pinFlag(PINS_OWNER_KEY)) return; // no account, or its pins have not arrived yet: joined when they do
+  pinFlag(PINS_UNSENT_KEY, '1');
+  if (!_pinSync?.ready) return;         // sent when the account's pins arrive
+  const sync = _pinSync, sent = JSON.stringify(PINS);
+  sync.sending = (sync.sending || 0) + 1;
+  window._fbSetDoc(sync.ref, { pins: PINS }, { merge: true })
+    .then(() => { if (JSON.stringify(PINS) === sent) pinFlag(PINS_UNSENT_KEY, null); })
+    .catch(e => logError('saving pins to the account', e)) // tried again when the site is next opened
+    .finally(() => { sync.sending--; });
+}
+
+function startPinSync(uid) {
+  stopPinSync();
+  const sync = _pinSync = { ready: false, ref: window._fbDoc(window._fbDb, 'users', uid, 'preferences', 'ui') };
+  sync.stop = window._fbOnSnapshot(sync.ref, snap => {
+    if (_pinSync !== sync || snap.metadata?.hasPendingWrites) return; // our own change on its way
+    const stored = snap.data()?.pins, theirs = validPins(stored);
+    sync.ready = true;
+    const owner = pinFlag(PINS_OWNER_KEY);
+    if (owner === uid) {
+      if (stored && JSON.stringify(theirs) === JSON.stringify(PINS)) pinFlag(PINS_UNSENT_KEY, null); // it has arrived
+      else if (sync.sending) return; // about to be replaced by the change on its way
+      else if (pinFlag(PINS_UNSENT_KEY) || !stored) pushPins();
+      else setPins(theirs);
+      return;
+    }
+    const all = owner ? theirs : theirs.concat(PINS.filter(p => !theirs.some(t => t.stop === p.stop && t.svc === p.svc)));
+    pinFlag(PINS_OWNER_KEY, uid);
+    pinFlag(PINS_UNSENT_KEY, null);
+    if (all.length > MAX_PINS) toast(`My Buses holds ${MAX_PINS} buses, so not all from this device were added.`);
+    setPins(all.slice(0, MAX_PINS));
+    if (PINS.length > theirs.length) pushPins();
+  }, e => logError('syncing pins', e)); // the pins on this device keep working
+}
+
+function stopPinSync() {
+  _pinSync?.stop?.();
+  _pinSync = null;
+}
+
+// Nobody is signed in: pins that belong to an account leave with it, unless they never got there
+function pinsSignedOut() {
+  stopPinSync();
+  if (!pinFlag(PINS_OWNER_KEY)) return;
+  const unsent = pinFlag(PINS_UNSENT_KEY);
+  pinFlag(PINS_OWNER_KEY, null);
+  pinFlag(PINS_UNSENT_KEY, null);
+  if (!unsent) setPins([]);
 }
 
 function updatePinButtons() {

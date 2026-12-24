@@ -45,7 +45,7 @@ The four pages are at the bottom of the screen on phones and at the top on wider
 - A rain badge appears on a stop when the data.gov.sg 2-hour forecast expects rain nearby
 
 ### My Buses and arrival alerts
-- Pin up to 10 buses at the stops where you take them; their live times are then the first thing on the Saved page. No account needed: pins are kept on the device
+- Pin up to 10 buses at the stops where you take them; their live times are then the first thing on the Saved page. No account needed: pins are kept on the device, and synced between devices for people who are signed in
 - **Alert Me** warns you 2, 5 or 10 minutes before a bus arrives, with a sound, vibration and notification where the device allows them. It follows that one bus as its time changes. ShiokBus must stay open, because phones pause web pages in the background
 
 ### Service changes and bus news
