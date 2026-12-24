@@ -134,7 +134,7 @@ function showRecentServices() {
   if (!input || !dd || input.value.trim()) return;
   const recent = recentHistory('service');
   if (!recent.length) { dd.className = 'stop-name-results'; return; }
-  dd.innerHTML = `<div class="recent-drop-header">Recently searched</div>` + recent.map(h => {
+  dd.innerHTML = `<div class="recent-drop-header">Recently Searched</div>` + recent.map(h => {
     const { opCls = '', pillStyle = '' } = ALL_SERVICES ? buildServiceRowInner(h.id) : {};
     return `
     <div class="svc-drop-item recent-drop-item" style="display:flex;align-items:center" onclick="selectService('${String(h.id).replace(/'/g, "\\'")}')">
@@ -153,7 +153,7 @@ function showRecentStops() {
   const recent = recentHistory('stop');
   if (!recent.length) { closeUnified(); return; }
   box.className = 'stop-name-results open';
-  box.innerHTML = `<div class="recent-drop-header">Recently searched</div>` + recent.map(h => `
+  box.innerHTML = `<div class="recent-drop-header">Recently Searched</div>` + recent.map(h => `
   <div class="sn-item recent-drop-item" style="display:flex;align-items:center" onclick="selectRecentStop('${String(h.id).replace(/'/g, "\\'")}','${String(h.name || '').replace(/'/g, "\\'")}')">
     <div class="sn-code">${escapeHtml(h.id || '')}</div>
     <div class="sn-info" style="flex:1">
@@ -212,7 +212,7 @@ function loadMap3d() {
   if (_map3dLoading) return;
   _map3dLoading = true;
   const hud = document.getElementById('map3d-hud');
-  if (hud) hud.textContent = 'Loading map…';
+  if (hud) hud.textContent = 'Loading Map…';
   const js = document.createElement('script');
   js.src = document.getElementById('mode-map').dataset.script;
   js.onload = () => window.map3d?.onTab(currentTab); // the user may have switched tabs meanwhile
@@ -308,7 +308,7 @@ function renderServiceBrowseList(filter) {
   const box = document.getElementById('svc-browse-list');
   if (!box) return;
   if (!ALL_SERVICES) {
-    box.innerHTML = `<div class="svc-browse-empty"><i class="fa-solid fa-spinner fa-spin"></i> Loading services…</div>`;
+    box.innerHTML = `<div class="svc-browse-empty"><i class="fa-solid fa-spinner fa-spin"></i> Loading Services…</div>`;
     return;
   }
   const val = (filter || '').trim().toUpperCase();
@@ -319,7 +319,7 @@ function renderServiceBrowseList(filter) {
   if (val) svcNos = svcNos.filter(svcNo => svcNo.toUpperCase().startsWith(val));
 
   const header = document.querySelector('.svc-browse-title');
-  if (header) header.textContent = val ? `${svcNos.length} service${svcNos.length === 1 ? '' : 's'} found` : 'All services';
+  if (header) header.textContent = val ? `${svcNos.length} Service${svcNos.length === 1 ? '' : 's'} Found` : 'All Services';
 
   if (!svcNos.length) {
     box.innerHTML = `<div class="svc-browse-empty">No services found.</div>`;
@@ -378,7 +378,7 @@ async function doSearch() {
   document.getElementById('quickChips').style.display = 'none';
   document.getElementById('results-stop').style.display = 'block';
   document.getElementById('results-stop').innerHTML =
-    `<div class="loading-state"><div class="bus-loader"><i class="fa-solid fa-bus"></i></div><div class="loading-txt">Fetching arrivals…</div></div>`;
+    `<div class="loading-state"><div class="bus-loader"><i class="fa-solid fa-bus"></i></div><div class="loading-txt">Fetching Arrivals…</div></div>`;
   try {
     const data = await fetchLTA(code);
     if (req !== _stopReq) return;
@@ -461,7 +461,7 @@ async function doServiceSearch() {
   setServiceBrowseVisible(false);
   document.getElementById('results-service').style.display = 'block';
   document.getElementById('results-service').innerHTML =
-    `<div class="loading-state"><div class="bus-loader"><i class="fa-solid fa-bus"></i></div><div class="loading-txt">Fetching route for ${escapeHtml(svc)}…</div></div>`;
+    `<div class="loading-state"><div class="bus-loader"><i class="fa-solid fa-bus"></i></div><div class="loading-txt">Fetching Route for ${escapeHtml(svc)}…</div></div>`;
 
   try {
     // Fetch route, stop names, and service metadata all in parallel

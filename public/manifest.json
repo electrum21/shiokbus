@@ -14,7 +14,7 @@
     { "src": "/assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "Find a stop", "url": "/?tab=stop", "icons": [{ "src": "/assets/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Plan a trip", "url": "/?tab=plan", "icons": [{ "src": "/assets/icon-192.png", "sizes": "192x192" }] }
+    { "name": "Find a Stop", "url": "/?tab=stop", "icons": [{ "src": "/assets/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Plan a Trip", "url": "/?tab=plan", "icons": [{ "src": "/assets/icon-192.png", "sizes": "192x192" }] }
   ]
 }

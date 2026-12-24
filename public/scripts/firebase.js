@@ -67,7 +67,7 @@ onAuthStateChanged(auth, user => {
         }, e => logError('syncing favourites', e));
         });
     } else {
-        document.getElementById('auth-btn').innerHTML = '<i class="fa-solid fa-user"></i><span class="auth-name">Sign in</span>';
+        document.getElementById('auth-btn').innerHTML = '<i class="fa-solid fa-user"></i><span class="auth-name">Sign In</span>';
         document.getElementById('auth-btn').title = 'Settings';
         window.renderSettingsAccount && window.renderSettingsAccount();
         window._favs = {};
@@ -105,10 +105,10 @@ window.toggleFav = async (key, data) => {
     try {
         if (window._favs && window._favs[key]) {
             await deleteDoc(ref);
-            toast('Removed from favourites');
+            toast('Removed from Favourites');
         } else {
             await setDoc(ref, data);
-            toast('Added to favourites <i class="fa-solid fa-star"></i>');
+            toast('Added to Favourites <i class="fa-solid fa-star"></i>');
         }
         return true;
     } catch (e) {

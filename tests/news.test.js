@@ -68,7 +68,7 @@ test('nightly route changes are grouped, and left out when a written notice expl
   const route = service => ({ date: '2026-12-27', service, kind: 'route', added: ['27111'], removed: [] });
   const grouped = out([route('179'), route('179A'), { date: '2026-12-27', service: '900', kind: 'new' }], []);
   assert.equal(grouped.length, 2);
-  assert.equal(grouped[0].title, 'Services 179, 179A: route changed');
+  assert.equal(grouped[0].title, 'Services 179, 179A: Route Changed');
   assert.equal(out([route('179'), route('179A')], written).length, 0);
   assert.equal(out([{ ...route('14'), date: '2026-12-24' }], written).length, 1, 'a one-day event does not hide a permanent change');
   assert.equal(out([{ ...route('<b>') }], []).length, 0);
@@ -78,14 +78,14 @@ test('favourites affected by a change are named', () => {
   const app = load('2026-12-24T12:00:00+08:00');
   app.run(`window._favs = { svc_14: { type: 'service', id: '14', name: '14' }, stop_09047: { type: 'stop', id: '09047', name: 'Tang Plaza' }, svc_2: { type: 'service', id: '2', name: '2' } }`);
   assert.equal(app.run('newsFavourites(NEWS[0]).join()'), '14,Tang Plaza');
-  assert.equal(app.run('newsFavLine({ type: "service", id: "14" })'), 'Diversion: Today, 6pm to last bus');
+  assert.equal(app.run('newsFavLine({ type: "service", id: "14" })'), 'Diversion: Today, 6pm to Last Bus');
   assert.equal(app.run('newsFavLine({ type: "service", id: "2" })'), '');
 });
 
 test('the News page needs an account, the notices do not', () => {
   const app = load('2026-12-24T12:00:00+08:00');
   app.run(`var out = {}; document.getElementById = id => (out[id] ||= { style: {} }); renderNews(); updateNewsBadge();`);
-  assert.match(app.run('out["news-list"].innerHTML'), /Sign in with Google/);
+  assert.match(app.run('out["news-list"].innerHTML'), /Sign In with Google/);
   assert.doesNotMatch(app.run('out["news-list"].innerHTML'), /news-card/);
   assert.equal(app.run('out["news-badge"].style.display'), 'none');
   assert.equal(app.run('newsForService("14").length'), 1);

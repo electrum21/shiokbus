@@ -77,7 +77,7 @@ window.addEventListener('DOMContentLoaded', () => {
             const btn = document.createElement('button');
             btn.className = 'train-warn-btn';
             btn.onclick = openTrainAlertModal;
-            btn.title = `Train disruption on ${alerts.map(a => a.Line).join(', ')}`;
+            btn.title = `Train Disruption on ${alerts.map(a => a.Line).join(', ')}`;
             btn.style.cssText = 'background:none;border:none;color:#FF3333;cursor:pointer;font-size:20px;padding:0;line-height:1;flex-shrink:0';
             btn.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
             titleEl.insertAdjacentElement('afterend', btn);
@@ -103,7 +103,7 @@ window.addEventListener('DOMContentLoaded', () => {
         const btn = document.createElement('button');
         btn.className = 'route-warn-btn';
         btn.onclick = e => { e.stopPropagation(); openTrainAlertModal(); };
-        btn.title = `Train disruption on ${as.map(a => a.Line).join(', ')}`;
+        btn.title = `Train Disruption on ${as.map(a => a.Line).join(', ')}`;
         btn.style.cssText = 'background:none;border:none;color:#FF3333;cursor:pointer;font-size:14px;padding:0;line-height:1;flex-shrink:0';
         btn.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
         chevron.insertAdjacentElement('beforebegin', btn);

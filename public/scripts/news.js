@@ -9,12 +9,12 @@ const NEWS_AFTER_DAYS = 7;   // and permanent changes stay on them this long aft
 const NEWS_RECENT_DAYS = 30; // how long finished items stay on the News page
 const NEWS_MAX_CHIPS = 15;
 const NEWS_KINDS = {
-  new:       { label: 'New service', icon: 'fa-plus' },
-  service:   { label: 'Service change', icon: 'fa-bus' },
-  route:     { label: 'Route change', icon: 'fa-route' },
+  new:       { label: 'New Service', icon: 'fa-plus' },
+  service:   { label: 'Service Change', icon: 'fa-bus' },
+  route:     { label: 'Route Change', icon: 'fa-route' },
   diversion: { label: 'Diversion', icon: 'fa-diamond-turn-right' },
-  stop:      { label: 'Bus stops', icon: 'fa-sign-hanging' },
-  hours:     { label: 'Operating hours', icon: 'fa-clock' },
+  stop:      { label: 'Bus Stops', icon: 'fa-sign-hanging' },
+  hours:     { label: 'Operating Hours', icon: 'fa-clock' },
   removed:   { label: 'Withdrawn', icon: 'fa-ban' },
 };
 const NEWS_SEEN_KEY = 'shiokbus_news_seen';
@@ -60,9 +60,9 @@ function newsWhen(n, today = newsToday()) {
     }
     return (n.dates.length > 1 ? n.dates.map(d => newsDate(d, false)).join(' and ') : newsDate(date)) + time;
   }
-  if (n.to) return phase === 'now' ? `Now until ${newsDate(n.to)}${time}` : `${newsDate(n.from)} to ${newsDate(n.to)}${time}`;
-  if (n.ongoing) return phase === 'now' ? `Since ${newsDate(n.from)}, until further notice${time}` : `From ${newsDate(n.from)}${time}`;
-  if (phase === 'now') return `From today${time}`;
+  if (n.to) return phase === 'now' ? `Now Until ${newsDate(n.to)}${time}` : `${newsDate(n.from)} to ${newsDate(n.to)}${time}`;
+  if (n.ongoing) return phase === 'now' ? `Since ${newsDate(n.from)}, Until Further Notice${time}` : `From ${newsDate(n.from)}${time}`;
+  if (phase === 'now') return `From Today${time}`;
   return `${phase === 'soon' ? 'From' : 'Since'} ${newsDate(n.from)}${time}`;
 }
 
@@ -83,7 +83,7 @@ const NEWS_LINK = 'https://www.lta.gov.sg/content/dam/';
 function noticesFromLta(items, written) {
   const replaced = new Set(written.map(n => n.poster).filter(Boolean));
   return items.filter(n => NEWS_KINDS[n.kind] && (n.from || n.dates?.length) && !replaced.has(n.url?.split('/').pop()))
-    .map(n => ({ ...n, detail: '', services: (n.services || []).map(normalizeServiceNo), source: 'LTA announcement',
+    .map(n => ({ ...n, detail: '', time: n.time?.replace(/\b(first|last) bus\b/gi, m => m.toLowerCase() === 'last bus' ? 'Last Bus' : 'First Bus'), services: (n.services || []).map(normalizeServiceNo), source: 'LTA Announcement',
       stops: (n.stops || []).map(st => ({ ...st, services: st.services?.map(normalizeServiceNo) })),
       url: n.url?.startsWith(NEWS_LINK) ? n.url : null }));
 }
@@ -110,8 +110,8 @@ function noticesFromChanges(changes, written) {
     ];
     return {
       id: `auto-${g.date}-${g.kind}-${g.services[0]}`, kind: g.kind, from: g.date, services: g.services, stops,
-      title: g.kind === 'new' ? `${who} added` : g.kind === 'removed' ? `${who} no longer listed` : `${who}: route changed`,
-      detail: '', source: "Found in LTA's route data",
+      title: g.kind === 'new' ? `${who} Added` : g.kind === 'removed' ? `${who} No Longer Listed` : `${who}: Route Changed`,
+      detail: '', source: "Found in LTA's Route Data",
     };
   });
 }
@@ -198,7 +198,7 @@ function newsStopHere(n, code) {
 }
 
 function newsPosterLink(n) {
-  return n.url ? `<a class="news-poster" href="${escapeHtml(n.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">LTA poster</a>` : '';
+  return n.url ? `<a class="news-poster" href="${escapeHtml(n.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">LTA Poster</a>` : '';
 }
 
 function newsNoticeHtml(n, detail) {
@@ -214,7 +214,7 @@ function newsGroupHtml(list, detail) {
   if (!list.length) return '';
   const one = list.length === 1;
   return `<details class="news-group"><summary><i class="fa-solid fa-triangle-exclamation"></i>
-    <span>${one ? escapeHtml(list[0].title) : `${list.length} service changes`}</span><i class="fa-solid fa-chevron-down"></i></summary>
+    <span>${one ? escapeHtml(list[0].title) : `${list.length} Service Changes`}</span><i class="fa-solid fa-chevron-down"></i></summary>
     ${list.map(n => newsNoticeHtml(n, detail(n))).join('')}</details>`;
 }
 
@@ -236,7 +236,7 @@ function fillNewsSlots() {
   });
   document.querySelectorAll('[data-news-skip]').forEach(el => {
     const [stop, svc] = el.dataset.newsSkip.split('|'), n = newsSkipHere(svc, stop);
-    el.innerHTML = n ? `<div class="bus-skip"><i class="fa-solid fa-triangle-exclamation"></i> Skips this stop: ${escapeHtml(newsWhen(n))}</div>` : '';
+    el.innerHTML = n ? `<div class="bus-skip"><i class="fa-solid fa-triangle-exclamation"></i> Skips This Stop: ${escapeHtml(newsWhen(n))}</div>` : '';
   });
 }
 
@@ -267,11 +267,11 @@ function newsCardHtml(n) {
   return `<article class="news-card">
     <div class="news-meta"><span class="news-kind"><i class="fa-solid ${kind.icon}"></i> ${kind.label}</span><span class="news-when">${escapeHtml(newsWhen(n))}</span></div>
     <h3>${escapeHtml(n.title)}</h3>
-    ${favs.length ? `<div class="news-fav"><i class="fa-solid fa-star"></i> Affects your favourites: ${escapeHtml(favs.join(', '))}</div>` : ''}
+    ${favs.length ? `<div class="news-fav"><i class="fa-solid fa-star"></i> Affects Your Favourites: ${escapeHtml(favs.join(', '))}</div>` : ''}
     ${n.detail ? `<p>${escapeHtml(n.detail)}</p>` : ''}
     ${stops ? `<p>${escapeHtml(stops)}</p>` : ''}
     ${n.kind === 'removed' ? '' : `<div class="news-chips">${n.services.slice(0, NEWS_MAX_CHIPS).map(newsChipHtml).join('')}</div>
-    ${rest.length ? `<details><summary>Show ${rest.length} more services</summary><div class="news-chips">${rest.map(newsChipHtml).join('')}</div></details>` : ''}`}
+    ${rest.length ? `<details><summary>Show ${rest.length} More Services</summary><div class="news-chips">${rest.map(newsChipHtml).join('')}</div></details>` : ''}`}
     <div class="news-source">Source: ${escapeHtml(n.source)} ${newsPosterLink(n)}</div>
   </article>`;
 }
@@ -282,15 +282,15 @@ function renderNews() {
   if (!window._currentUser) {
     box.innerHTML = `<div class="news-locked">
       <i class="fa-solid fa-lock"></i>
-      <h3>Sign in to see bus news</h3>
+      <h3>Sign In to See Bus News</h3>
       <p>See upcoming route changes, diversions and new services in one place, with the ones that affect your favourites first.</p>
-      <button class="settings-signin-btn" onclick="authAction()"><i class="fa-solid fa-user"></i> Sign in with Google</button>
+      <button class="settings-signin-btn" onclick="authAction()"><i class="fa-solid fa-user"></i> Sign In with Google</button>
     </div>`;
     return;
   }
   if (!NEWS) {
     box.innerHTML = _newsLoading
-      ? '<div class="fav-empty"><i class="fa-solid fa-spinner fa-spin"></i> Loading news…</div>'
+      ? '<div class="fav-empty"><i class="fa-solid fa-spinner fa-spin"></i> Loading News…</div>'
       : '<div class="fav-empty">News could not be loaded. Open this page again to retry.</div>';
     return;
   }
@@ -301,7 +301,7 @@ function renderNews() {
       .sort((a, b) => b.fav - a.fav || order * a.date.localeCompare(b.date));
     return list.length ? `<h2>${title}</h2>${list.map(i => newsCardHtml(i.n)).join('')}` : '';
   };
-  box.innerHTML = section('Happening now', 'now', -1) + section('Coming up', 'soon', 1) + section('Recent changes', 'past', -1)
+  box.innerHTML = section('Happening Now', 'now', -1) + section('Coming Up', 'soon', 1) + section('Recent Changes', 'past', -1)
     || '<div class="fav-empty">No bus changes to report.</div>';
   if (NEWS_CHECKED) {
     const at = new Date(NEWS_CHECKED).toLocaleString('en-SG', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });

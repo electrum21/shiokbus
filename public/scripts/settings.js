@@ -31,11 +31,11 @@ function renderSettingsAccount() {
           <div style="font-size:12px;color:var(--muted);margin-top:2px">${u.email||''}</div>
         </div>
       </div>
-      <button class="settings-signout-btn" onclick="settingsSignOut()">Sign out</button>`;
+      <button class="settings-signout-btn" onclick="settingsSignOut()">Sign Out</button>`;
   } else {
     el.innerHTML = `
       <div style="font-size:13px;color:var(--muted);margin-bottom:12px;padding-top:4px">Sign in to save favourites and routes across devices.</div>
-      <button class="settings-signin-btn" onclick="settingsSignIn()"><i class="fa-solid fa-user"></i> Sign in with Google</button>`;
+      <button class="settings-signin-btn" onclick="settingsSignIn()"><i class="fa-solid fa-user"></i> Sign In with Google</button>`;
   }
 }
 
@@ -98,7 +98,7 @@ function setTheme(theme, opts = {}) {
   if (saveRemote) saveUiPreferences({ theme });
   renderSettingsTheme();
   if (showToast && changed) {
-    toast(theme === 'light' ? '<i class="fa-solid fa-sun"></i> Light mode enabled' : '<i class="fa-solid fa-moon"></i> Dark mode enabled');
+    toast(theme === 'light' ? '<i class="fa-solid fa-sun"></i> Light Mode Enabled' : '<i class="fa-solid fa-moon"></i> Dark Mode Enabled');
   }
 }
 
@@ -106,7 +106,7 @@ function setDefaultTab(tab) {
   try { localStorage.setItem('shiokbus_default_tab', tab); } catch(e) { logError('saving default tab', e); }
   saveUiPreferences({ defaultTab: tab });
   renderSettingsDefaultTab();
-  toast('<i class="fa-solid fa-check"></i> Default tab saved');
+  toast('<i class="fa-solid fa-check"></i> Default Tab Saved');
 }
 
 async function loadUiPreferences() {

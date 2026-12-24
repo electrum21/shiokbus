@@ -144,7 +144,7 @@ function renderNusStopCards(code, publicCount) {
       return campusCardHtml({
         svc, code, delay: publicCount + i, opClass: 'op-nus', tag: 'NUS', route: svc.NusRoute, first, next,
         lc1: CAMPUS_LOAD_COLOR[crowd1] || 'var(--muted)', lc2: CAMPUS_LOAD_COLOR[crowd2] || 'var(--muted)',
-        note: res.error ? 'ETA unavailable' : (first === null ? (nusStatus(svc) || 'No buses right now') : ''),
+        note: res.error ? 'ETA Unavailable' : (first === null ? (nusStatus(svc) || 'No Buses Right Now') : ''),
       });
     },
   });
@@ -161,7 +161,7 @@ async function nusRowsHtml(code) {
     if (!res.error && !m.length) return '';
     const crowd = nusCrowdForStop(svc, stop.NusStopName, busRes[i].buses);
     return campusRowHtml({
-      svc, code, opClass: 'op-nus', route: `NUS ${svc.NusRoute}`, label: 'Campus shuttle',
+      svc, code, opClass: 'op-nus', route: `NUS ${svc.NusRoute}`, label: 'Campus Shuttle',
       cells: campusRowCell(m[0] ?? null, crowd[0]) + campusRowCell(m[1] ?? null, crowd[1]) + campusRowCell(m[2] ?? null, crowd[2]),
     });
   }).join('');

@@ -20,7 +20,7 @@ function runUnifiedSearch() {
   if (!ALL_STOPS) {
     // Load stops in background, show loading state
     box.className = 'stop-name-results open';
-    box.innerHTML = '<div class="sn-empty">Loading stop database…</div>';
+    box.innerHTML = '<div class="sn-empty">Loading Stop Database…</div>';
     fetchAllStops().then(() => runUnifiedSearch()).catch(e => logError('loading stops for search', e));
     return;
   }
@@ -71,7 +71,7 @@ function selectUnifiedStop(i) {
   document.getElementById('quickChips').style.display = 'none';
   document.getElementById('nearbySection').style.display = 'none';
   document.getElementById('results-stop').innerHTML =
-    `<div class="loading-state"><div class="bus-loader"><i class="fa-solid fa-bus"></i></div><div class="loading-txt">Fetching arrivals…</div></div>`;
+    `<div class="loading-state"><div class="bus-loader"><i class="fa-solid fa-bus"></i></div><div class="loading-txt">Fetching Arrivals…</div></div>`;
   fetchLTA(s.BusStopCode).then(data => {
     if (req !== _stopReq) return;
     render(s.BusStopCode, data);
@@ -155,14 +155,14 @@ async function _loadAllStops() {
     const cached = localStorage.getItem('shiokbus_stops');
     if (cached) { ALL_STOPS = JSON.parse(cached); return ALL_STOPS; }
   } catch(e) { logError('reading cached stops', e); }
-  setNearMeSub('Loading stop database…');
+  setNearMeSub('Loading Stop Database…');
   const res = await fetch(`${PROXY_URL}?endpoint=static&file=stops.json`, { headers: await getProxyHeaders() });
   if (!res.ok) throw new Error('Failed to load stops.');
   const text = await res.text();
   ALL_STOPS = JSON.parse(text);
   try { localStorage.setItem('shiokbus_stops', text); } catch(e) { logError('caching stops', e); }
   if (PRIVATE_SERVICES) injectPrivateIntoStops();
-  setNearMeSub(`${ALL_STOPS.length.toLocaleString()} stops loaded`);
+  setNearMeSub(`${ALL_STOPS.length.toLocaleString()} Stops Loaded`);
   return ALL_STOPS;
 }
 

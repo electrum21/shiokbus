@@ -16,7 +16,7 @@ async function findNearby() {
   }
 
   btn.classList.add('loading');
-  if (sub) sub.textContent = 'Getting your location…';
+  if (sub) sub.textContent = 'Getting Your Location…';
 
   let pos;
   try {
@@ -54,7 +54,7 @@ async function findNearby() {
   const top10 = withDist.slice(0, 10);
 
   btn.classList.remove('loading');
-  if (sub) sub.textContent = `${stops.length.toLocaleString()} stops searched`;
+  if (sub) sub.textContent = `${stops.length.toLocaleString()} Stops Searched`;
 
   renderNearby(top10);
 }
@@ -63,7 +63,7 @@ function renderNearby(stops) {
   document.getElementById('quickChips').style.display = 'none';
   document.getElementById('nearbySection').style.display = 'block';
   document.getElementById('nearbySubtitle').textContent =
-    'The 10 closest to you';
+    'The 10 Closest to You';
 
   let html = '';
   stops.forEach((s, i) => {
@@ -79,7 +79,7 @@ function renderNearby(stops) {
         </div>
         <div class="nearby-dist">
           <div class="nearby-dist-m">${distLabel}</div>
-          <div class="nearby-walk">${walkMins} min walk</div>
+          <div class="nearby-walk">${walkMins} min Walk</div>
         </div>
         <button class="fav-btn" data-key="stop_${s.BusStopCode}" onclick="event.stopPropagation();addStopFav('${s.BusStopCode}','${s.Description.replace(/'/g,'')}','${s.RoadName.replace(/'/g,'')}')" style="font-size:18px;flex-shrink:0;color:${(window._favs||{})['stop_'+s.BusStopCode]?'var(--yellow)':'var(--muted)'}">${(window._favs||{})['stop_'+s.BusStopCode]?'<i class="fa-solid fa-star"></i>':'<i class="fa-regular fa-star"></i>'}</button>
       </div>`;
@@ -109,7 +109,7 @@ function busCardHtml({ id, attrs = '', svc, stop, plate, to = '', from = '', tim
   return `
     <div class="bus-card" ${attrs}>
       <div class="card-top">
-        <button class="bus-num-col ${plate.cls}" style="${plate.style || ''}" onclick="goToService('${svc}', '${stop}')" title="See the route" aria-label="Bus ${plate.text}${to ? ` to ${to}` : ''}, see the route"><span class="bus-num-from">${from}</span><span class="bus-num${plate.text.length > 6 ? ' long' : ''}">${plate.text}</span><span class="bus-num-to">${to}</span></button>
+        <button class="bus-num-col ${plate.cls}" style="${plate.style || ''}" onclick="goToService('${svc}', '${stop}')" title="See the Route" aria-label="Bus ${plate.text}${to ? ` to ${to}` : ''}, see the route"><span class="bus-num-from">${from}</span><span class="bus-num${plate.text.length > 6 ? ' long' : ''}">${plate.text}</span><span class="bus-num-to">${to}</span></button>
         <button class="card-middle" onclick="togglePanel('${id}')" aria-expanded="false" aria-controls="sp${id}">
           <span class="bus-times">${times.length ? times.map(time).join('') : '<span class="bus-time first"><b>—</b></span>'}${note ? `<span class="bus-note">${note}</span>` : ''}</span>
           <i class="fa-solid fa-chevron-down card-chevron"></i>
@@ -333,7 +333,7 @@ function buildPrivateStopCard(privateSvc, dir, arrivals, stopCode, cardIndex) {
   const bottomName = isLoop ? loopDesc : (dir.DestinationDesc || '');
   return busCardHtml({
     id: 'p' + cardIndex, svc: svcNo, stop: stopCode, plate: { cls: opCls, text: formatSvcNo(svcNo) },
-    to: bottomName, from: originName, note: 'Estimated from schedule', times: arrivals.map(a => arrivalText(a.diff)),
+    to: bottomName, from: originName, note: 'Estimated from Schedule', times: arrivals.map(a => arrivalText(a.diff)),
   });
 }
 
@@ -369,7 +369,7 @@ function arrivalsTick() {
 
 function ageText(at) {
   const s = Math.round((Date.now() - at) / 1000);
-  return s < 10 ? 'Updated just now' : s < 90 ? `Updated ${s - s % 5}s ago` : `Updated ${Math.round(s / 60)} min ago`;
+  return s < 10 ? 'Updated Just Now' : s < 90 ? `Updated ${s - s % 5}s Ago` : `Updated ${Math.round(s / 60)} min Ago`;
 }
 
 // Updates the times in place: open panels, focus and scroll position stay, and nothing animates.
@@ -438,9 +438,9 @@ function render(code, data) {
       <div style="min-width:0;flex:1">
         <div style="display:flex;align-items:center;gap:8px">
           <div class="stop-title" id="stop-title-${code}" style="flex:1;min-width:0">${stopLabel(name, true)}</div>
-          <button class="icon-btn" title="Share a link to this stop" aria-label="Share a link to this stop" onclick="shareView()"><i class="fa-solid fa-share-nodes"></i></button>
-          <button class="icon-btn" title="Show on map" aria-label="Show on map" onclick="viewStopOnMap('${code}')"><i class="fa-solid fa-location-dot"></i></button>
-          <button class="icon-btn fav-btn" data-key="stop_${code}" title="Save this stop" aria-label="Save this stop" onclick="addStopFav('${code}','${name.replace(/'/g,'')}','${(road||'').replace(/'/g,'')}')" style="color:${(window._favs||{})['stop_'+code]?'var(--yellow)':'var(--muted)'}">${(window._favs||{})['stop_'+code]?'<i class="fa-solid fa-star"></i>':'<i class="fa-regular fa-star"></i>'}</button>
+          <button class="icon-btn" title="Share a Link to This Stop" aria-label="Share a Link to This Stop" onclick="shareView()"><i class="fa-solid fa-share-nodes"></i></button>
+          <button class="icon-btn" title="Show on Map" aria-label="Show on Map" onclick="viewStopOnMap('${code}')"><i class="fa-solid fa-location-dot"></i></button>
+          <button class="icon-btn fav-btn" data-key="stop_${code}" title="Save This Stop" aria-label="Save This Stop" onclick="addStopFav('${code}','${name.replace(/'/g,'')}','${(road||'').replace(/'/g,'')}')" style="color:${(window._favs||{})['stop_'+code]?'var(--yellow)':'var(--muted)'}">${(window._favs||{})['stop_'+code]?'<i class="fa-solid fa-star"></i>':'<i class="fa-regular fa-star"></i>'}</button>
         </div>
         <div class="stop-road-block">${/^\d{5}$/.test(code) ? code : ''}${road ? `<span>${road}</span>` : ''}</div>
         ${(() => { const si = stopByCode(code); const lat = parseFloat(si?.Latitude), lng = parseFloat(si?.Longitude); const fc = getRainForCoords(lat, lng); return rainBadgeHtml(fc); })()}
@@ -448,8 +448,8 @@ function render(code, data) {
     </div>
     <div class="news-slot" data-news-stop="${code}"></div>
     <div class="refresh-row">
-      <div class="results-label">${svcs.length} services</div>
-      <div class="refresh-group"><span id="arrivals-age">Updated just now</span>
+      <div class="results-label">${svcs.length} Services</div>
+      <div class="refresh-group"><span id="arrivals-age">Updated Just Now</span>
       <button class="refresh-btn" onclick="refreshArrivals(this)">↻ Refresh</button></div>
     </div>`;
 
@@ -513,9 +513,9 @@ function render(code, data) {
     html += busCardHtml({
       id: i, attrs: `data-stop-code="${code}" data-svc="${s.ServiceNo}"`, svc: s.ServiceNo, stop: code,
       plate: { cls: opCls, text: formatSvcNo(s.ServiceNo) }, to: destName || '', from: originName || '', times,
-      actions: actionButton('fa-regular fa-bell', 'Alert me', `openAlertChoice('${code}','${s.ServiceNo}')`)
+      actions: actionButton('fa-regular fa-bell', 'Alert Me', `openAlertChoice('${code}','${s.ServiceNo}')`)
         + actionButton('fa-thumbtack', 'My Buses', `togglePin('${code}','${s.ServiceNo}')`, `data-pin="${code}|${s.ServiceNo}"`)
-        + actionButton('fa-regular fa-clock', 'First / last', `toggleStopTiming(${i},'${s.ServiceNo}','${code}')`),
+        + actionButton('fa-regular fa-clock', 'First / Last', `toggleStopTiming(${i},'${s.ServiceNo}','${code}')`),
       details: `<div class="stop-timing-panel" id="stp${i}" style="display:none"><div class="stop-timing-inner" id="sti${i}"></div></div>
         ${buildPanel(rec, nb.Type === 'DD')}`,
     });
@@ -531,7 +531,7 @@ function render(code, data) {
     privateCount++;
   });
   if (privateCount) {
-    html = html.replace(`${svcs.length} services`, `${svcs.length + privateCount} services`);
+    html = html.replace(`${svcs.length} Services`, `${svcs.length + privateCount} Services`);
     html += privateHtml;
   }
 
@@ -551,7 +551,7 @@ function render(code, data) {
         const btn = document.createElement('button');
         btn.className = 'train-warn-btn';
         btn.onclick = openTrainAlertModal;
-        btn.title = `Train disruption on ${alerts.map(a => a.Line).join(', ')}`;
+        btn.title = `Train Disruption on ${alerts.map(a => a.Line).join(', ')}`;
         btn.style.cssText = 'background:none;border:none;color:#FF3333;cursor:pointer;font-size:20px;padding:0;line-height:1;flex-shrink:0';
         btn.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
         titleEl.insertAdjacentElement('afterend', btn);
@@ -671,7 +671,7 @@ async function toggleStopTiming(i, svcNo, stopCode) {
 
   const fmtTime = t => (t && t !== '-') ? t.slice(0,2)+':'+t.slice(2) : null;
   try {
-    inner.innerHTML = '<div class="rs-arrivals-placeholder">Loading route data…</div>';
+    inner.innerHTML = '<div class="rs-arrivals-placeholder">Loading Route Data…</div>';
     const stopData = (await fetchBusRoute(svcNo)).find(s => s.BusStopCode === stopCode);
     if (!stopData) { inner.innerHTML = '<div class="rs-arrivals-placeholder">No first/last bus timing data for this stop</div>'; return; }
 
@@ -679,7 +679,7 @@ async function toggleStopTiming(i, svcNo, stopCode) {
     const sa1 = fmtTime(stopData.SAT_FirstBus), sa2 = fmtTime(stopData.SAT_LastBus);
     const su1 = fmtTime(stopData.SUN_FirstBus), su2 = fmtTime(stopData.SUN_LastBus);
 
-    if (!wd1 && !sa1 && !su1) { inner.innerHTML = '<div class="rs-arrivals-placeholder">No timing data</div>'; return; }
+    if (!wd1 && !sa1 && !su1) { inner.innerHTML = '<div class="rs-arrivals-placeholder">No Timing Data</div>'; return; }
 
     inner.innerHTML = `
       <div class="rs-timing-grid">
@@ -863,12 +863,12 @@ async function loadArrivalsInRoute(code, stopSeq) {
   containers.forEach(c => c.innerHTML = '<div class="rs-arrivals-placeholder">Loading…</div>');
   if (isNtuCode(code)) { // NTU-only stop: no LTA data to fetch
     const h = await ntuRowsHtml(code);
-    containers.forEach(c => c.innerHTML = h || '<div class="rs-arrivals-placeholder">No live data</div>');
+    containers.forEach(c => c.innerHTML = h || '<div class="rs-arrivals-placeholder">No Live Data</div>');
     return;
   }
   if (isNusCode(code)) { // NUS-only stop: no LTA data to fetch
     const h = await nusRowsHtml(code);
-    containers.forEach(c => c.innerHTML = h || '<div class="rs-arrivals-placeholder">No live data</div>');
+    containers.forEach(c => c.innerHTML = h || '<div class="rs-arrivals-placeholder">No Live Data</div>');
     return;
   }
   // Stop shared with NTU (real LTA code): fetch NTU ETAs in parallel and append below LTA/PBS rows
@@ -881,7 +881,7 @@ async function loadArrivalsInRoute(code, stopSeq) {
   // If no real bus stop code, skip LTA fetch — only PBS static data available
   const isNullCode = !code || code.startsWith('pbs-seq-');
   if (isNullCode) {
-    containers.forEach(c => c.innerHTML = pbsHtml || '<div class="rs-arrivals-placeholder">No live data</div>');
+    containers.forEach(c => c.innerHTML = pbsHtml || '<div class="rs-arrivals-placeholder">No Live Data</div>');
     return;
   }
 
@@ -965,7 +965,7 @@ async function loadArrivalsInRoute(code, stopSeq) {
     });
 
     const combined = pbsHtml + liveHtml + await ntuP + await nusP;
-    containers.forEach(c => c.innerHTML = combined || '<div class="rs-arrivals-placeholder">No live data</div>');
+    containers.forEach(c => c.innerHTML = combined || '<div class="rs-arrivals-placeholder">No Live Data</div>');
   } catch(e) {
     // If LTA fetch fails but we have PBS static data, still show it
     const extra = pbsHtml + await ntuP + await nusP;
@@ -1026,7 +1026,7 @@ function buildPanel(rec, isDD) {
       <div class="rec-emoji">${emoji}</div>
       <div>${msg}</div>
     </div>
-    ${rec.side === 'any' ? '' : `<details class="seat-details"><summary>Show seats</summary><div class="diagram-wrap">
+    ${rec.side === 'any' ? '' : `<details class="seat-details"><summary>Show Seats</summary><div class="diagram-wrap">
       <div class="bus-map"><div class="bus-shell">
         <div class="bus-windshield">
           <div class="ws-light"></div>
@@ -1036,11 +1036,11 @@ function buildPanel(rec, isDD) {
         ${seats}
       </div></div>
       <div class="diagram-legend">
-        <div class="leg-row"><div class="leg-swatch" style="background:var(--green)"></div>Shaded side</div>
-        <div class="leg-row"><div class="leg-swatch" style="background:#FF222730;border:1px solid #FF222270"></div>Sunny side</div>
+        <div class="leg-row"><div class="leg-swatch" style="background:var(--green)"></div>Shaded Side</div>
+        <div class="leg-row"><div class="leg-swatch" style="background:#FF222730;border:1px solid #FF222270"></div>Sunny Side</div>
         <div style="margin-top:10px;font-size:11px;color:var(--muted);line-height:1.8">
-          <i class="fa-solid fa-bus"></i> Bus going<br><strong style="color:var(--white)">${busDir}</strong><br><br>
-          <i class="fa-solid fa-sun"></i> Sun is in the<br><strong style="color:var(--yellow)">${sunDir}</strong><br>
+          <i class="fa-solid fa-bus"></i> Bus Going<br><strong style="color:var(--white)">${busDir}</strong><br><br>
+          <i class="fa-solid fa-sun"></i> Sun Is in the<br><strong style="color:var(--yellow)">${sunDir}</strong><br>
           <span style="color:var(--muted)">${SUN_ALT.toFixed(0)}° above horizon</span>
         </div>
       </div>

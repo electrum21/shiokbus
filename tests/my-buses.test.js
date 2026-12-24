@@ -43,8 +43,8 @@ test('choices skip buses that are already too close', async () => {
   const app = appWith([bus(4, 14)]);
   await app.run(`openAlertChoice('09048', '14')`);
   const html = app.run(`els['alert-options'].innerHTML`);
-  assert.match(html, /2 min before<\/b><span>bus arriving in 4 min/);
-  assert.match(html, /5 min before<\/b><span>bus arriving in 14 min/);
+  assert.match(html, /2 min Before<\/b><span>Bus Arriving in 4 min/);
+  assert.match(html, /5 min Before<\/b><span>Bus Arriving in 14 min/);
 });
 
 test('pins toggle, stop at the limit and ignore damaged storage', () => {
@@ -60,9 +60,9 @@ test('pins toggle, stop at the limit and ignore damaged storage', () => {
 
 test('a pinned bus that skips its stop today carries a warning', () => {
   const app = appWith([bus(4)]);
-  app.run(`NEWS = [{ id: 'x', kind: 'diversion', title: 't', dates: ['2026-12-24'], time: '6pm to last bus', services: ['14', '36'], source: 's',
+  app.run(`NEWS = [{ id: 'x', kind: 'diversion', title: 't', dates: ['2026-12-24'], time: '6pm to Last Bus', services: ['14', '36'], source: 's',
     stops: [{ code: '09048', change: 'skipped', services: ['14'] }] }]`);
-  assert.match(app.run(`pinRowHtml({ stop: '09048', svc: '14' })`), /Skips this stop: Today, 6pm to last bus/);
+  assert.match(app.run(`pinRowHtml({ stop: '09048', svc: '14' })`), /Skips This Stop: Today, 6pm to Last Bus/);
   assert.doesNotMatch(app.run(`pinRowHtml({ stop: '09047', svc: '14' })`), /bus-skip/);
 });
 

@@ -61,7 +61,7 @@ function pinRowHtml(p) {
   const times = pinTimes(p), skip = newsSkipHere(p.svc, p.stop);
   const info = ALL_SERVICES?.[normalizeServiceNo(p.svc) + '-1'] || ALL_SERVICES?.[normalizeServiceNo(p.svc) + '-2'];
   const min = m => m <= 0 ? 'Arr' : m + ' min';
-  const times_ = !times ? '<span class="pin-none">…</span>' : !times.length ? '<span class="pin-none">No times now</span>'
+  const times_ = !times ? '<span class="pin-none">…</span>' : !times.length ? '<span class="pin-none">No Times Now</span>'
     : `<b>${min(times[0])}</b><span>${times.slice(1).map(min).join(', ')}</span>`;
   return `<div class="pin-row">
     <button class="pin-main" onclick="quickLoad('${p.stop}')" aria-label="Bus ${escapeHtml(p.svc)}, open stop">
@@ -70,8 +70,8 @@ function pinRowHtml(p) {
     </button>
     ${_pinsEditing
       ? `<button class="pin-btn" onclick="togglePin('${p.stop}','${p.svc}')" title="Remove" aria-label="Remove bus ${escapeHtml(p.svc)}"><i class="fa-solid fa-xmark"></i></button>`
-      : `<button class="pin-btn" onclick="openAlertChoice('${p.stop}','${p.svc}')" title="Alert me" aria-label="Alert me before bus ${escapeHtml(p.svc)} arrives"><i class="fa-regular fa-bell"></i></button>`}
-    ${skip ? `<div class="bus-skip"><i class="fa-solid fa-triangle-exclamation"></i> Skips this stop: ${escapeHtml(newsWhen(skip))}</div>` : ''}
+      : `<button class="pin-btn" onclick="openAlertChoice('${p.stop}','${p.svc}')" title="Alert Me" aria-label="Alert Me Before Bus ${escapeHtml(p.svc)} arrives"><i class="fa-regular fa-bell"></i></button>`}
+    ${skip ? `<div class="bus-skip"><i class="fa-solid fa-triangle-exclamation"></i> Skips This Stop: ${escapeHtml(newsWhen(skip))}</div>` : ''}
   </div>`;
 }
 
@@ -80,7 +80,7 @@ function renderMyBuses() {
   if (!box) return;
   if (!PINS.length) {
     box.innerHTML = `<h2>My Buses</h2><p class="empty-note">Live times for the buses you take most. Open a stop, tap a bus, then tap My Buses.</p>
-      <button class="secondary-btn" onclick="switchTab('stop')">Find a stop</button>`;
+      <button class="secondary-btn" onclick="switchTab('stop')">Find a Stop</button>`;
     return;
   }
   const stops = [...new Set(PINS.map(p => p.stop))];
@@ -151,10 +151,10 @@ async function openAlertChoice(stop, svc) {
   const options = ALERT_CHOICES.map(mins => ({ mins, eta: etas.find(t => minsFrom(t) > mins) })).filter(o => o.eta);
   if (!options.length) { toast('The buses listed are already very close'); return; }
   const name = formatSvcNo(normalizeServiceNo(svc));
-  document.getElementById('alert-title').textContent = `Alert me before bus ${name}`;
+  document.getElementById('alert-title').textContent = `Alert Me Before Bus ${name}`;
   document.getElementById('alert-stop').textContent = stopByCode(stop)?.Description || 'Stop ' + stop;
   document.getElementById('alert-options').innerHTML = options.map(o =>
-    `<button class="alert-option" onclick="startAlert('${stop}','${svc}',${o.mins},${new Date(o.eta).getTime()})"><b>${o.mins} min before</b><span>bus arriving in ${minsFrom(o.eta)} min</span></button>`).join('');
+    `<button class="alert-option" onclick="startAlert('${stop}','${svc}',${o.mins},${new Date(o.eta).getTime()})"><b>${o.mins} min Before</b><span>Bus Arriving in ${minsFrom(o.eta)} min</span></button>`).join('');
   document.getElementById('alert-modal').style.display = 'flex';
 }
 function closeAlertChoice() { document.getElementById('alert-modal').style.display = 'none'; }
@@ -191,7 +191,7 @@ function renderAlertBar() {
   bar.style.display = _alert ? 'flex' : 'none';
   if (!_alert) return;
   document.getElementById('alert-bar-text').textContent =
-    `Bus ${_alert.name} in ${Math.max(0, minsFrom(_alert.eta))} min · alert at ${_alert.mins} min. Keep ShiokBus open.`;
+    `Bus ${_alert.name} in ${Math.max(0, minsFrom(_alert.eta))} min · Alert at ${_alert.mins} min. Keep ShiokBus open.`;
 }
 
 // Runs every 5 s while an alert is set
@@ -243,7 +243,7 @@ function renderInstallRow() {
   const installed = window.matchMedia?.('(display-mode: standalone)').matches || navigator.standalone;
   const iPhone = /iPhone|iPad/.test(navigator.userAgent || '');
   el.innerHTML = installed ? '' : _installPrompt
-    ? '<button class="settings-signin-btn" onclick="installApp()"><i class="fa-solid fa-mobile-screen"></i> Add ShiokBus to home screen</button>'
+    ? '<button class="settings-signin-btn" onclick="installApp()"><i class="fa-solid fa-mobile-screen"></i> Add ShiokBus to Home Screen</button>'
     : iPhone ? '<div class="settings-tip">To add ShiokBus to your home screen, tap Share in Safari, then Add to Home Screen.</div>' : '';
 }
 async function installApp() {

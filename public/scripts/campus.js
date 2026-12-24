@@ -91,11 +91,11 @@ function campusStatus(svc, now = new Date()) {
   if (!sched || !Object.keys(sched).length) return null;
   const holiday = typeof isTodayPublicHoliday === 'function' && isTodayPublicHoliday();
   const today = sched[holiday ? 'Sun' : CAMPUS_DAY_KEYS[now.getDay()]];
-  if (!today) return 'No service today';
+  if (!today) return 'No Service Today';
   const mins = t => { const [h, m] = t.split(':'); return +h * 60 + +m; };
   const n = now.getHours() * 60 + now.getMinutes();
-  if (n < mins(today.first)) return `First bus ${today.first}`;
-  if (n > mins(today.last)) return `Service ended · last bus ${today.last}`;
+  if (n < mins(today.first)) return `First Bus ${today.first}`;
+  if (n > mins(today.last)) return `Service Ended · Last Bus ${today.last}`;
   return null;
 }
 
@@ -153,7 +153,7 @@ function campusDecodePolyline(str) {   // Google encoded polyline, precision 5
 // Three levels, same keys as public buses: SEA seats available, SDA standing available, LSD limited standing.
 const CAMPUS_LOAD_COLOR = { SEA: 'var(--green)', SDA: '#FF8C00', LSD: '#FF3333' };   // stop cards / rows
 const CAMPUS_CROWD_RING = { SEA: '#43C463', SDA: '#FF8C00', LSD: '#E53935' };        // map markers / popups
-const CAMPUS_CROWD_LABEL = { SEA: 'Seats available', SDA: 'Standing available', LSD: 'Limited standing' };
+const CAMPUS_CROWD_LABEL = { SEA: 'Seats Available', SDA: 'Standing Available', LSD: 'Limited Standing' };
 
 // Estimated crowd of the next `max` buses to reach a stop (soonest first). The ETA feeds have no vehicle
 // id, so each active bus is snapped to its nearest stop on the route and ranked by stops to go. On a loop
@@ -187,7 +187,7 @@ async function campusRenderStopCards({ code, publicCount, entries, wrapId, load,
   const host = document.getElementById('results-stop');
   if (!host) return;
   const label = host.querySelector('.results-label');
-  if (label) label.textContent = `${publicCount + entries.length} services`;
+  if (label) label.textContent = `${publicCount + entries.length} Services`;
   const wrap = document.createElement('div');
   wrap.id = wrapId;
   host.appendChild(wrap);
@@ -201,7 +201,7 @@ function campusCardHtml({ svc, code, delay, opClass, tag, route, first, next, lc
   const time = (t, colour) => ({ value: t === 'ARR' ? 'Arr' : t.replace(' min', ''), unit: t === 'ARR' ? '' : 'min', icon: busTypeIcon('SD', true, colour) });
   return busCardHtml({
     id: tag + delay, svc: svc.ServiceNo, stop: code, plate: { cls: opClass, style: campusPillStyle(svc), text: route },
-    from: tag, to: 'Campus shuttle', note: first === null ? note || '' : '',
+    from: tag, to: 'Campus Shuttle', note: first === null ? note || '' : '',
     times: [first !== null && time(first, lc1), next && time(next, lc2)].filter(Boolean),
   });
 }
@@ -252,7 +252,7 @@ function campusLiveStatus(live, count) {
   el.style.display = '';
   el.style.color = stale ? '#FF9999' : 'var(--muted)';
   el.textContent = age === null ? (live.failed ? 'Unavailable' : 'Loading…')
-    : `${count} bus${count === 1 ? '' : 'es'} · ${age < 5 ? 'just now' : age + 's ago'}${stale ? ' · stale' : ''}`;
+    : `${count} Bus${count === 1 ? '' : 'es'} · ${age < 5 ? 'Just Now' : age + 's Ago'}${stale ? ' · Stale' : ''}`;
   document.querySelectorAll('.campus-live-bus').forEach(e => e.classList.toggle('stale', stale));
 }
 

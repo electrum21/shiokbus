@@ -17,9 +17,9 @@
   ];
   const OP_COLORS = { 'op-sbs': '#5B2D8E', 'op-smrt': '#D7181C', 'op-tts': '#1A6B2A', 'op-gas': '#9A7000', 'op-private': '#1A2C5B', 'op-ntu': '#B5121B', 'op-nus': '#003D7C' };
   const OP_NAMES = { SBST: 'SBS Transit', SMRT: 'SMRT Buses', TTS: 'Tower Transit Singapore', GAS: 'Go-Ahead Singapore', NTU: 'NTU (ComfortDelGro)', NUS: 'NUS' };
-  const LOAD_LABELS = { SEA: 'Seats available', SDA: 'Standing available', LSD: 'Crowded' };
+  const LOAD_LABELS = { SEA: 'Seats Available', SDA: 'Standing Available', LSD: 'Crowded' };
   const LOAD_COLORS = { SEA: 'var(--green)', SDA: '#FF8C00', LSD: '#FF3333' };
-  const TYPE_LABELS = { SD: 'Single deck', DD: 'Double deck', BD: 'Bendy' };
+  const TYPE_LABELS = { SD: 'Single Deck', DD: 'Double Deck', BD: 'Bendy' };
   const PALETTES = {
     light: { bg: '#FFF6E9', land: '#FFEFD9', water: '#A9DEF9', park: '#C9F0C1', road: '#FFFFFF', casing: '#F1D6C2', rail: '#D9C7E8', b0: '#FFD9E1', b1: '#E4C1F9', text: '#6B5B7B', halo: '#FFF6E9', glass: '#CFEFFF', roof: '#FFFFFF', wheel: '#4A4458', dot: '#FF8FAB', dotStroke: '#FFFFFF' },
     dark: { bg: '#1B1F3B', land: '#20254A', water: '#27407A', park: '#1F4A45', road: '#343C6E', casing: '#161A33', rail: '#4B3F78', b0: '#463C74', b1: '#7A5FB5', text: '#CFC8EE', halo: '#1B1F3B', glass: '#9FD8FF', roof: '#F2EEFF', wheel: '#0E1022', dot: '#FF8FAB', dotStroke: '#1B1F3B' },
@@ -827,7 +827,7 @@
     const night = WX.sun.alt < -2;
     if (WX.cond === 'rain' || WX.cond === 'storm') {
       const mmh = (WX.mm5 || 0) * 12;
-      const lvl = mmh < 2.5 ? 'Light rain' : mmh < 10 ? 'Moderate rain' : 'Heavy rain';
+      const lvl = mmh < 2.5 ? 'Light Rain' : mmh < 10 ? 'Moderate Rain' : 'Heavy Rain';
       return { icon: WX.cond === 'storm' ? 'fa-cloud-bolt' : mmh >= 10 ? 'fa-cloud-showers-heavy' : 'fa-cloud-rain', text: `${mmh.toFixed(1)} mm/h`, title: `${WX.cond === 'storm' ? 'Thundery, ' : ''}${lvl.toLowerCase()} · ${mmh.toFixed(1)} mm/h` };
     }
     if (WX.forecast) {
@@ -835,8 +835,8 @@
       const [icon, text] = /thunder/i.test(f) ? ['fa-cloud-bolt', 'Thundery'] : /shower|rain|drizzle/i.test(f) ? ['fa-cloud-rain', 'Showers'] : /partly/i.test(f) ? [night ? 'fa-cloud-moon' : 'fa-cloud-sun', 'Cloudy'] : /cloud|overcast/i.test(f) ? ['fa-cloud', 'Cloudy'] : /haz|mist|fog/i.test(f) ? ['fa-smog', 'Hazy'] : [night ? 'fa-moon' : 'fa-sun', 'Fair'];
       return { icon, text, title: `${full}${WX.stations && WX.mm5 != null ? ', no rain now' : ''}` };
     }
-    if (WX.stations && WX.mm5 != null) return { icon: night ? 'fa-moon' : 'fa-sun', text: 'Dry', title: 'No rain now' };
-    return { icon: 'fa-cloud', text: '–', title: 'Weather unavailable' };
+    if (WX.stations && WX.mm5 != null) return { icon: night ? 'fa-moon' : 'fa-sun', text: 'Dry', title: 'No Rain Now' };
+    return { icon: 'fa-cloud', text: '–', title: 'Weather Unavailable' };
   }
 
   function updateWxChip() {
@@ -848,7 +848,7 @@
     const sunTxt = up
       ? `<span class="m3d-sunarrow" style="transform:rotate(${rot.toFixed(1)}deg)"><i class="fa-solid fa-location-arrow" style="transform:rotate(-45deg)"></i></span>${deg}°`
       : '<i class="fa-solid fa-moon"></i>';
-    el.title = `${w.title} · ${up ? `Sun ${deg}° ${typeof card === 'function' ? card(az) : ''}`.trim() : 'After sunset'}`;
+    el.title = `${w.title} · ${up ? `Sun ${deg}° ${typeof card === 'function' ? card(az) : ''}`.trim() : 'After Sunset'}`;
     el.innerHTML = `<span><i class="fa-solid ${w.icon}"></i>${esc(w.text)}</span><span class="m3d-wx-sep"></span><span>${sunTxt}</span>`;
   }
 
@@ -962,7 +962,7 @@
   function updateHud() {
     if (!M.map || !M.ready) return;
     if (M.map.getZoom() < BUS_MIN_ZOOM) return hud('Zoom in to see live buses');
-    if (!M.lastUpdate) return hud('Finding buses…');
+    if (!M.lastUpdate) return hud('Finding Buses…');
     const vb = M.map.getBounds();
     let n = 0, onRoute = 0;
     for (const b of M.buses.values()) {
@@ -971,7 +971,7 @@
     }
     const age = Math.max(0, Math.round((Date.now() - M.lastUpdate) / 1000));
     const status = M.routeLineOk ? '' : n ? ' · approx. positions' : '';
-    hud(`${n} bus${n === 1 ? '' : 'es'} in view${M.routeLineOk && n ? ` (${onRoute} on route)` : ''}${status} · ${age}s ago`);
+    hud(`${n} Bus${n === 1 ? '' : 'es'} in View${M.routeLineOk && n ? ` (${onRoute} on Route)` : ''}${status} · ${age}s Ago`);
   }
 
   function opInfo(svcNo, operator) {
@@ -3399,14 +3399,14 @@
     let destHtml;
     if (b.destCode) destHtml = `<span class="m3d-dim">towards</span><br>${esc(sn(b.destCode))}`;
     else if (c && b.line?.loop) destHtml = `<span class="m3d-dim">${c.flag === '_isNtu' ? 'NTU' : 'NUS'} campus loop</span><br>${esc(sn(b.line.codes[0]))} ↻`;
-    else destHtml = `<span class="m3d-dim">${c ? 'Campus shuttle' : 'In service'}</span>`;
+    else destHtml = `<span class="m3d-dim">${c ? 'Campus Shuttle' : 'In Service'}</span>`;
     const etaTxt = b.eta == null ? (c && b.nextStop ? '<span class="m3d-dim">ETA loading…</span>' : '') : b.eta <= 1 ? '<strong>Arriving</strong>' : `<strong>${Math.round(b.eta)} min</strong>`;
-    const unknown = '<span class="m3d-dim">Not available</span>';
+    const unknown = '<span class="m3d-dim">Not Available</span>';
     const rows = [
-      ['Next stop', b.nextStop ? `${esc(sn(b.nextStop))} <span class="m3d-dim">(${esc(String(b.nextStop).replace(/^(NTU|NUS)-/, ''))})</span>${etaTxt ? ` · ${etaTxt}` : ''}` : unknown],
+      ['Next Stop', b.nextStop ? `${esc(sn(b.nextStop))} <span class="m3d-dim">(${esc(String(b.nextStop).replace(/^(NTU|NUS)-/, ''))})</span>${etaTxt ? ` · ${etaTxt}` : ''}` : unknown],
       ['Crowd', b.load ? `<span class="m3d-dot" style="background:${LOAD_COLORS[b.load] || 'var(--muted)'}"></span>${LOAD_LABELS[b.load] || esc(b.load)}${c && c.capacity ? ` <span class="m3d-dim">(${c.ridership ?? '?'} / ${c.capacity})</span>` : ''}` : unknown],
-      ['Bus type', `${typeof busTypeIcon === 'function' ? busTypeIcon(b.type || 'SD', true, 'var(--muted)') : ''} ${TYPE_LABELS[b.type] || 'Single deck'}${b.feature === 'WAB' ? ' · <i class="fa-solid fa-wheelchair"></i> Wheelchair accessible' : ''}`],
-      ['Operator', esc(OP_NAMES[b.operator] || b.operator || 'Private operator')],
+      ['Bus Type', `${typeof busTypeIcon === 'function' ? busTypeIcon(b.type || 'SD', true, 'var(--muted)') : ''} ${TYPE_LABELS[b.type] || 'Single Deck'}${b.feature === 'WAB' ? ' · <i class="fa-solid fa-wheelchair"></i> Wheelchair accessible' : ''}`],
+      ['Operator', esc(OP_NAMES[b.operator] || b.operator || 'Private Operator')],
     ];
     const svcArg = esc(String(b.svc).replace(/'/g, ''));
     el.innerHTML = `
@@ -3416,8 +3416,8 @@
       </div>
       <div class="m3d-rows">${rows.map(([k, v]) => `<div class="m3d-row"><span class="m3d-key">${k}</span><span class="m3d-val">${v}</span></div>`).join('')}</div>
       <div class="m3d-actions">
-        <button class="m3d-btn" onclick="map3d.viewRoute('${svcArg}','${esc(b.nextStop || '')}')"><i class="fa-solid fa-route"></i> View route</button>
-        <button class="m3d-btn alt" ${b.nextStop ? `onclick="map3d.openStop('${esc(b.nextStop)}')"` : 'disabled style="opacity:.45;cursor:default"'}><i class="fa-solid fa-clock"></i> Stop arrivals</button>
+        <button class="m3d-btn" onclick="map3d.viewRoute('${svcArg}','${esc(b.nextStop || '')}')"><i class="fa-solid fa-route"></i> View Route</button>
+        <button class="m3d-btn alt" ${b.nextStop ? `onclick="map3d.openStop('${esc(b.nextStop)}')"` : 'disabled style="opacity:.45;cursor:default"'}><i class="fa-solid fa-clock"></i> Stop Arrivals</button>
       </div>`;
   }
 
@@ -3474,7 +3474,7 @@
   async function init() {
     const wrap = $('map3d-wrap'), el = $('map3d-canvas');
     if (!wrap || !el) return;
-    hud('Loading map…');
+    hud('Loading Map…');
     await loadLib();
     const style = await loadBaseStyle();
     let center = CITY, known = false;

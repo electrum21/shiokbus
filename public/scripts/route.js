@@ -91,11 +91,11 @@ function buildRouteSeatingPanel(analysis) {
   let headline, sub, emoji;
   if (avoidPct < 10) {
     emoji = '<i class="fa-solid fa-glasses"></i>';
-    headline = `Any seat is fine`;
+    headline = `Any Seat Is Fine`;
     sub = `The sun is low or behind the bus — no direct glare expected during this ride.`;
   } else {
     emoji = recSide === 'left' ? '<i class="fa-solid fa-arrow-left"></i>' : '<i class="fa-solid fa-arrow-right"></i>';
-    headline = `Sit on the <strong>${recSide} side</strong> of the bus`;
+    headline = `Sit on the <strong>${recSide === 'left' ? 'Left' : 'Right'} Side</strong> of the Bus`;
     sub = `The sun will shine through the <strong style="color:#FFD000">${oppSide} windows</strong> for ${shade} the ${timeStr}. The ${recSide} side stays shaded.`;
   }
 
@@ -109,15 +109,15 @@ function buildRouteSeatingPanel(analysis) {
         <div class="rsp-sub" style="margin-top:4px;line-height:1.5">${sub}</div>
       </div>
     </div>
-    <div style="margin-bottom:6px;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px">Sun exposure along the route</div>
+    <div style="margin-bottom:6px;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px">Sun Exposure Along the Route</div>
     <div class="rsp-strip-wrap">
       <div class="rsp-strip-label">Boarding</div>
       <div class="rsp-strip">${stripSegs}</div>
       <div class="rsp-strip-label">Alighting</div>
     </div>
     <div class="rsp-legend">
-      <div class="rsp-leg-item"><div class="rsp-leg-dot" style="background:#00E07A50;border:1px solid #00E07A80"></div>Shaded stretch</div>
-      <div class="rsp-leg-item"><div class="rsp-leg-dot" style="background:#FF880050;border:1px solid #FF888890"></div>Sunny stretch</div>
+      <div class="rsp-leg-item"><div class="rsp-leg-dot" style="background:#00E07A50;border:1px solid #00E07A80"></div>Shaded Stretch</div>
+      <div class="rsp-leg-item"><div class="rsp-leg-dot" style="background:#FF880050;border:1px solid #FF888890"></div>Sunny Stretch</div>
     </div>
   </div>`;
 }
@@ -188,7 +188,7 @@ function renderRoute(rd, allStops) {
   const isNusLoop = isNusSvc && svcInfo._isLoop !== false; // R1/R2 are point-to-point, the rest circle
   const opBg = ((isNtuSvc || isNusSvc) && svcInfo.Color) ? svcInfo.Color : opToColor(operator, !!(rd.svcMap?.[svcNormKey + '-1']?._isPrivate || rd.svcMap?.[svcNormKey + '-2']?._isPrivate));
 
-  const freqs = [['Morning peak', amPeak], ['Daytime', amOff], ['Evening peak', pmPeak], ['Night', pmOff]].filter(([, f]) => f);
+  const freqs = [['Morning Peak', amPeak], ['Daytime', amOff], ['Evening Peak', pmPeak], ['Night', pmOff]].filter(([, f]) => f);
   const hours = svcInfo?._isScheduled ? svcInfo.OperatingHours : '';
 
   // Compute sun seating recommendation for the whole route
@@ -204,8 +204,8 @@ function renderRoute(rd, allStops) {
       <div class="route-head">
         <span class="route-plate" style="background:${opBg};color:${(isNusSvc && svcInfo.TextColor) || '#fff'}">${formatSvcNo(rd.svc)}</span>
         <div class="route-head-text">${[catLabel && titleCase(catLabel), opLabel].filter(Boolean).map(t => `<span>${t}</span>`).join('')}</div>
-        <button class="icon-btn" onclick="shareView()" title="Share a link to this service" aria-label="Share a link to this service"><i class="fa-solid fa-share-nodes"></i></button>
-        <button class="icon-btn" id="svc-fav-btn-${rd.svc}" onclick="addSvcFavFromRoute('${rd.svc}')" title="Save this service" aria-label="Save this service" style="color:${(window._favs||{})['svc_'+favSvcId(rd.svc)]?'var(--yellow)':'var(--muted)'}">${(window._favs||{})['svc_'+favSvcId(rd.svc)]?'<i class="fa-solid fa-star"></i>':'<i class="fa-regular fa-star"></i>'}</button>
+        <button class="icon-btn" onclick="shareView()" title="Share a Link to This Service" aria-label="Share a Link to This Service"><i class="fa-solid fa-share-nodes"></i></button>
+        <button class="icon-btn" id="svc-fav-btn-${rd.svc}" onclick="addSvcFavFromRoute('${rd.svc}')" title="Save This Service" aria-label="Save This Service" style="color:${(window._favs||{})['svc_'+favSvcId(rd.svc)]?'var(--yellow)':'var(--muted)'}">${(window._favs||{})['svc_'+favSvcId(rd.svc)]?'<i class="fa-solid fa-star"></i>':'<i class="fa-regular fa-star"></i>'}</button>
       </div>
     <div class="dir-toggle${rd.directions.length === 1 ? ' single' : ''}">`;
 
@@ -253,8 +253,8 @@ function renderRoute(rd, allStops) {
 
   html += `</div>`; // close dir-toggle
   html += `<div class="route-tools">
-      <button class="secondary-btn" id="journey-details-btn" onclick="toggleJourneyDetails()" aria-expanded="false"><i class="fa-solid fa-sun"></i> Where to sit</button>
-      ${freqs.length || hours ? `<button class="secondary-btn" onclick="const f=document.getElementById('route-freq');f.hidden=!f.hidden;this.setAttribute('aria-expanded',!f.hidden)" aria-expanded="false"><i class="fa-regular fa-clock"></i> ${freqs.length ? 'How often' : 'Hours'}</button>` : ''}
+      <button class="secondary-btn" id="journey-details-btn" onclick="toggleJourneyDetails()" aria-expanded="false"><i class="fa-solid fa-sun"></i> Where to Sit</button>
+      ${freqs.length || hours ? `<button class="secondary-btn" onclick="const f=document.getElementById('route-freq');f.hidden=!f.hidden;this.setAttribute('aria-expanded',!f.hidden)" aria-expanded="false"><i class="fa-regular fa-clock"></i> ${freqs.length ? 'How Often' : 'Hours'}</button>` : ''}
       ${isNtuSvc ? ntuLiveButton(rd.svc) : isNusSvc ? nusLiveButton(rd.svc) : ''}
     </div>
     <dl class="route-freq" id="route-freq" hidden>${freqs.map(([when, f]) => `<div><dt>${when}</dt><dd>${f}</dd></div>`).join('')}${hours ? `<div><dt>Runs</dt><dd>${escapeHtml(hours)}</dd></div>` : ''}</dl>
@@ -303,7 +303,7 @@ function renderRoute(rd, allStops) {
                 /Marina Bay Cruise Ctr/i.test(name) ? ' <i class="fa-solid fa-ship"></i>' : ''}</div>
               <div class="route-stop-code">${displayCode}${road ? `<span>${road}</span>` : ''}</div>
             </div>
-            ${alerts.length ? `<button class="route-warn-btn icon-btn" onclick="event.stopPropagation();openTrainAlertModal()" title="Train disruption on ${alerts.map(a => a.Line).join(', ')}" style="color:#FF3333"><i class="fa-solid fa-triangle-exclamation"></i></button>` : ''}
+            ${alerts.length ? `<button class="route-warn-btn icon-btn" onclick="event.stopPropagation();openTrainAlertModal()" title="Train Disruption on ${alerts.map(a => a.Line).join(', ')}" style="color:#FF3333"><i class="fa-solid fa-triangle-exclamation"></i></button>` : ''}
             ${dist ? `<span class="route-dist">${dist}</span>` : ''}
             <i class="rs-chevron fa-solid fa-chevron-down"></i>
           </div>
@@ -313,7 +313,7 @@ function renderRoute(rd, allStops) {
                 ${s.BusStopCode ? actionButton('fa-sign-hanging', 'Stop', `quickLoad('${s.BusStopCode}')`)
                   + actionButton('fa-location-dot', 'Map', `viewStopOnMap('${s.BusStopCode}','${esc(name)}','${esc(road)}','${esc(rd.svc)}')`)
                   + favActionButton('stop_' + s.BusStopCode, 'Save', `addStopFav('${s.BusStopCode}','${esc(name)}','${esc(road)}')`) : ''}
-                ${timingRows ? actionButton('fa-regular fa-clock', 'First / last', `toggleRouteTiming('rtp-${stopKey}-${i}', this)`) : ''}
+                ${timingRows ? actionButton('fa-regular fa-clock', 'First / Last', `toggleRouteTiming('rtp-${stopKey}-${i}', this)`) : ''}
                 ${timingRows || s._pbsStop ? actionButton('fa-rotate-right', 'Refresh', `loadArrivalsInRoute('${stopKey}', '${s.StopSequence}')`) : ''}
               </div>
               ${timingRows ? `<div class="rs-timing-panel" id="rtp-${stopKey}-${i}" style="display:none">${timingRows}</div>` : ''}
@@ -341,17 +341,17 @@ function renderRoute(rd, allStops) {
         <div class="plan-trip-wrap">
           <div style="display:flex;gap:10px">
             <div class="plan-stop-group" style="flex:1;min-width:0">
-              <div class="plan-stop-label"><i class="fa-solid fa-circle-dot" style="color:var(--green)"></i> Board at</div>
+              <div class="plan-stop-label"><i class="fa-solid fa-circle-dot" style="color:var(--green)"></i> Board At</div>
               <div class="plan-stop-input-wrap">
-                <input class="plan-stop-input" id="plan-board-input" placeholder="Search stop name…" oninput="filterPlanStops('board');updatePlanClearBtn('board')" onfocus="openPlanDrop('board')" onblur="closePlanDropDelay('board')" autocomplete="off"/>
+                <input class="plan-stop-input" id="plan-board-input" placeholder="Search Stop Name…" oninput="filterPlanStops('board');updatePlanClearBtn('board')" onfocus="openPlanDrop('board')" onblur="closePlanDropDelay('board')" autocomplete="off"/>
                 <button class="plan-stop-clear" id="plan-board-clear" onmousedown="event.preventDefault();clearPlanStop('board')"><i class="fa-solid fa-xmark" style="color:#fff"></i></button>
                 <div class="plan-stop-dropdown" id="plan-board-drop"></div>
               </div>
             </div>
             <div class="plan-stop-group" style="flex:1;min-width:0">
-              <div class="plan-stop-label"><i class="fa-solid fa-circle-dot" style="color:var(--red)"></i> Alight at</div>
+              <div class="plan-stop-label"><i class="fa-solid fa-circle-dot" style="color:var(--red)"></i> Alight At</div>
               <div class="plan-stop-input-wrap">
-                <input class="plan-stop-input" id="plan-alight-input" placeholder="Search stop name…" oninput="filterPlanStops('alight');updatePlanClearBtn('alight')" onfocus="openPlanDrop('alight')" onblur="closePlanDropDelay('alight')" autocomplete="off"/>
+                <input class="plan-stop-input" id="plan-alight-input" placeholder="Search Stop Name…" oninput="filterPlanStops('alight');updatePlanClearBtn('alight')" onfocus="openPlanDrop('alight')" onblur="closePlanDropDelay('alight')" autocomplete="off"/>
                 <button class="plan-stop-clear" id="plan-alight-clear" onmousedown="event.preventDefault();clearPlanStop('alight')"><i class="fa-solid fa-xmark" style="color:#fff"></i></button>
                 <div class="plan-stop-dropdown" id="plan-alight-drop"></div>
               </div>
@@ -556,7 +556,7 @@ function renderPlanTripResult(analysis, sliced, boardIdx, alightIdx) {
               <div style="width:80px;height:4px;border-radius:2px;flex-shrink:0;background:linear-gradient(to right,#4A6090,#FFD000,#FF8800,#FF3333)"></div>
             </div>
             <div style="display:flex;justify-content:space-between;width:80px;margin-top:2px">
-              <span class="map-legend-item-label">No sun</span>
+              <span class="map-legend-item-label">No Sun</span>
               <span class="map-legend-item-label">Strong</span>
             </div>
           </div>
@@ -565,10 +565,10 @@ function renderPlanTripResult(analysis, sliced, boardIdx, alightIdx) {
       <div class="trip-rec-row">
         <div class="trip-rec-emoji">${emoji}</div>
         <div>
-          <div class="trip-rec-side${isSunny?' sunny':''}">${noSun ? 'Any seat is fine' : `Sit on the <strong>${recSide.toUpperCase()} side</strong>`}</div>
+          <div class="trip-rec-side${isSunny?' sunny':''}">${noSun ? 'Any Seat Is Fine' : `Sit on the <strong>${recSide.toUpperCase()} Side</strong>`}</div>
           <div class="trip-rec-detail">
             ${noSun ? 'No direct sun expected — sit anywhere you like.' : `Sun hits the ${sunSide} windows ${intensity}`}<br>
-            ~${totalMins} min · ${sliced.length - 1} stops
+            ~${totalMins} min · ${sliced.length - 1} Stops
           </div>
         </div>
       </div>

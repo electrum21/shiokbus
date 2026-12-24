@@ -6,7 +6,7 @@ let planFromHighlight = -1, planToHighlight = -1;
 function showPlanNearMe(which) {
   const resultsId = which === 'from' ? 'planFromResults' : 'planToResults';
   const el = document.getElementById(resultsId);
-  el.innerHTML = `<div class="plan-near-me-item" id="plan-near-me-${which}"><i class="fa-solid fa-location-dot"></i> Near me</div>`;
+  el.innerHTML = `<div class="plan-near-me-item" id="plan-near-me-${which}"><i class="fa-solid fa-location-dot"></i> Near Me</div>`;
   el.style.display = 'block';
   document.getElementById(`plan-near-me-${which}`)?.addEventListener('mousedown', e => {
     e.preventDefault();
@@ -128,7 +128,7 @@ async function doPlanSearch() {
   if (!fromStop || !toStop) { toast('<i class="fa-solid fa-triangle-exclamation"></i> Stop coordinates not found. Try again shortly.'); return; }
   const req = ++_planReq;
   const resultsEl = document.getElementById('plan-results');
-  resultsEl.innerHTML = `<div class="loading-state"><div class="bus-loader"><i class="fa-solid fa-bus"></i></div><div class="loading-txt">Finding routes…</div></div>`;
+  resultsEl.innerHTML = `<div class="loading-state"><div class="bus-loader"><i class="fa-solid fa-bus"></i></div><div class="loading-txt">Finding Routes…</div></div>`;
   try {
     const onemapParams = `start=${fromStop.Latitude},${fromStop.Longitude}&end=${toStop.Latitude},${toStop.Longitude}&routeType=pt&date=${getTodayStr()}&time=${getTimeStr()}&mode=TRANSIT&maxWalkDistance=500&numItineraries=3`;
     const url = `${PROXY_URL}?endpoint=onemap&${onemapParams}`;

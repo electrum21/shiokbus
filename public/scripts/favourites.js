@@ -269,7 +269,7 @@ function addPlanFav() {
     if (!btn) return;
     const nowSaved = !isSaved;
     btn.style.color = nowSaved ? 'var(--yellow)' : 'var(--muted)';
-    btn.innerHTML = nowSaved ? '<i class="fa-solid fa-star"></i> Saved' : '<i class="fa-regular fa-star"></i> Save route';
+    btn.innerHTML = nowSaved ? '<i class="fa-solid fa-star"></i> Saved' : '<i class="fa-regular fa-star"></i> Save Route';
   });
 }
 
@@ -527,7 +527,7 @@ function closeSignOutModal() {
 async function confirmSignOut() {
   closeSignOutModal();
   await window._fbSignOut(window._fbAuth);
-  toast('Signed out');
+  toast('Signed Out');
 }
 
 function closeFavModal() {

@@ -25,9 +25,9 @@ async function renderPlanResults(itineraries) {
   const planFavKey = 'plan_' + (planFromCode||'') + '_' + (planToCode||'');
   const isSaved = !!(window._favs && window._favs[planFavKey]);
   let html = `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px">
-    <div class="results-label" style="flex-shrink:0">${itineraries.length} route${itineraries.length>1?'s':''} found</div>
+    <div class="results-label" style="flex-shrink:0">${itineraries.length} Route${itineraries.length>1?'s':''} Found</div>
     <button onclick="addPlanFav()" id="plan-fav-btn" style="background:none;border:1.5px solid var(--card-border);border-radius:20px;padding:4px 12px;font-size:12px;cursor:pointer;color:${isSaved?'var(--yellow)':'var(--muted)'};font-family:'LTAIdentity',sans-serif;font-weight:700;letter-spacing:.5px;transition:all .2s;white-space:nowrap;flex-shrink:0">
-      ${isSaved ? '<i class="fa-solid fa-star"></i> Saved' : '<i class="fa-regular fa-star"></i> Save route'}
+      ${isSaved ? '<i class="fa-solid fa-star"></i> Saved' : '<i class="fa-regular fa-star"></i> Save Route'}
     </button>
   </div>`;
   itineraries.forEach((itin, idx) => {
@@ -54,7 +54,7 @@ async function renderPlanResults(itineraries) {
               ${sunHtml}
             </div>
             <div class="plan-leg-stops" style="padding-left:24px"><span class="plan-stop-link" data-stop-name="${escapeHtml(leg.from?.name)}">${escapeHtml(leg.from?.name)}</span> → <span class="plan-stop-link" data-stop-name="${escapeHtml(leg.to?.name)}">${escapeHtml(leg.to?.name)}</span></div>
-            <div id="${arrivalId}" style="padding-left:24px;margin-top:5px;font-size:12px;color:var(--muted)"><i class="fa-solid fa-spinner fa-spin"></i> Fetching arrival…</div>
+            <div id="${arrivalId}" style="padding-left:24px;margin-top:5px;font-size:12px;color:var(--muted)"><i class="fa-solid fa-spinner fa-spin"></i> Fetching Arrival…</div>
           </div>`;
       } else if (leg.mode === 'SUBWAY' || leg.mode === 'TRAM') {
         const code = leg.routeShortName || leg.route || '?';
@@ -126,7 +126,7 @@ async function renderPlanResults(itineraries) {
       });
     });
     const itinWarnHtml = itinAlerts.size
-      ? `<button onclick="event.stopPropagation();openTrainAlertModal()" title="Train disruption: ${[...itinAlerts.keys()].join(', ')}" style="background:none;border:none;color:#FF3333;cursor:pointer;font-size:18px;padding:0;line-height:1;flex-shrink:0"><i class="fa-solid fa-triangle-exclamation"></i></button>`
+      ? `<button onclick="event.stopPropagation();openTrainAlertModal()" title="Train Disruption: ${[...itinAlerts.keys()].join(', ')}" style="background:none;border:none;color:#FF3333;cursor:pointer;font-size:18px;padding:0;line-height:1;flex-shrink:0"><i class="fa-solid fa-triangle-exclamation"></i></button>`
       : '';
 
     html += `
@@ -166,7 +166,7 @@ async function renderPlanResults(itineraries) {
           if (!el) return;
           const match = data.Services?.find(s => s.ServiceNo === svc);
           if (!match || !match.NextBus?.EstimatedArrival) {
-            el.innerHTML = '<span style="font-size:11px;color:var(--muted)"><i class="fa-solid fa-triangle-exclamation"></i> No data</span>';
+            el.innerHTML = '<span style="font-size:11px;color:var(--muted)"><i class="fa-solid fa-triangle-exclamation"></i> No Data</span>';
             return;
           }
           const nb1 = match.NextBus, nb2 = match.NextBus2, nb3 = match.NextBus3;
@@ -210,12 +210,12 @@ function getPlanSunPill(leg) {
   if (!fromLat || !toLat) return '';
   const bear = bearingBetween(fromLat, fromLng, toLat, toLng);
   const sun = getSunAtTime(new Date());
-  if (sun.alt < 3) return `<div class="plan-sun-pill" style="background:#1E3560;color:var(--muted)"><i class="fa-solid fa-glasses"></i> Any seat</div>`;
+  if (sun.alt < 3) return `<div class="plan-sun-pill" style="background:#1E3560;color:var(--muted)"><i class="fa-solid fa-glasses"></i> Any Seat</div>`;
   const rel = (sun.az - bear + 360) % 360;
   const perp = Math.abs(Math.sin(rel*Math.PI/180));
   const altF = Math.sin(Math.abs(sun.alt)*Math.PI/180);
   const score = perp * altF;
-  if (score < 0.1) return `<div class="plan-sun-pill" style="background:#1E3560;color:var(--muted)"><i class="fa-solid fa-glasses"></i> Any seat</div>`;
+  if (score < 0.1) return `<div class="plan-sun-pill" style="background:#1E3560;color:var(--muted)"><i class="fa-solid fa-glasses"></i> Any Seat</div>`;
   const recSide = rel < 180 ? 'left' : 'right';
-  return `<div class="plan-sun-pill"><i class="fa-solid fa-sun"></i> Sit ${recSide}</div>`;
+  return `<div class="plan-sun-pill"><i class="fa-solid fa-sun"></i> Sit ${recSide === 'left' ? 'Left' : 'Right'}</div>`;
 }

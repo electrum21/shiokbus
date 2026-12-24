@@ -106,7 +106,7 @@ function setAlertBanner(enabled) {
   if (!enabled) document.getElementById('train-alert-banner')?.classList.remove('visible');
   else updateTrainAlertBanner();
   renderSettingsAlerts();
-  toast(enabled ? '<i class="fa-solid fa-bell"></i> Train alerts enabled' : '<i class="fa-solid fa-bell-slash"></i> Train alerts disabled');
+  toast(enabled ? '<i class="fa-solid fa-bell"></i> Train Alerts Enabled' : '<i class="fa-solid fa-bell-slash"></i> Train Alerts Disabled');
 }
 
 function updateTrainAlertBanner() {
@@ -154,8 +154,8 @@ function renderInlineAlert(alert) {
       <div class="tai-title"><span class="tai-pill" style="background:${color}">${escapeHtml(alert.Line)}</span> Service Disruption</div>
       ${direction ? `<div class="tai-detail"><b>Direction:</b> ${direction}</div>` : ''}
       ${stations ? `<div class="tai-detail"><b>Affected:</b> ${formatStationList(stations)}</div>` : ''}
-      ${freebus ? `<div class="tai-detail"><b>Free bus:</b> ${formatStationList(freebus)}</div>` : ''}
-      ${shuttle ? `<div class="tai-detail"><b>Free shuttle:</b> ${formatStationList(shuttle)}</div>` : ''}
+      ${freebus ? `<div class="tai-detail"><b>Free Bus:</b> ${formatStationList(freebus)}</div>` : ''}
+      ${shuttle ? `<div class="tai-detail"><b>Free Shuttle:</b> ${formatStationList(shuttle)}</div>` : ''}
       ${msg ? `<div class="tai-detail" style="margin-top:4px">${msg}${date ? ` <span style="opacity:.6">(${date})</span>` : ''}</div>` : ''}
     </div>
   </div>`;
@@ -176,9 +176,9 @@ function openTrainAlertModal() {
       return `<div class="tam-alert">
         <div class="tam-alert-line"><span style="background:${color};padding:2px 8px;border-radius:4px;color:#fff;font-size:12px">${escapeHtml(a.Line)}</span> Service Disruption</div>
         ${a.Direction ? `<div class="tam-alert-row">Direction: <span>${escapeHtml(a.Direction)}</span></div>` : ''}
-        ${a.Stations ? `<div class="tam-alert-row">Affected stations: <span>${formatStationList(a.Stations)}</span></div>` : ''}
-        ${a.FreePublicBus ? `<div class="tam-alert-row"><i class="fa-solid fa-bus"></i> Free bus at: <span>${formatStationList(a.FreePublicBus)}</span></div>` : ''}
-        ${a.FreeMRTShuttle ? `<div class="tam-alert-row"><i class="fa-solid fa-train-subway"></i> Free shuttle at: <span>${formatStationList(a.FreeMRTShuttle)}</span></div>` : ''}
+        ${a.Stations ? `<div class="tam-alert-row">Affected Stations: <span>${formatStationList(a.Stations)}</span></div>` : ''}
+        ${a.FreePublicBus ? `<div class="tam-alert-row"><i class="fa-solid fa-bus"></i> Free Bus At: <span>${formatStationList(a.FreePublicBus)}</span></div>` : ''}
+        ${a.FreeMRTShuttle ? `<div class="tam-alert-row"><i class="fa-solid fa-train-subway"></i> Free Shuttle At: <span>${formatStationList(a.FreeMRTShuttle)}</span></div>` : ''}
         ${msg ? `<div class="tam-alert-msg">${msg}${date ? `<br><span style="opacity:.5;font-size:10px">${date}</span>` : ''}</div>` : ''}
       </div>`;
     }).join('');

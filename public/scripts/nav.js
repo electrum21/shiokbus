@@ -95,7 +95,7 @@ async function shareView() {
   try {
     if (navigator.share) { await navigator.share({ title: document.title, url }); return; }
     await navigator.clipboard.writeText(url);
-    toast('<i class="fa-solid fa-check"></i> Link copied');
+    toast('<i class="fa-solid fa-check"></i> Link Copied');
   } catch(e) {
     if (e.name !== 'AbortError') { logError('sharing link', e); toast('Could not share. Copy the address from your browser instead.'); }
   }
