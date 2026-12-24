@@ -152,27 +152,28 @@ body.light #alert-bar { background: #F5B82E; }
 .refresh-btn, body.light .refresh-btn { min-height: 44px; padding: 0 0 0 4px; border: 0; background: none; color: var(--green); font-size: 14px; }
 
 .bus-card, body.light .bus-card, .bus-card:hover, body.light .bus-card:hover { margin: 0; border: 0; border-bottom: 1px solid var(--card-border); border-radius: 0; background: none; box-shadow: none; transform: none; animation: none; overflow: visible; }
-.card-top { display: flex; align-items: center; gap: 10px; min-height: 68px; padding: 7px 0; }
-.bus-num-col { display: flex; flex-direction: column; justify-content: center; gap: 4px; width: 124px !important; min-width: 124px !important; max-width: 124px !important; min-height: 58px; padding: 7px 5px !important; border: 0; border-radius: 10px; font-family: inherit; color: #fff; cursor: pointer; }
+.card-top { display: flex; align-items: center; gap: 8px; min-height: 68px; padding: 6px 0; }
+.bus-num-col { display: flex; flex-direction: column; justify-content: center; gap: 3px; width: 108px !important; min-width: 108px !important; max-width: 108px !important; min-height: 48px; padding: 5px 4px !important; border: 0; border-radius: 8px; font-family: inherit; color: #fff; cursor: pointer; }
 .bus-num-col::before, .bus-num-col::after { display: none; }
-.bus-num { font-size: 22px !important; line-height: 1; letter-spacing: 0; }
-.bus-num.long { font-size: 15px !important; }
+.bus-num { font-size: 18px !important; line-height: 1; letter-spacing: 0; }
+.bus-num.long { font-size: 14px !important; }
 /* One line each, cut with … if too long. `pre` keeps the line break between the two loops of a dual-loop service. */
 .bus-num-from, .bus-num-to, body.light .bus-num-from, body.light .bus-num-to {
-  display: block; width: 100%; max-width: none !important; margin: 0; overflow: hidden; font: 500 11px/1.2 var(--body) !important; letter-spacing: 0;
+  display: block; width: 100%; max-width: none !important; margin: 0; overflow: hidden; font: 500 10.5px/1.15 var(--body) !important; letter-spacing: 0;
   text-align: center; text-overflow: ellipsis; text-transform: none; white-space: pre; opacity: 1; color: #fff !important;
 }
 .bus-num-from:empty, .bus-num-to:empty { display: none; }
-.card-middle, body.light .card-middle { flex: 1; flex-direction: row; align-items: center; gap: 8px; min-width: 0; padding: 8px 0; border: 0; background: none; color: var(--white); font-family: inherit; text-align: left; cursor: pointer; }
+.card-middle, body.light .card-middle { flex: 1; flex-direction: row; align-items: center; gap: 4px; min-width: 0; padding: 4px 0; border: 0; background: none; color: var(--white); font-family: inherit; text-align: left; cursor: pointer; }
 .bus-note { grid-column: 1 / -1; text-align: center; font: 400 12px/1.3 var(--body); color: var(--muted); }
-.bus-times { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); row-gap: 4px; max-width: 230px; }
+.bus-times { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); row-gap: 4px; max-width: 260px; }
 .bus-time { text-align: center; white-space: nowrap; color: var(--muted); }
 .bus-time.first { color: var(--white); }
-.bus-time b { font-size: 16px; line-height: 24px; }
-.bus-time.first b { font-size: 24px; }
+.bus-time b { font-size: 20px; line-height: 28px; }
+.bus-time.first b { font-size: 28px; }
 .bus-time small { font: 500 11px var(--body); }
 .bus-time small { margin-left: 2px; }
-.bus-time svg { display: block; margin: 3px auto 0; }
+.bus-time svg { display: block; width: 36px; height: auto; margin: 3px auto 0; }
+.bus-time svg[viewBox^="0 0 52"] { width: 48px; } /* bendy buses are longer */
 .bus-time svg ~ small { display: block; margin: 2px 0 0; }
 .card-chevron { width: 14px; font-size: 11px; color: var(--muted); transition: transform .2s; }
 [aria-expanded=true] .card-chevron { transform: rotate(180deg); }
