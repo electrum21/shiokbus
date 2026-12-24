@@ -17,7 +17,7 @@
   --ink: #08101A;
   --card-bg: #0F1E3A;
   --card-border: #1E3560;
-  --muted: #6A85B0;
+  --muted: #7F98C0;
 }
 
 footer {
@@ -41,7 +41,7 @@ footer a:hover {
 body.light {
   --card-bg: #F4F6FA;
   --card-border: #D8DEF0;
-  --muted: #6A7A9A;
+  --muted: #55658A;
   --white: #08101A;
   --ink: #FFFEF5;
   --green: #007A40;
@@ -284,7 +284,7 @@ body.light .route-stop-code {
 
 
 body.light .route-seq {
-  color: #C8D4EE;
+  color: var(--muted);
 }
 
 body.light .dir-btn {
@@ -685,7 +685,7 @@ body.light .interchange-header {
   .bus-num-from,
   .bus-num-to {
     display: block !important;
-    font-size: 7px !important;
+    font-size: 9px !important;
     max-width: 88px !important;
   }
 
@@ -738,7 +738,7 @@ body.light .interchange-header {
   }
 
   .sun-toggle-btn {
-    font-size: 9px;
+    font-size: 10px;
     padding: 4px 5px;
     white-space: nowrap;
   }
@@ -857,7 +857,7 @@ body.light .interchange-header {
 
   .next-pill {
     width: 46px !important;
-    font-size: 9px !important;
+    font-size: 10px !important;
   }
 
   .card-middle {
@@ -869,7 +869,7 @@ body.light .interchange-header {
   }
 
   .sun-toggle-btn {
-    font-size: 8px;
+    font-size: 9.5px;
     padding: 3px 4px;
   }
 
@@ -1355,7 +1355,7 @@ body.light .unified-name {
   font-family: 'LTAIdentity', sans-serif;
   font-weight: 800;
   font-size: 14px;
-  color: var(--card-border);
+  color: var(--muted);
   min-width: 22px;
 }
 
@@ -1494,7 +1494,7 @@ body.light .unified-name {
 }
 
 .rs-dest-label {
-  font-size: 8px;
+  font-size: 9.5px;
   color: #FFFFFF;
   margin-top: 1px;
   white-space: nowrap;
@@ -1587,7 +1587,7 @@ body.light .unified-name {
 }
 
 .rs-timing-head {
-  font-size: 9px;
+  font-size: 10px;
   text-transform: uppercase;
   letter-spacing: 1px;
   color: var(--muted);
@@ -1649,7 +1649,7 @@ body.light .unified-name {
 }
 
 .rs-loop-label {
-  font-size: 9px;
+  font-size: 10px;
   color: #FFFFFF;
   margin-top: 2px;
   white-space: nowrap;
@@ -1753,7 +1753,7 @@ body.light .unified-name {
 }
 
 .rsp-strip-label {
-  font-size: 9px;
+  font-size: 10px;
   color: var(--muted);
   text-transform: uppercase;
   letter-spacing: 1px;
@@ -2020,7 +2020,7 @@ body.light .plan-stop-clear {
 }
 
 .svc-freq-pill-label {
-  font-size: 9px;
+  font-size: 10px;
   color: var(--muted);
   text-transform: uppercase;
   letter-spacing: .8px;
@@ -2663,7 +2663,7 @@ body.light .svc-browse-item:hover {
 }
 
 .bus-num-from {
-  font-size: 9px;
+  font-size: 10px;
   color: #FFFFFF;
   text-transform: uppercase;
   letter-spacing: .5px;
@@ -2677,7 +2677,7 @@ body.light .svc-browse-item:hover {
 }
 
 .bus-num-to {
-  font-size: 9px;
+  font-size: 10px;
   color: #FFFFFF;
   text-transform: uppercase;
   letter-spacing: .5px;
@@ -2927,7 +2927,7 @@ body.light .svc-browse-item:hover {
 }
 
 .leaflet-control-attribution {
-  font-size: 9px !important;
+  font-size: 10px !important;
   opacity: .7;
 }
 
@@ -3167,7 +3167,7 @@ body.light .stop-map-header button {
 }
 
 .fav-card-type {
-  font-size: 9px;
+  font-size: 10px;
   text-transform: uppercase;
   letter-spacing: 1.5px;
   color: var(--muted);
@@ -4288,4 +4288,20 @@ body.light .news-poster {
   font-size: 11px;
   font-weight: 600;
   color: var(--yellow);
+}
+
+/* Automatic refresh of arrivals */
+.refresh-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#arrivals-age {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+#results-stop.refreshed .bus-card {
+  animation: none;
 }

@@ -216,6 +216,7 @@ function renderRoute(rd, allStops) {
         ${opLabel ? `<span style="color:var(--muted);font-size:11px;flex-shrink:0">${opLabel}</span>` : ''}
         <div style="flex:1"></div>
         <button onclick="toggleJourneyDetails()" id="journey-details-btn" style="padding:4px 10px;border:1.5px solid var(--card-border);border-radius:8px;background:none;color:var(--muted);font-family:'LTAIdentity',sans-serif;font-weight:600;font-size:11px;cursor:pointer;letter-spacing:.5px;transition:all .2s;white-space:nowrap;flex-shrink:0"><i class="fa-solid fa-circle-info"></i> Where to sit? ›</button>
+        <button onclick="shareView()" title="Share a link to this service" aria-label="Share a link to this service" style="background:none;border:1.5px solid var(--card-border);border-radius:8px;padding:4px 10px;font-size:16px;cursor:pointer;line-height:1;flex-shrink:0;color:var(--muted)"><i class="fa-solid fa-share-nodes"></i></button>
         <button id="svc-fav-btn-${rd.svc}" onclick="addSvcFavFromRoute('${rd.svc}')" style="background:none;border:1.5px solid var(--card-border);border-radius:8px;padding:4px 10px;font-size:18px;cursor:pointer;line-height:1;transition:all .2s;flex-shrink:0;color:${(window._favs||{})['svc_'+favSvcId(rd.svc)]?'var(--yellow)':'var(--muted)'}" title="Favourite this service">${(window._favs||{})['svc_'+favSvcId(rd.svc)]?'<i class="fa-solid fa-star"></i>':'<i class="fa-regular fa-star"></i>'}</button>
       </div>
     </div>

@@ -342,7 +342,64 @@ function dualLoopVisitLabel(serviceNo, visitNumber) {
 // MRT disruption alerts for services on affected lines. This is the heaviest
 // render function in the app; it runs every time the user searches a stop or
 // hits Refresh.
+// Arrival times on screen are fetched again every 30 s while they can be seen.
+const ARRIVALS_REFRESH_MS = 30000;
+let _arrivalsAt = 0, _arrivalsTried = 0;
+
+function arrivalsTick() {
+  const el = document.getElementById('arrivals-age');
+  if (!el || document.hidden || !el.offsetParent) return;
+  if (Date.now() - Math.max(_arrivalsAt, _arrivalsTried) >= ARRIVALS_REFRESH_MS) refreshArrivals();
+  const s = Math.round((Date.now() - _arrivalsAt) / 1000);
+  el.textContent = s < 10 ? 'Updated just now' : s < 90 ? `Updated ${s - s % 5}s ago` : `Updated ${Math.round(s / 60)} min ago`;
+}
+
+// Updates the times in place: open panels, focus and scroll position stay, and nothing animates.
+// If it fails, the old times stay and their age keeps counting; only a tap on Refresh reports the problem.
+async function refreshArrivals(btn) {
+  const code = window._lastRenderCode, req = _stopReq;
+  _arrivalsTried = Date.now();
+  if (btn) { btn.disabled = true; btn.textContent = '↻ Refreshing…'; }
+  try {
+    const data = await fetchLTA(code);
+    if (req !== _stopReq || code !== window._lastRenderCode) return;
+    const box = document.getElementById('results-stop');
+    const open = {}, campus = {};
+    box.querySelectorAll('.bus-card[data-svc]').forEach(card => {
+      const timing = card.querySelector('.stop-timing-panel');
+      open[card.dataset.svc] = { sun: card.querySelector('.sun-panel').classList.contains('open'),
+        timing: timing.style.display === 'block' ? timing.innerHTML : null };
+    });
+    ['ntu-cards', 'nus-cards'].forEach(id => { campus[id] = document.getElementById(id)?.innerHTML; });
+    const focusable = () => [...box.querySelectorAll('button, [tabindex]')];
+    const focused = focusable().indexOf(document.activeElement);
+
+    render(code, data);
+    box.classList.add('refreshed');
+    box.querySelectorAll('.bus-card[data-svc]').forEach(card => {
+      const was = open[card.dataset.svc];
+      if (was?.sun) card.querySelector('.sun-panel').classList.add('open');
+      if (was?.timing) {
+        const timing = card.querySelector('.stop-timing-panel');
+        timing.style.display = 'block';
+        timing.querySelector('.stop-timing-inner').innerHTML = new DOMParser().parseFromString(was.timing, 'text/html').querySelector('.stop-timing-inner').innerHTML;
+      }
+    });
+    // Campus times arrive a moment later: show the previous ones until then
+    for (const id in campus) { const el = document.getElementById(id); if (el && campus[id]) el.innerHTML = campus[id]; }
+    updateFavButtons();
+    if (focused >= 0) focusable()[focused]?.focus({ preventScroll: true });
+  } catch(e) {
+    logError('refreshing arrivals', e);
+    if (btn) toast('<i class="fa-solid fa-triangle-exclamation"></i> ' + escapeHtml(e.message));
+  } finally {
+    if (btn?.isConnected) { btn.disabled = false; btn.textContent = '↻ Refresh'; }
+  }
+}
+
 function render(code, data) {
+  _arrivalsAt = Date.now();
+  document.getElementById('results-stop').classList.remove('refreshed');
   window._lastRenderCode = code;
   const svcs = data.Services || [];
   const stopInfo = stopByCode(code);
@@ -362,6 +419,7 @@ function render(code, data) {
       <div style="min-width:0;flex:1">
         <div style="display:flex;align-items:center;gap:8px">
           <div class="stop-title" id="stop-title-${code}" style="flex:1;min-width:0">${stopLabel(name, true)}</div>
+          <button class="view-btn" title="Share a link to this stop" aria-label="Share a link to this stop" onclick="shareView()" style="font-size:16px;color:var(--muted)"><i class="fa-solid fa-share-nodes"></i></button>
           <button class="view-btn" title="View on map" onclick="viewStopOnMap('${code}')" style="font-size:18px;color:var(--muted)"><i class="fa-solid fa-location-dot"></i></button>
           <button class="fav-btn" data-key="stop_${code}" title="Favourite this stop" onclick="addStopFav('${code}','${name.replace(/'/g,'')}','${(road||'').replace(/'/g,'')}')\" style="font-size:20px;color:${(window._favs||{})['stop_'+code]?'var(--yellow)':'var(--muted)'}\">${(window._favs||{})['stop_'+code]?'<i class="fa-solid fa-star"></i>':'<i class="fa-regular fa-star"></i>'}</button>
         </div>
@@ -372,7 +430,8 @@ function render(code, data) {
     <div class="news-slot" data-news-stop="${code}"></div>
     <div class="refresh-row">
       <div class="results-label">${svcs.length} services</div>
-      <button class="refresh-btn" onclick="doSearch()">↻ Refresh</button>
+      <div class="refresh-group"><span id="arrivals-age">Updated just now</span>
+      <button class="refresh-btn" onclick="refreshArrivals(this)">↻ Refresh</button></div>
     </div>`;
 
   svcs.forEach((s,i) => {
@@ -435,7 +494,7 @@ function render(code, data) {
       }
     }
     html += `
-    <div class="bus-card" data-stop-code="${code}" style="animation-delay:${i*.09}s">
+    <div class="bus-card" data-stop-code="${code}" data-svc="${s.ServiceNo}" style="animation-delay:${i*.09}s">
       <div class="card-top">
         <div class="bus-num-col ${opCls}" onclick="goToService('${s.ServiceNo}', '${code}')" style="position:relative">
 

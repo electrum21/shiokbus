@@ -203,6 +203,7 @@ function switchTab(tab) {
   closeUnified();
   if (window.map3d) window.map3d.onTab(tab);
   else if (tab === 'map') loadMap3d();
+  syncUrl();
 }
 
 // map3d.js is only needed on the Map tab, so it is fetched the first time that tab is opened.
@@ -340,6 +341,7 @@ function onServiceInput() {
   const results = document.getElementById('results-service');
   if (results.innerHTML) {
     _svcReq++;
+    _shownSvc = null; // the address keeps the old service until a new one is chosen, so Back returns to it
     results.innerHTML = '';
     setServiceBrowseVisible(true);
   }
@@ -370,7 +372,8 @@ async function doSearch() {
   const code = (lastStopCode && raw !== digits) ? lastStopCode : digits;
   if (!code) return;
   const req = ++_stopReq;
-  lastStopCode = code;
+  lastStopCode = _shownStop = code;
+  syncUrl();
   closeUnified();
   document.getElementById('quickChips').style.display = 'none';
   document.getElementById('results-stop').style.display = 'block';
@@ -446,6 +449,8 @@ async function doServiceSearch() {
   const svc = document.getElementById('serviceInput').value.trim().toUpperCase().replace(/^(\d+)E$/, '$1e');
   if (!svc) return false;
   const req = ++_svcReq;
+  _shownSvc = svc;
+  syncUrl();
   if (EXCLUDED_SERVICES.has(svc.replace(/^0+/, '').toUpperCase())) {
     setServiceBrowseVisible(false);
     document.getElementById('results-service').style.display = 'block';

@@ -65,7 +65,8 @@ function selectUnifiedStop(i) {
   if (!s) return;
   const req = ++_stopReq;
   document.getElementById('stopInput').value = s.Description;
-  lastStopCode = s.BusStopCode;
+  lastStopCode = _shownStop = s.BusStopCode;
+  syncUrl();
   closeUnified();
   document.getElementById('quickChips').style.display = 'none';
   document.getElementById('nearbySection').style.display = 'none';
@@ -96,7 +97,8 @@ function closeUnified() {
 function clearStopSearch() {
   _stopReq++;
   document.getElementById('stopInput').value = '';
-  lastStopCode = null;
+  lastStopCode = _shownStop = null;
+  syncUrl();
   closeUnified();
   document.getElementById('results-stop').innerHTML = '';
   document.getElementById('quickChips').style.display = 'block';
@@ -105,6 +107,8 @@ function clearStopSearch() {
 
 function clearServiceSearch() {
   _svcReq++;
+  _shownSvc = null;
+  syncUrl();
   document.getElementById('serviceInput').value = '';
   document.getElementById('results-service').innerHTML = '';
   setServiceBrowseVisible(true);

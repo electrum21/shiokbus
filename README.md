@@ -363,6 +363,7 @@ shiokbus/
 │       ├── ntu.js              # NTU shuttle upstream: ETAs and bus positions
 │       ├── nus.js              # NUS shuttle upstream: ETAs and bus positions
 │       ├── mrt-map.js          # MRT network map overlay
+│       ├── nav.js              # Addresses (?stop=, ?service=, ?tab=), Back button, share links
 │       ├── core.js             # App state, startup, sun position
 │       ├── search.js           # Tabs, search history, service list and search
 │       ├── route.js            # Route view, sun seat analysis, trip map

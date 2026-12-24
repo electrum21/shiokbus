@@ -24,7 +24,8 @@ function loadApp({ now = '2026-12-23T12:00:00+08:00' } = {}) {
   const element = () => ({ style: {}, classList: { add: noop, remove: noop, toggle: noop, contains: () => false }, appendChild: noop, addEventListener: noop, remove: noop });
   const storage = () => ({ getItem: () => null, setItem: noop, removeItem: noop });
   const sandbox = {
-    console: { log: noop, warn: noop, error: noop }, Date: FakeDate, URLSearchParams,
+    console: { log: noop, warn: noop, error: noop }, Date: FakeDate, URLSearchParams, queueMicrotask,
+    location: { search: '', pathname: '/', origin: 'https://app.test' }, history: { pushState: noop, replaceState: noop },
     setTimeout: noop, clearTimeout: noop, setInterval: noop, clearInterval: noop, requestAnimationFrame: noop,
     fetch: () => Promise.reject(new Error('offline')),
     localStorage: storage(), sessionStorage: storage(), navigator: {},

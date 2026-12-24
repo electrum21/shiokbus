@@ -126,7 +126,8 @@ async function loadUiPreferences() {
     const allowedTabs = new Set(window._currentUser ? ['service', 'stop', 'plan', 'favs'] : ['service', 'stop', 'plan']);
     if (typeof data.defaultTab === 'string' && allowedTabs.has(data.defaultTab)) {
       try { localStorage.setItem('shiokbus_default_tab', data.defaultTab); } catch(e) { logError('saving default tab', e); }
-      if (currentTab !== 'news') switchTab(data.defaultTab); // stay put when signing in from the News page
+      // Signing in finishes a moment after the page opens: only move someone who is still on the start page
+      if (_viewUrl === '') { _homeTab = data.defaultTab; _syncReplace = true; switchTab(data.defaultTab); }
     }
 
     renderSettingsDefaultTab();

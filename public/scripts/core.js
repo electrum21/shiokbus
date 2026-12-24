@@ -58,7 +58,7 @@ window.addEventListener('DOMContentLoaded', () => {
   const stopsPreload = ALL_STOPS ? Promise.resolve(ALL_STOPS) : fetchAllStops().catch(e => logError('loading stops', e));
   Promise.resolve(svcPreload).then(() => { renderServiceBrowseList(); if (currentTab === 'news') renderNews(); }); // both use operator colours
   Promise.resolve(stopsPreload).then(() => renderServiceBrowseList());
-  fetchPBSServices().then(() => renderServiceBrowseList()).catch(e => logError('loading private services', e));
+  const pbsPreload = fetchPBSServices().then(() => renderServiceBrowseList()).catch(e => logError('loading private services', e));
   loadMrtData().then(() => {
     startTrainAlertPolling();
     // Re-render stop title pills if a stop is currently displayed
@@ -119,7 +119,8 @@ window.addEventListener('DOMContentLoaded', () => {
   let defaultTab = localStorage.getItem('shiokbus_default_tab') || 'service';
   if (!['service', 'stop', 'plan', 'favs'].includes(defaultTab)) defaultTab = 'service';
   renderSettingsAlerts();
-  switchTab(defaultTab);
+  startView(defaultTab, Promise.allSettled([svcPreload, stopsPreload, pbsPreload]));
+  setInterval(arrivalsTick, 5000);
   fetchRainForecast();
   loadNews();
   setInterval(fetchRainForecast, 5 * 60 * 1000);
@@ -132,6 +133,7 @@ document.addEventListener('visibilitychange', () => {
     window._sunInterval = null;
   } else if (!window._sunInterval) {
     calcSun();
+    arrivalsTick();
     if (Date.now() - _rainFetchedAt > 5 * 60 * 1000) fetchRainForecast();
     if (trainAlertsPollTimer && Date.now() - _trainAlertsFetchedAt > 2 * 60 * 1000) fetchTrainAlerts();
     loadNews(); // no-op unless the last load is over an hour old
