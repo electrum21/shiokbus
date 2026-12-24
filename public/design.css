@@ -212,9 +212,8 @@ body.light #alert-bar { background: #F5B82E; }
 .dir-btn, body.light .dir-btn { flex: 1; min-height: 44px; padding: 6px 8px; border: 0; border-radius: 9px; background: none; color: var(--muted); }
 .dir-btn.active, body.light .dir-btn.active { background: var(--fill); color: #fff; }
 .dir-btn-dest, body.light .dir-btn-dest { font-size: 14px; line-height: 1.2; color: inherit; }
-.dir-toggle:not(.single) .dir-btn.active * { color: #fff !important; }
-.dir-toggle.single { padding: 0; background: none; box-shadow: none; }
-.dir-toggle.single .dir-btn, body.light .dir-toggle.single .dir-btn { min-height: 0; padding: 0; background: none; color: var(--white); text-align: left; cursor: default; }
+.dir-btn.active * { color: #fff !important; }
+.dir-toggle.single .dir-btn { display: flex; flex-direction: column; justify-content: center; text-align: center; cursor: default; }
 .dir-btn-loop, body.light .dir-btn-loop { font: 400 12px var(--body); color: inherit; opacity: 1; }
 .route-tools { display: flex; flex-wrap: wrap; gap: 8px; }
 .route-freq { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; margin: 12px 0 0; }

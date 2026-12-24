@@ -251,9 +251,12 @@ function loopInfo(serviceNo) {
   if (LOOP_SVC_MIDPOINTS[serviceNo]) return LOOP_SVC_MIDPOINTS[serviceNo];
   const svc = ALL_SERVICES?.[serviceNo + '-1'];
   if (!svc?.LoopDesc || ALL_SERVICES[serviceNo + '-2'] || svc._isPrivate) return null;
-  // Woodlands Int has two codes, so names are compared as well
-  const sameEnds = svc.OriginCode === svc.DestinationCode || stopName(svc.OriginCode) === stopName(svc.DestinationCode);
-  return sameEnds ? { loopDesc: svc.LoopDesc } : null;
+  return { loopDesc: svc.LoopDesc };
+}
+// Whether it ends where it starts. Woodlands Int has two codes, so names are compared as well. Some loops end at a stop
+// nearby instead, such as 18M: "Opp SBST Bedok Nth Depot" to "SBST Bedok Nth Depot".
+function endsAtStart(svc) {
+  return svc.OriginCode === svc.DestinationCode || stopName(svc.OriginCode) === stopName(svc.DestinationCode);
 }
 function loopMidSeq(stops, loopDesc) {
   const seqs = stops.map(s => s.StopSequence).sort((a, b) => a - b);
@@ -274,7 +277,7 @@ function getLoopDestLabel(serviceNo, currentStopCode) {
   const homeCode = svcData?.OriginCode;
   const homeName = (homeCode ? stopName(homeCode) : null) || loopLabel;
   const outbound = { from: homeName,  to: turnTo(loopLabel) };
-  const inbound  = { from: loopLabel, to: homeName  };
+  const inbound  = { from: loopLabel, to: (svcData && !endsAtStart(svcData) && stopName(svcData.DestinationCode)) || homeName };
 
   const loopStopCode = info.BusStopCode;
 
@@ -284,7 +287,7 @@ function getLoopDestLabel(serviceNo, currentStopCode) {
   }
 
   // At the interchange the buses listed are setting off, whichever of its codes the route starts or ends at
-  if (homeCode && (currentStopCode === homeCode || currentStopCode === svcData.DestinationCode)) return outbound;
+  if (homeCode && (currentStopCode === homeCode || (endsAtStart(svcData) && currentStopCode === svcData.DestinationCode))) return outbound;
 
   // Check static mid first (synchronous, no fetch needed)
   const cached = _loopSeqCache[serviceNo];

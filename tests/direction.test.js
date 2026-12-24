@@ -66,3 +66,16 @@ test('loops not in the turnaround list go out to the road LTA names, then home',
   assert.equal(label('5'), 'Woodlands Ave 7 > Woodlands Int');
   assert.equal(app.run(`loopInfo('14')`), null);
 });
+
+test('a loop that ends at a stop near its start goes home to that stop', async () => {
+  app.run(`
+    ALL_SERVICES['18M-1'] = { ServiceNo: '18M', OriginCode: '1', DestinationCode: '9', LoopDesc: 'Tampines St 96' };
+    ALL_STOPS = [['1', 'Opp Depot'], ['9', 'Depot'], ['4', 'D'], ['6', 'F']].map(([BusStopCode, Description]) => ({ BusStopCode, Description, RoadName: '' }));
+    fetchBusRoute = async () => ['1', '2', '3', '4', '5', '6', '9'].map((BusStopCode, i) => ({ BusStopCode, StopSequence: i + 1, Direction: 1 }));
+    getLoopDestLabel('18M', '4');
+  `);
+  await new Promise(r => setImmediate(r));
+  const label = stop => { const l = app.run(`getLoopDestLabel('18M', '${stop}')`); return `${l.from} > ${l.to}`; };
+  assert.equal(label('1'), 'Opp Depot > ↻ Tampines St 96');
+  assert.equal(label('6'), 'Tampines St 96 > Depot');
+});

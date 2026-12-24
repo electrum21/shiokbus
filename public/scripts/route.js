@@ -245,10 +245,12 @@ function renderRoute(rd, allStops) {
     } else {
       const loopLine = (isLoop && loopDesc) ? '<div class="dir-btn-loop">via ' + loopDesc + '</div>' : '';
       label = isLoop
-        ? '<div class="dir-btn-dest">' + dFirst + (dFirst === dLast ? ' ↻' : ' → ' + dLast) + '</div>' + loopLine
+        ? '<div class="dir-btn-dest">' + dFirst + (dFirst === dLast ? ' ↻' : (loopDesc ? ' ↻ ' : ' → ') + dLast) + '</div>' + loopLine
         : '<div class="dir-btn-dest">To ' + dLast + '</div>';
     }
-    html += '<button class="dir-btn' + (i===rd.currentDir?' active':'') + '" onclick="switchDir(' + i + ')">' + label + '</button>';
+    // One direction only: the same tab, always active, with nothing to switch to
+    html += isLoop ? '<div class="dir-btn active">' + label + '</div>'
+      : '<button class="dir-btn' + (i===rd.currentDir?' active':'') + '" onclick="switchDir(' + i + ')">' + label + '</button>';
   });
 
   html += `</div>`; // close dir-toggle
