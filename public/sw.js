@@ -1,6 +1,6 @@
 // Service worker: lets the site be installed, shows offline.html when there is no connection, and shows alerts.
 // It deliberately caches nothing else, so a new deploy always reaches people straight away.
-const CACHE = 'shiokbus-offline-1'; // change the number when offline.html changes
+const CACHE = 'shiokbus-offline-2'; // change the number when offline.html changes
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.add(new Request('/offline.html', { cache: 'reload' }))).then(() => self.skipWaiting()));

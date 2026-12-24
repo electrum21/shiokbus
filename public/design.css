@@ -269,14 +269,17 @@ body.light #alert-bar { background: #F5B82E; }
 .pin-times b { min-width: 68px; font-size: 22px; }
 .pin-times span { font: 400 14px var(--body); }
 .pin-row .bus-skip { width: 100%; margin: 0 0 10px; }
-.fav-grid { display: block; }
-.fav-card, .fav-card:hover { flex-direction: row; align-items: center; gap: 14px; min-height: 56px; padding: 4px 0; border: 0; border-bottom: 1px solid var(--card-border); border-radius: 0; background: none; transform: none; }
-.fav-card.dragging, .fav-card.long-press-ready, .fav-card.drag-over { background: var(--card-bg); box-shadow: none; border-color: var(--green); }
-.fav-card-text { flex: 1; min-width: 0; }
-.fav-card-name, body.light .fav-card-name { font-size: 16px; color: var(--white); }
-.fav-card-sub { font: 400 14px/1.35 var(--body); white-space: normal; }
-.fav-card-news { font: 500 13px/1.35 var(--body); }
-.fav-remove { position: static; opacity: 1; font-size: 15px; }
+.fav-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.fav-grid .fav-empty { grid-column: 1 / -1; }
+#favs-signed-in > .empty-note { margin-top: 14px; }
+.fav-card, body.light .fav-card { align-items: flex-start; gap: 8px; min-width: 0; min-height: 68px; padding: 12px; border: 1px solid var(--card-border); border-radius: 12px; background: var(--card-bg); }
+.fav-card:hover, body.light .fav-card:hover { transform: none; border-color: var(--green); }
+.fav-card.dragging, .fav-card.long-press-ready, .fav-card.drag-over { border-color: var(--green); box-shadow: 0 0 0 2px var(--green); }
+.fav-card-text { width: 100%; min-width: 0; }
+.fav-card-name, body.light .fav-card-name { padding-right: 26px; font-size: 16px; line-height: 1.25; color: var(--white); white-space: normal; overflow-wrap: break-word; }
+.fav-card-sub { margin-top: 2px; font: 400 13px/1.35 var(--body); white-space: normal; }
+.fav-card-news { margin-top: 4px; font: 500 12px/1.35 var(--body); }
+.fav-remove { position: absolute; top: 0; right: 0; width: 40px; height: 40px; opacity: 1; font-size: 14px; }
 
 /* ── News ── */
 .news-card { padding: 14px 16px; border: 0; border-radius: 14px; }

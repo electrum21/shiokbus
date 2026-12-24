@@ -79,7 +79,7 @@ function renderFavourites() {
 
   svcGrid.innerHTML = services.length ? services.map(renderCard).join('') : '<div class="fav-empty">Open a bus and tap its star to keep it here.</div>';
   const planGrid = document.getElementById('fav-grid-plans');
-  if (planGrid) planGrid.innerHTML = plans.length ? plans.map(renderCard).join('') : '<div class="fav-empty">Plan a trip and tap Save route to keep it here.</div>';
+  if (planGrid) planGrid.innerHTML = plans.length ? plans.map(renderCard).join('') : '<div class="fav-empty">Plan a trip and tap Save Route to keep it here.</div>';
   stopGrid.innerHTML = stops.length ? stops.map(renderCard).join('') : '<div class="fav-empty">Open a stop and tap its star to keep it here.</div>';
 
   // Wire up clicks and drag-reorder for each grid
