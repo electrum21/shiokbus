@@ -38,6 +38,7 @@ window._fbCollection = collection;
 onAuthStateChanged(auth, user => {
     currentUser = user;
     window._currentUser = user;
+    updateNewsUi(); // the News page opens or locks
     if (user) {
         const authBtn = document.getElementById('auth-btn');
         const img = document.createElement('img');
@@ -65,6 +66,7 @@ onAuthStateChanged(auth, user => {
             snap.forEach(d => { window._favs[d.id] = d.data(); });
             window.renderFavourites && window.renderFavourites();
             window.updateFavButtons && window.updateFavButtons();
+            if (currentTab === 'news') renderNews(); // favourites come first there
         }, e => logError('syncing favourites', e));
         });
     } else {

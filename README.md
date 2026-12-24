@@ -426,7 +426,7 @@ The News page combines two sources:
 - When: `dates` for single days (`["2026-12-24", "2026-12-31"]`), `from` + `to` for a period, `from` + `ongoing` for a temporary change with no end date yet (replace with `to` when it ends), or only `from` for a permanent change. `time` is optional text such as `6pm to last bus`
 - `stops` is optional. `change` is `skipped`, `removed`, `added` or `moved` (which also needs `to`, the new location). Add `services` to a stop if only some of the services are affected there
 
-Notices appear on service, stop and favourite cards from 14 days before a change. `npm test` checks the format.
+The News page is only shown to signed-in users. Notices appear on service and stop pages for everyone, and on favourite cards, from 14 days before a change. The lock is in the interface only: `news.json` is a public file, because the notices need it. `npm test` checks the format.
 
 ### Tests
 

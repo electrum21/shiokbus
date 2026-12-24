@@ -126,7 +126,7 @@ async function loadUiPreferences() {
     const allowedTabs = new Set(window._currentUser ? ['service', 'stop', 'plan', 'favs'] : ['service', 'stop', 'plan']);
     if (typeof data.defaultTab === 'string' && allowedTabs.has(data.defaultTab)) {
       try { localStorage.setItem('shiokbus_default_tab', data.defaultTab); } catch(e) { logError('saving default tab', e); }
-      switchTab(data.defaultTab);
+      if (currentTab !== 'news') switchTab(data.defaultTab); // stay put when signing in from the News page
     }
 
     renderSettingsDefaultTab();

@@ -1,4 +1,5 @@
-// news.js: Upcoming and recent bus changes (News page, and notices on service, stop and favourite cards).
+// news.js: Upcoming and recent bus changes. The News page needs a signed-in account; notices on service and stop
+// pages are for everyone.
 // ── NEWS ──
 // Two sources: assets/news.json, written by hand for changes announced in advance (format in the README), and
 // service-changes.json from the Worker, which compares LTA's route data every night and lists what changed.
@@ -180,10 +181,12 @@ function newsStopHere(n, code) {
 
 function newsNoticeHtml(n, detail) {
   const kind = NEWS_KINDS[n.kind];
-  return `<button class="news-notice" onclick="switchTab('news')">
-    <i class="fa-solid ${kind.icon}"></i>
-    <span><b>${escapeHtml(newsWhen(n))}</b> · ${escapeHtml(n.title)}${detail ? `<small>${escapeHtml(detail)}</small>` : ''}</span>
-  </button>`;
+  const body = `<i class="fa-solid ${kind.icon}"></i>
+    <span><b>${escapeHtml(newsWhen(n))}</b> · ${escapeHtml(n.title)}${detail ? `<small>${escapeHtml(detail)}</small>` : ''}</span>`;
+  // Only a link for people who can open the News page
+  return window._currentUser
+    ? `<button class="news-notice" onclick="switchTab('news')">${body}</button>`
+    : `<div class="news-notice">${body}</div>`;
 }
 
 // Service and stop pages contain empty slots, filled when they are drawn and again if the news arrives later.
@@ -230,6 +233,15 @@ function newsCardHtml(n) {
 function renderNews() {
   const box = document.getElementById('news-list');
   if (!box) return;
+  if (!window._currentUser) {
+    box.innerHTML = `<div class="news-locked">
+      <i class="fa-solid fa-lock"></i>
+      <h3>Sign in to see bus news</h3>
+      <p>See upcoming route changes, diversions and new services in one place, with the ones that affect your favourites first.</p>
+      <button class="settings-signin-btn" onclick="authAction()"><i class="fa-solid fa-user"></i> Sign in with Google</button>
+    </div>`;
+    return;
+  }
   if (!NEWS) {
     box.innerHTML = _newsLoading
       ? '<div class="fav-empty"><i class="fa-solid fa-spinner fa-spin"></i> Loading news…</div>'
@@ -255,8 +267,10 @@ function newsSeen() {
 function updateNewsBadge() {
   const badge = document.getElementById('news-badge');
   if (!badge) return;
+  const lock = document.getElementById('news-lock');
+  if (lock) lock.style.display = window._currentUser ? 'none' : '';
   const seen = newsSeen();
-  const unread = (NEWS || []).filter(n => newsIsNear(n) && !seen.has(n.id)).length;
+  const unread = !window._currentUser ? 0 : (NEWS || []).filter(n => newsIsNear(n) && !seen.has(n.id)).length;
   badge.textContent = unread > 9 ? '9+' : unread;
   badge.style.display = unread ? '' : 'none';
 }

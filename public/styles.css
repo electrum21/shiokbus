@@ -4214,6 +4214,25 @@ body.m3d-tab footer { padding-top: 12px; }
   color: var(--muted);
 }
 
+.news-locked {
+  max-width: 340px;
+  margin: 40px auto;
+  text-align: center;
+  color: var(--white);
+}
+
+.news-locked > i {
+  font-size: 28px;
+  color: var(--muted);
+}
+
+.news-locked p {
+  margin: 8px 0 16px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
 .news-notice {
   display: flex;
   align-items: flex-start;
@@ -4229,6 +4248,9 @@ body.m3d-tab footer { padding-top: 12px; }
   font-size: 13px;
   line-height: 1.45;
   text-align: left;
+}
+
+button.news-notice {
   cursor: pointer;
 }
 

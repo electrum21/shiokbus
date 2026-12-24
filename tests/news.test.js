@@ -81,3 +81,19 @@ test('favourites affected by a change are named', () => {
   assert.equal(app.run('newsFavLine({ type: "service", id: "14" })'), 'Diversion: Today, 6pm to last bus');
   assert.equal(app.run('newsFavLine({ type: "service", id: "2" })'), '');
 });
+
+test('the News page needs an account, the notices do not', () => {
+  const app = load('2026-12-24T12:00:00+08:00');
+  app.run(`var out = {}; document.getElementById = id => (out[id] ||= { style: {} }); renderNews(); updateNewsBadge();`);
+  assert.match(app.run('out["news-list"].innerHTML'), /Sign in with Google/);
+  assert.doesNotMatch(app.run('out["news-list"].innerHTML'), /news-card/);
+  assert.equal(app.run('out["news-badge"].style.display'), 'none');
+  assert.equal(app.run('newsForService("14").length'), 1);
+  assert.match(app.run('newsNoticeHtml(NEWS[0], "")'), /^<div/);
+
+  app.run(`window._currentUser = { uid: 'u' }; updateNewsBadge();`);
+  assert.equal(app.run('out["news-badge"].textContent'), 4);
+  app.run('renderNews()');
+  assert.match(app.run('out["news-list"].innerHTML'), /news-card/);
+  assert.match(app.run('newsNoticeHtml(NEWS[0], "")'), /^<button/);
+});
