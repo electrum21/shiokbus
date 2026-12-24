@@ -16,9 +16,11 @@ function _liveMetres(a, b) {
   return Math.hypot((a.lat - b.lat) * k, (a.lng - b.lng) * k * Math.cos(a.lat * Math.PI / 180));
 }
 
-// Evenly spaced stops, always with the last one. The first is left out: its buses have not set off yet.
+// Evenly spaced stops. The first is left out, as its buses have not set off yet, and so is the last one unless the
+// route is a loop, as the buses listed there are going back the other way.
 function publicLiveStops(codes) {
-  const rest = [...new Set(codes.slice(1))].filter(c => /^\d{5}$/.test(c));
+  const loop = codes[0] === codes.at(-1);
+  const rest = [...new Set(codes.slice(1, loop || codes.length < 3 ? undefined : -1))].filter(c => /^\d{5}$/.test(c));
   if (rest.length <= PUBLIC_LIVE_MAX_STOPS) return rest;
   const step = (rest.length - 1) / (PUBLIC_LIVE_MAX_STOPS - 1);
   return Array.from({ length: PUBLIC_LIVE_MAX_STOPS }, (_, i) => rest[Math.round(i * step)]);

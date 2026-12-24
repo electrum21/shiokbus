@@ -101,15 +101,15 @@ function clearNearby() {
 // ── BUS CARD ──
 // One line per bus: a pill with where it comes from, its number and where it goes from this stop, then the next times. Tapping it opens the actions and seat advice.
 // Used for public buses, private timetables and campus shuttles.
-//   id       unique on the page        attrs   extra attributes for the card
+//   id       unique on the page        attrs   extra attributes for the card        dir   direction (1 or 2), if known
 //   plate    { cls, style, text }      times   [{ mins, icon, tag }], mins as shown by arrivalText()
 //   from, to origin and destination in the pill    note   small line next to the times      actions, details   HTML for the open panel
-function busCardHtml({ id, attrs = '', svc, stop, plate, to = '', from = '', times = [], note = '', actions = '', details = '' }) {
+function busCardHtml({ id, attrs = '', svc, stop, dir = null, plate, to = '', from = '', times = [], note = '', actions = '', details = '' }) {
   const time = (t, i) => `<span class="bus-time${i ? '' : ' first'}"><b>${t.value}</b><small>${t.unit}</small>${t.icon || ''}${t.tag ? `<small>${t.tag}</small>` : ''}</span>`;
   return `
     <div class="bus-card" ${attrs}>
       <div class="card-top">
-        <button class="bus-num-col ${plate.cls}" style="${plate.style || ''}" onclick="goToService('${svc}', '${stop}')" title="See the Route" aria-label="Bus ${plate.text}${to ? ` to ${to}` : ''}, see the route"><span class="bus-num-from">${from}</span><span class="bus-num${plate.text.length > 6 ? ' long' : ''}">${plate.text}</span><span class="bus-num-to">${to}</span></button>
+        <button class="bus-num-col ${plate.cls}" style="${plate.style || ''}" onclick="goToService('${svc}', '${stop}'${dir ? `, ${dir}` : ''})" title="See the Route" aria-label="Bus ${plate.text}${to ? ` to ${to}` : ''}, see the route"><span class="bus-num-from">${from}</span><span class="bus-num${plate.text.length > 6 ? ' long' : ''}">${plate.text}</span><span class="bus-num-to">${to}</span></button>
         <button class="card-middle" onclick="togglePanel('${id}')" aria-expanded="false" aria-controls="sp${id}">
           <span class="bus-times">${times.length ? times.map(time).join('') : '<span class="bus-time first"><b>—</b></span>'}${note ? `<span class="bus-note">${note}</span>` : ''}</span>
           <i class="fa-solid fa-chevron-down card-chevron"></i>
@@ -118,7 +118,7 @@ function busCardHtml({ id, attrs = '', svc, stop, plate, to = '', from = '', tim
       <div data-news-skip="${stop}|${svc}"></div>
       <div class="sun-panel" id="sp${id}"><div class="sun-inner">
         <div class="action-bar">
-          ${actionButton('fa-route', 'Route', `goToService('${svc}', '${stop}')`)}
+          ${actionButton('fa-route', 'Route', `goToService('${svc}', '${stop}'${dir ? `, ${dir}` : ''})`)}
           ${actions}
           ${favActionButton('svc_' + favSvcId(svc), 'Save', `addSvcFavSmart('${svc}')`)}
         </div>
@@ -478,7 +478,7 @@ function render(code, data) {
     const svcNormKey = normalizeServiceNo(s.ServiceNo.replace(/^0+/, '').toUpperCase());
     const isDualLoopSvc = svcNormKey in DUAL_LOOP_SVCS;
     const isLoopSvc  = !isDualLoopSvc && (svcNormKey in LOOP_SVC_MIDPOINTS);
-    let originName, destName;
+    let originName, destName, dir = null;
     if (isDualLoopSvc) {
       const loopLabels = getDualLoopDestLabel(svcNormKey, code);
       originName = loopLabels.from;
@@ -491,10 +491,10 @@ function render(code, data) {
       // Use scheduled terminals from ALL_SERVICES to avoid confusing short-working origins
       const svcD1 = ALL_SERVICES?.[svcNormKey + '-1'];
       const svcD2 = ALL_SERVICES?.[svcNormKey + '-2'];
-      const liveDestCode = nb.DestinationCode;
       let svcInfo;
       if (svcD1 && svcD2) {
-        svcInfo = (svcD1.DestinationCode === liveDestCode) ? svcD1 : svcD2;
+        dir = serviceDirection(s.ServiceNo, code, nb);
+        svcInfo = dir === 1 ? svcD1 : svcD2;
       } else if (svcD1 && svcD1.OriginCode === svcD1.DestinationCode) {
         // Loop service missing from LOOP_SVC_MIDPOINTS — just show terminal on both
         originName = stopName(svcD1.OriginCode);
@@ -504,18 +504,20 @@ function render(code, data) {
       }
       if (svcInfo) {
         originName = stopName(svcInfo.OriginCode);
-        destName   = stopName(svcInfo.DestinationCode);
+        // Some buses run on past the last stop in LTA's timetable, so never name the stop the user is at
+        const runsOn = svcInfo.DestinationCode === code && nb.DestinationCode && nb.DestinationCode !== code;
+        destName   = (runsOn && stopName(nb.DestinationCode)) || stopName(svcInfo.DestinationCode);
       } else if (!originName) {
         originName = stopName(nb.OriginCode);
         destName   = stopName(nb.DestinationCode);
       }
     }
     html += busCardHtml({
-      id: i, attrs: `data-stop-code="${code}" data-svc="${s.ServiceNo}"`, svc: s.ServiceNo, stop: code,
+      id: i, attrs: `data-stop-code="${code}" data-svc="${s.ServiceNo}"`, svc: s.ServiceNo, stop: code, dir,
       plate: { cls: opCls, text: formatSvcNo(s.ServiceNo) }, to: destName || '', from: originName || '', times,
       actions: actionButton('fa-regular fa-bell', 'Alert Me', `openAlertChoice('${code}','${s.ServiceNo}')`)
         + actionButton('fa-thumbtack', 'My Buses', `togglePin('${code}','${s.ServiceNo}')`, `data-pin="${code}|${s.ServiceNo}"`)
-        + actionButton('fa-regular fa-clock', 'First / Last', `toggleStopTiming(${i},'${s.ServiceNo}','${code}')`),
+        + actionButton('fa-regular fa-clock', 'First / Last', `toggleStopTiming(${i},'${s.ServiceNo}','${code}',${dir})`),
       details: `<div class="stop-timing-panel" id="stp${i}" style="display:none"><div class="stop-timing-inner" id="sti${i}"></div></div>
         ${buildPanel(rec, nb.Type === 'DD')}`,
     });
@@ -610,7 +612,7 @@ function busTypeIcon(type, small=false, color='var(--muted)') {
   </svg>`;
 }
 
-async function goToService(svc, stopCode) {
+async function goToService(svc, stopCode, dir = null) {
   switchTab('service');
   document.getElementById('serviceInput').value = svc;
   if (!await doServiceSearch()) return;
@@ -619,10 +621,13 @@ async function goToService(svc, stopCode) {
     const paddedCode = String(stopCode).padStart(5, '0');
     const normalize = c => String(c).padStart(5, '0');
 
-    // Find which direction contains this stop
-    const dirIdx = routeData.directions.findIndex(d =>
-      d.stops.some(s => normalize(s.BusStopCode) === paddedCode)
-    );
+    // The direction the bus is going. If that is not known, one where this is not the last stop: buses listed at an
+    // interchange are setting off from it.
+    const calls = stops => stops.some(s => normalize(s.BusStopCode) === paddedCode);
+    const find = test => routeData.directions.findIndex(test);
+    let dirIdx = dir ? find(d => String(d.dir) === String(dir) && calls(d.stops)) : -1;
+    if (dirIdx === -1) dirIdx = find(d => calls(d.stops.slice(0, -1)));
+    if (dirIdx === -1) dirIdx = find(d => calls(d.stops));
 
     // If stop is in a different direction, switch to it and wait for re-render
     if (dirIdx !== -1 && dirIdx !== routeData.currentDir) {
@@ -662,7 +667,7 @@ function togglePanel(id) {
   panel.closest('.bus-card')?.querySelector('.card-middle')?.setAttribute('aria-expanded', open);
 }
 
-async function toggleStopTiming(i, svcNo, stopCode) {
+async function toggleStopTiming(i, svcNo, stopCode, dir = null) {
   const panel = document.getElementById(`stp${i}`);
   const inner = document.getElementById(`sti${i}`);
   if (!panel || !inner) return;
@@ -672,7 +677,7 @@ async function toggleStopTiming(i, svcNo, stopCode) {
   const fmtTime = t => (t && t !== '-') ? t.slice(0,2)+':'+t.slice(2) : null;
   try {
     inner.innerHTML = '<div class="rs-arrivals-placeholder">Loading Route Data…</div>';
-    const stopData = (await fetchBusRoute(svcNo)).find(s => s.BusStopCode === stopCode);
+    const stopData = routeStopFor(await fetchBusRoute(svcNo), stopCode, dir);
     if (!stopData) { inner.innerHTML = '<div class="rs-arrivals-placeholder">No first/last bus timing data for this stop</div>'; return; }
 
     const wd1 = fmtTime(stopData.WD_FirstBus), wd2 = fmtTime(stopData.WD_LastBus);

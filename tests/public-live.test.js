@@ -69,12 +69,13 @@ test('real reports give the right number of buses', () => {
   assert.equal(count('36'), 11); // two pairs run close together: 400 m apart in Orchard, 15 m apart further east
 });
 
-test('long routes are sampled evenly within one request, ending at the last stop', () => {
+test('long routes are sampled evenly within one request, leaving out both ends', () => {
   const codes = Array.from({ length: 90 }, (_, i) => String(10000 + i));
   const out = app.run(`publicLiveStops(${JSON.stringify(codes)})`);
   assert.equal(out.length, 25);
   assert.equal(new Set(out).size, 25);
-  assert.equal(out.at(-1), '10089');
+  assert.equal(out[0], '10001');
+  assert.equal(out.at(-1), '10088');
   assert.equal(app.run(`publicLiveStops(['10001', '10002', '10003', '10001'])`).join(), '10002,10003,10001');
 });
 

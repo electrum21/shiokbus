@@ -205,6 +205,33 @@ fetch('./assets/dual-loops.json')
   .then(data => { DUAL_LOOP_SVCS = data; })
   .catch(() => {}); // non-critical — falls back to runtime detection
 
+// Which direction (1 or 2) the buses LTA lists at a stop are going. `nb` is a bus from BusArrival.
+// At an interchange these are always buses setting off, never ones ending there. LTA's live destination can differ
+// from its own timetable (106 ends at 03218 live, 03239 in the timetable), so it is not enough on its own.
+function serviceDirection(serviceNo, stopCode, nb) {
+  const key = normalizeServiceNo(serviceNo);
+  const d1 = ALL_SERVICES?.[key + '-1'], d2 = ALL_SERVICES?.[key + '-2'];
+  if (!d1 || !d2) return d1 ? 1 : d2 ? 2 : null;
+  const only = (code, field) => !code || d1[field] === d2[field] ? null : d1[field] === code ? 1 : d2[field] === code ? 2 : null;
+  const known = only(nb?.DestinationCode, 'DestinationCode') || only(stopCode, 'OriginCode') || only(nb?.OriginCode, 'OriginCode');
+  if (known) return known;
+  // Otherwise the direction that ends closer to where the bus is going
+  const at = code => { const s = stopByCode(code); return s && [parseFloat(s.Latitude), parseFloat(s.Longitude)]; };
+  const to = at(nb?.DestinationCode), e1 = at(d1.DestinationCode), e2 = at(d2.DestinationCode);
+  if (!to || !e1 || !e2) return 1;
+  const far = e => Math.hypot(e[0] - to[0], e[1] - to[1]);
+  return far(e1) <= far(e2) ? 1 : 2;
+}
+
+// The route entry for a stop: in direction `dir` if given, and never as the last stop when buses also start there
+function routeStopFor(rows, stopCode, dir) {
+  const here = rows.filter(r => r.BusStopCode === stopCode);
+  const last = {};
+  rows.forEach(r => { last[r.Direction] = Math.max(last[r.Direction] || 0, r.StopSequence); });
+  return here.find(r => String(r.Direction) === String(dir) && r.StopSequence < last[r.Direction])
+    || here.find(r => r.StopSequence < last[r.Direction]) || here[0];
+}
+
 // Cache: serviceNo -> { stopCode: StopSequence, _midSeq: number }
 const _loopSeqCache = {};
 
