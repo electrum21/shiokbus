@@ -176,7 +176,7 @@ function selectRecentStop(code, name) {
 
 function switchTab(tab) {
   currentTab = tab;
-  ['stop','service','plan','map','news'].forEach(t => {
+  ['stop','service','plan','news'].forEach(t => {
     const mode = document.getElementById('mode-'+t);
     const tabBtn = document.getElementById('tab-'+t);
     if (mode) mode.style.display = t===tab ? 'block' : 'none';
@@ -201,27 +201,7 @@ function switchTab(tab) {
   document.getElementById('news-btn')?.classList.toggle('active', tab==='news');
   if (tab === 'news') { loadNews(); renderNews(); }
   closeUnified();
-  if (window.map3d) window.map3d.onTab(tab);
-  else if (tab === 'map') loadMap3d();
   syncUrl();
-}
-
-// map3d.js is only needed on the Map tab, so it is fetched the first time that tab is opened.
-let _map3dLoading = false;
-function loadMap3d() {
-  if (_map3dLoading) return;
-  _map3dLoading = true;
-  const hud = document.getElementById('map3d-hud');
-  if (hud) hud.textContent = 'Loading Map…';
-  const js = document.createElement('script');
-  js.src = document.getElementById('mode-map').dataset.script;
-  js.onload = () => window.map3d?.onTab(currentTab); // the user may have switched tabs meanwhile
-  js.onerror = () => {
-    _map3dLoading = false; // opening the tab again retries
-    js.remove();
-    if (hud) hud.textContent = 'Map could not be loaded. Open the Map tab again to retry.';
-  };
-  document.head.appendChild(js);
 }
 
 // ── STOP CODE SEARCH ──

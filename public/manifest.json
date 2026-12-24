@@ -2,7 +2,7 @@
   "id": "/",
   "name": "ShiokBus",
   "short_name": "ShiokBus",
-  "description": "Singapore bus arrivals, routes and a live 3D map, with advice on which side of the bus stays in the shade.",
+  "description": "Singapore bus arrivals, routes and live bus tracking, with advice on which side of the bus stays in the shade.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

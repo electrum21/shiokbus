@@ -255,7 +255,7 @@ function renderRoute(rd, allStops) {
   html += `<div class="route-tools">
       <button class="secondary-btn" id="journey-details-btn" onclick="toggleJourneyDetails()" aria-expanded="false"><i class="fa-solid fa-sun"></i> Where to Sit</button>
       ${freqs.length || hours ? `<button class="secondary-btn" onclick="const f=document.getElementById('route-freq');f.hidden=!f.hidden;this.setAttribute('aria-expanded',!f.hidden)" aria-expanded="false"><i class="fa-regular fa-clock"></i> ${freqs.length ? 'How Often' : 'Hours'}</button>` : ''}
-      ${isNtuSvc ? ntuLiveButton(rd.svc) : isNusSvc ? nusLiveButton(rd.svc) : ''}
+      ${isNtuSvc ? ntuLiveButton(rd.svc) : isNusSvc ? nusLiveButton(rd.svc) : dir.stops.some(s => s._pbsStop) ? '' : publicLiveButton(rd.svc)}
     </div>
     <dl class="route-freq" id="route-freq" hidden>${freqs.map(([when, f]) => `<div><dt>${when}</dt><dd>${f}</dd></div>`).join('')}${hours ? `<div><dt>Runs</dt><dd>${escapeHtml(hours)}</dd></div>` : ''}</dl>
     ${svcInfo?._isScheduled ? '<p class="empty-note">Times for this service are estimated from its schedule.</p>' : ''}

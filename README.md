@@ -82,12 +82,10 @@ For night rides or when the sun is below 3° altitude the app returns "any seat 
 ### Interactive MRT network map
 Full Singapore MRT/LRT network map overlay with pinch-to-zoom and scroll-to-zoom. Tap any station hotspot to instantly jump to that interchange's bus arrivals.
 
-### 3D live map
-- 3D city map (**Map** tab) with public, NTU and NUS buses drawn as moving 3D models
-- Buses near the stops in view are placed from LTA arrival data, kept on their route's road line, and move smoothly between updates (every 20 s)
-- Tap a bus for its next stop, crowd level, type and operator; tap a stop for its arrivals
-- Lighting follows the real sun position, and rain appears when data.gov.sg rain gauges report it
-- Loaded only when the Map tab is first opened
+### Live bus map
+- **Live** button on every public, NTU and NUS route page: the route, its stops and the buses now on it
+- Buses move between updates and show their crowd level; tap a bus for its next stop, or a stop for its arrivals
+- **Map** on a stop shows where the next buses to that stop are now
 
 ### Journey planner
 - Point-to-point routing via OneMap API with multiple itinerary options
@@ -121,7 +119,6 @@ Full Singapore MRT/LRT network map overlay with pinch-to-zoom and scroll-to-zoom
 | Frontend | Vanilla HTML / CSS / JavaScript |
 | Fonts | Barlow Condensed + Barlow (Google Fonts) |
 | Maps | Leaflet.js + OneMap tiles + OSRM road geometry |
-| 3D map | MapLibre GL JS + OpenFreeMap tiles + custom WebGL bus models |
 | Backend Proxy | Cloudflare Workers |
 | Static Data Storage | Cloudflare R2 |
 | Authentication | Firebase Auth (Google Sign-In) |
@@ -191,8 +188,8 @@ Browser (index.html served from Firebase Hosting)
 | Static | `static` | Streams a file directly from R2 (stops, services, routes, MRT stations) |
 | Route | `route` | Filters `bus-routes.json` by service number; result cached 5 hours in-worker |
 | Arrivals | `BusArrival` | Live pass-through to LTA DataMall BusArrival v3 |
-| Batch arrivals | `BusArrivals` | Arrivals for up to 25 stops in one request (`stops=54009,54011`); a stop that fails comes back as `null`. Used by the 3D map |
-| Route lines | `RouteLine` | Road-following line for a public service, built with OSRM and stored in R2; keeps 3D map buses on their route |
+| Batch arrivals | `BusArrivals` | Arrivals for up to 25 stops in one request (`stops=54009,54011`); a stop that fails comes back as `null`. Used by the Live map and My Buses |
+| Route lines | `RouteLine` | Road-following line for a public service, built with OSRM and stored in R2; drawn on the Live map |
 | Journey | `onemap` | Proxies OneMap routing API with cached auth token |
 | Alerts | `TrainServiceAlerts` | Live pass-through to LTA DataMall train alerts |
 | NTU ETAs | `NtuShuttle` | Next two ETAs for one NTU stop and route (`BusStopCode` = NTU stop name, `RouteCode` = Blue/Brown/Green/Grey/Red); only allowlisted pairs reach NTU; cached 30 s |
@@ -380,8 +377,7 @@ shiokbus/
 │       ├── alerts.js           # Train service alerts
 │       ├── settings.js         # Settings drawer, theme, preferences
 │       ├── weather.js          # Rain forecast
-│       ├── map3d.js            # 3D live map (loaded when the Map tab is first opened)
-│       ├── maplibre-gl.js      # MapLibre (self-hosted, loaded with the 3D map)
+│       ├── public-live.js      # Live map of a public service
 │       ├── firebase.js         # Firebase auth + Firestore (ES module)
 │       └── leaflet.js          # Leaflet (self-hosted)
 ├── tests/                      # Automated tests (npm test); also run on GitHub on every push

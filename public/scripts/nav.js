@@ -6,7 +6,7 @@ let _shownStop = null, _shownSvc = null; // the stop / service whose results are
 let _homeTab = 'service';                // tab the app opens on without an address
 let _viewUrl = '';                       // address of the view on screen
 let _syncQueued = false, _syncReplace = false;
-const NAV_TABS = ['service', 'stop', 'plan', 'map', 'news', 'favs'];
+const NAV_TABS = ['service', 'stop', 'plan', 'news', 'favs'];
 
 function currentView() {
   if (currentTab === 'stop' && _shownStop) return { stop: _shownStop };

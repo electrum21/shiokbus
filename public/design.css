@@ -61,7 +61,6 @@ button:focus-visible, a:focus-visible, summary:focus-visible, [tabindex]:focus-v
 
 /* ── Shell ── */
 .app { padding-bottom: calc(var(--nav) + 24px + env(safe-area-inset-bottom)); }
-body.m3d-tab .app { padding-bottom: calc(var(--nav) + env(safe-area-inset-bottom)); }
 header { align-items: center; padding: 10px 8px 6px 16px; }
 #app-logo { height: 42px; width: auto; display: block; }
 .header-right { display: flex; flex-direction: row; align-items: center; gap: 0; }
@@ -95,7 +94,6 @@ footer { padding: 24px 20px 32px !important; font-family: var(--body); }
   .search-tab, body.light .search-tab:not(.active), body.light .search-tab.active { flex-direction: row; justify-content: center; gap: 8px; min-height: 44px; font-size: 14px; }
   .search-tab i { font-size: 16px; }
   .app { padding-bottom: 40px; }
-  body.m3d-tab .app { padding-bottom: 0; }
 }
 .toast { bottom: calc(var(--nav) + 20px + env(safe-area-inset-bottom)); width: max-content; max-width: min(92vw, 460px); box-sizing: border-box; padding: 11px 16px; font: 500 14px/1.4 var(--body); white-space: normal; text-wrap: balance; text-align: center; background: var(--white); color: var(--bg); border-radius: 12px; }
 #alert-bar { bottom: calc(var(--nav) + 14px + env(safe-area-inset-bottom)); font-family: var(--body); font-weight: 600; }
@@ -286,7 +284,7 @@ body.light #alert-bar { background: #F5B82E; }
 .news-meta { font: 500 13px var(--body); }
 .news-card h3 { font-size: 18px; }
 .news-card p { font: 400 15px/1.5 var(--body); }
-.news-fav, .news-source, .news-card summary, .m3d-hint { font-family: var(--body); font-size: 13px; }
+.news-fav, .news-source, .news-card summary, .page-hint { font-family: var(--body); font-size: 13px; }
 .news-chip { min-height: 36px; }
 #news-list .fav-header { color: var(--white); }
 
@@ -299,7 +297,6 @@ body.light #alert-bar { background: #F5B82E; }
 .segmented .check { display: none; }
 .settings-signin-btn, .modal-btn.confirm { background: var(--fill); }
 .modal-body, .alert-option { font-family: var(--body); }
-#map3d-wrap { height: calc(100dvh - 58px - var(--nav) - 100px); margin-top: 4px; border-width: 1px; border-radius: 16px; box-shadow: none; }
 
 @media (max-width: 480px) {
   .auth-name { display: none; }

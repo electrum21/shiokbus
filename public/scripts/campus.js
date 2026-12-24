@@ -231,7 +231,7 @@ function campusRowsError(who) {
 const CAMPUS_LIVE_POLL_MS = 15000;
 const CAMPUS_LIVE_STALE_S = 90;
 
-// Header button for one service's route view (placed above the favourite star). openFn: 'ntuLiveOpen' | 'nusLiveOpen'.
+// Header button for one service's route view. openFn: 'ntuLiveOpen' | 'nusLiveOpen' | 'publicLiveOpen'.
 function campusLiveButton(openFn, serviceNo) {
   return `<button class="secondary-btn campus-live-btn" onclick="event.stopPropagation();${openFn}('${serviceNo}')"><i class="fa-solid fa-location-crosshairs"></i> Live</button>`;
 }

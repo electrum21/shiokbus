@@ -404,6 +404,7 @@ function viewStopOnMap(code, _name, _road, svcFilter) {
 
   ntuLiveStop(); // shared modal: reset the live-bus title/status
   nusLiveStop();
+  publicLiveStop();
   _stopLiveStop();
   document.getElementById('stop-map-modal').style.display = 'flex';
 
@@ -439,6 +440,7 @@ function viewStopOnMap(code, _name, _road, svcFilter) {
 function closeStopMapModal() {
   ntuLiveStop(); // stop polling
   nusLiveStop();
+  publicLiveStop();
   _stopLiveStop();
   document.getElementById('stop-map-modal').style.display = 'none';
   if (window._stopMap) {
