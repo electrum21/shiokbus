@@ -98,15 +98,15 @@ window.addEventListener('DOMContentLoaded', () => {
         if (!as.length) return;
         const row = el.closest('.route-stop-card');
         if (!row || row.querySelector('.route-warn-btn')) return;
-        const favBtn = row.querySelector('.fav-btn');
-        if (!favBtn) return;
+        const chevron = row.querySelector('.rs-chevron');
+        if (!chevron) return;
         const btn = document.createElement('button');
         btn.className = 'route-warn-btn';
         btn.onclick = e => { e.stopPropagation(); openTrainAlertModal(); };
         btn.title = `Train disruption on ${as.map(a => a.Line).join(', ')}`;
         btn.style.cssText = 'background:none;border:none;color:#FF3333;cursor:pointer;font-size:14px;padding:0;line-height:1;flex-shrink:0';
         btn.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
-        favBtn.insertAdjacentElement('beforebegin', btn);
+        chevron.insertAdjacentElement('beforebegin', btn);
       });
     }
     // Re-render nearby stop names
@@ -116,7 +116,8 @@ window.addEventListener('DOMContentLoaded', () => {
     });
   }).catch(e => logError('showing MRT data', e));
 
-  let defaultTab = localStorage.getItem('shiokbus_default_tab') || 'service';
+  // People who have pinned buses see them first, unless they chose another start page
+  let defaultTab = localStorage.getItem('shiokbus_default_tab') || (PINS.length ? 'favs' : 'service');
   if (!['service', 'stop', 'plan', 'favs'].includes(defaultTab)) defaultTab = 'service';
   renderSettingsAlerts();
   startView(defaultTab, Promise.allSettled([svcPreload, stopsPreload, pbsPreload]));

@@ -319,7 +319,7 @@ function renderServiceBrowseList(filter) {
   if (val) svcNos = svcNos.filter(svcNo => svcNo.toUpperCase().startsWith(val));
 
   const header = document.querySelector('.svc-browse-title');
-  if (header) header.textContent = val ? `${svcNos.length} service${svcNos.length === 1 ? '' : 's'} found` : 'All Services';
+  if (header) header.textContent = val ? `${svcNos.length} service${svcNos.length === 1 ? '' : 's'} found` : 'All services';
 
   if (!svcNos.length) {
     box.innerHTML = `<div class="svc-browse-empty">No services found.</div>`;
@@ -346,7 +346,6 @@ function onServiceInput() {
     setServiceBrowseVisible(true);
   }
   renderServiceBrowseList(val);
-  showMyBuses(); // makes way while a number is typed
 }
 
 function selectService(svc) {

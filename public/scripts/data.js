@@ -264,7 +264,7 @@ function getLoopDestLabel(serviceNo, currentStopCode) {
       const seq = map[currentStopCode];
       const labels = (seq != null && seq > mid) ? inbound : outbound;
 
-      document.querySelectorAll('.bus-num-col').forEach(col => {
+      document.querySelectorAll('.bus-card').forEach(col => {
         const numEl = col.querySelector('.bus-num');
         if (!numEl) return;
         const norm = t => t.trim().replace(/^0+/, '').toUpperCase();
@@ -386,7 +386,7 @@ function getDualLoopDestLabel(serviceNo, currentStopCode) {
       delete _loopSeqCache[cacheKey + '_pending'];
 
       // Re-render all visible pills for this service
-      document.querySelectorAll('.bus-num-col').forEach(col => {
+      document.querySelectorAll('.bus-card').forEach(col => {
         const numEl = col.querySelector('.bus-num');
         if (!numEl) return;
         const norm = t => t.trim().replace(/^0+/, '').toUpperCase();

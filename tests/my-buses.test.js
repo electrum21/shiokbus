@@ -62,8 +62,8 @@ test('a pinned bus that skips its stop today carries a warning', () => {
   const app = appWith([bus(4)]);
   app.run(`NEWS = [{ id: 'x', kind: 'diversion', title: 't', dates: ['2026-12-24'], time: '6pm to last bus', services: ['14', '36'], source: 's',
     stops: [{ code: '09048', change: 'skipped', services: ['14'] }] }]`);
-  assert.match(app.run(`pinRowHtml({ stop: '09048', svc: '14' })`), /Today, 6pm to last bus: Service 14 does not stop here/);
-  assert.doesNotMatch(app.run(`pinRowHtml({ stop: '09047', svc: '14' })`), /pin-warn/);
+  assert.match(app.run(`pinRowHtml({ stop: '09048', svc: '14' })`), /Skips this stop: Today, 6pm to last bus/);
+  assert.doesNotMatch(app.run(`pinRowHtml({ stop: '09047', svc: '14' })`), /bus-skip/);
 });
 
 test('files needed to install the site exist', () => {

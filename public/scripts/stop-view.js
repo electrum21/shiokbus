@@ -63,7 +63,7 @@ function renderNearby(stops) {
   document.getElementById('quickChips').style.display = 'none';
   document.getElementById('nearbySection').style.display = 'block';
   document.getElementById('nearbySubtitle').textContent =
-    `10 closest stops · your location updated now`;
+    'The 10 closest to you';
 
   let html = '';
   stops.forEach((s, i) => {
@@ -75,12 +75,11 @@ function renderNearby(stops) {
         <div class="nearby-rank">${i+1}</div>
         <div class="nearby-stop-info">
           <div class="nearby-stop-name">${stopLabel(s.Description)}</div>
-          <div class="nearby-stop-code">${s.BusStopCode} · ${s.RoadName}</div>
+          <div class="nearby-stop-code">${s.BusStopCode} <span>${s.RoadName}</span></div>
         </div>
         <div class="nearby-dist">
           <div class="nearby-dist-m">${distLabel}</div>
-          <div class="nearby-dist-lbl">away</div>
-          <div class="nearby-walk">~${walkMins} min walk</div>
+          <div class="nearby-walk">${walkMins} min walk</div>
         </div>
         <button class="fav-btn" data-key="stop_${s.BusStopCode}" onclick="event.stopPropagation();addStopFav('${s.BusStopCode}','${s.Description.replace(/'/g,'')}','${s.RoadName.replace(/'/g,'')}')" style="font-size:18px;flex-shrink:0;color:${(window._favs||{})['stop_'+s.BusStopCode]?'var(--yellow)':'var(--muted)'}">${(window._favs||{})['stop_'+s.BusStopCode]?'<i class="fa-solid fa-star"></i>':'<i class="fa-regular fa-star"></i>'}</button>
       </div>`;
@@ -97,6 +96,48 @@ function clearNearby() {
     document.getElementById('quickChips').style.display = 'block';
   }
   
+}
+
+// ── BUS CARD ──
+// One line per bus: number, where it is going, next times. Tapping it opens the actions and seat advice.
+// Used for public buses, private timetables and campus shuttles.
+//   id       unique on the page        attrs   extra attributes for the card
+//   plate    { cls, style, text }      times   [{ mins, icon, tag }], mins as shown by arrivalText()
+//   note     small line under the destination      actions, details   HTML for the open panel
+function busCardHtml({ id, attrs = '', svc, stop, plate, to = '', from = '', times = [], note = '', actions = '', details = '' }) {
+  const time = (t, i) => `<span class="bus-time${i ? '' : ' first'}"><b>${t.value}</b><small>${t.unit}</small>${t.icon || ''}${t.tag ? `<small>${t.tag}</small>` : ''}</span>`;
+  return `
+    <div class="bus-card" ${attrs}>
+      <div class="card-top">
+        <button class="bus-num-col ${plate.cls}" style="${plate.style || ''}" onclick="goToService('${svc}', '${stop}')" title="See the route" aria-label="Bus ${plate.text}, see the route"><span class="bus-num${plate.text.length > 4 ? ' long' : ''}">${plate.text}</span></button>
+        <button class="card-middle" onclick="togglePanel('${id}')" aria-expanded="false" aria-controls="sp${id}">
+          <span class="bus-dest"><span class="bus-num-to">${to}</span>${note ? `<span class="bus-note">${note}</span>` : ''}</span>
+          <span class="bus-times">${times.length ? times.map(time).join('') : '<span class="bus-time first"><b>—</b></span>'}</span>
+          <i class="fa-solid fa-chevron-down card-chevron"></i>
+        </button>
+      </div>
+      <div data-news-skip="${stop}|${svc}"></div>
+      <div class="sun-panel" id="sp${id}"><div class="sun-inner">
+        <div class="action-bar">
+          ${actionButton('fa-route', 'Route', `goToService('${svc}', '${stop}')`)}
+          ${actions}
+          ${favActionButton('svc_' + favSvcId(svc), 'Save', `addSvcFavSmart('${svc}')`)}
+        </div>
+        ${from ? `<div class="bus-from">From <span class="bus-num-from">${from}</span></div>` : ''}
+        ${details}
+      </div></div>
+    </div>`;
+}
+// 0 → "Arr"; 4 → "4 min"
+function arrivalText(mins) { return mins <= 0 ? { value: 'Arr', unit: '' } : { value: mins, unit: 'min' }; }
+
+function actionButton(icon, label, onclick, attrs = '') {
+  return `<button class="action-btn" onclick="event.stopPropagation();${onclick}" ${attrs}><i class="btn-icon ${icon.includes(' ') ? icon : 'fa-solid ' + icon}"></i><span>${label}</span></button>`;
+}
+// A star that updateFavButtons() keeps in step with the user's favourites
+function favActionButton(key, label, onclick) {
+  const on = !!(window._favs || {})[key];
+  return `<button class="action-btn fav-btn" data-key="${key}" onclick="event.stopPropagation();${onclick}" style="color:${on ? 'var(--yellow)' : 'var(--muted)'}"><span class="btn-icon"><i class="${on ? 'fa-solid' : 'fa-regular'} fa-star"></i></span><span>${label}</span></button>`;
 }
 
 // ── PRIVATE STOP VIEW HELPERS ──
@@ -292,37 +333,10 @@ function buildPrivateStopCard(privateSvc, dir, arrivals, stopCode, cardIndex) {
   // Top label: origin name; bottom label: loopDesc (for loops) or destination name
   const originName = dir.OriginDesc || '';
   const bottomName = isLoop ? loopDesc : (dir.DestinationDesc || '');
-  const [first, ...rest] = arrivals;
-  const label = first.diff <= 0 ? 'ARR' : String(first.diff);
-  const unit  = first.diff <= 0 ? '' : 'min';
-  const nextPills = rest.map(a =>
-    `<div class="next-pill"><span>${a.diff <= 0 ? 'ARR' : a.diff + ' min'}</span></div>`
-  ).join('');
-  return `
-  <div class="bus-card" style="animation-delay:${cardIndex * 0.09}s">
-    <div class="card-top">
-      <div class="bus-num-col ${opCls}" onclick="goToService('${svcNo}', '${stopCode}')" style="position:relative">
-        ${originName ? `<div class="bus-num-from">${originName}</div>` : ''}
-        <div class="bus-num">${formatSvcNo(svcNo)}</div>
-        ${bottomName ? `<div class="bus-num-to">${bottomName}</div>` : ''}
-      </div>
-      <div class="card-middle">
-        <div class="arrival-row">
-          <div class="first-timing">
-            <div class="mins-big">${label}</div>
-            <div class="mins-unit">${unit}</div>
-          </div>
-          ${nextPills}
-        </div>
-        <div style="font-size:11px;color:var(--muted);margin-top:4px"><i class="fa-solid fa-triangle-exclamation"></i> Arrival timings are estimated from schedule</div>
-      </div>
-      <div class="card-right">
-        <div style="display:flex;flex-direction:column;gap:6px;align-items:stretch">
-          <button class="sun-toggle-btn fav-btn" data-key="svc_${favSvcId(svcNo)}" onclick="event.stopPropagation();addSvcFavSmart('${svcNo}')" style="background:none;justify-content:center;font-size:16px;color:${(window._favs||{})['svc_'+favSvcId(svcNo)]?'var(--yellow)':'var(--muted)'}">${(window._favs||{})['svc_'+favSvcId(svcNo)]?'<i class="fa-solid fa-star"></i>':'<i class="fa-regular fa-star"></i>'}</button>
-        </div>
-      </div>
-    </div>
-  </div>`;
+  return busCardHtml({
+    id: 'p' + cardIndex, svc: svcNo, stop: stopCode, plate: { cls: opCls, text: formatSvcNo(svcNo) },
+    to: bottomName, from: originName, note: 'Estimated from schedule', times: arrivals.map(a => arrivalText(a.diff)),
+  });
 }
 
 function dualLoopVisitLabel(serviceNo, visitNumber) {
@@ -370,7 +384,7 @@ async function refreshArrivals(btn) {
     const data = await fetchLTA(code);
     if (req !== _stopReq || code !== window._lastRenderCode) return;
     const box = document.getElementById('results-stop');
-    const open = {}, campus = {};
+    const open = {}, campus = {}, newsOpen = !!box.querySelector('.news-group[open]');
     box.querySelectorAll('.bus-card[data-svc]').forEach(card => {
       const timing = card.querySelector('.stop-timing-panel');
       open[card.dataset.svc] = { sun: card.querySelector('.sun-panel').classList.contains('open'),
@@ -384,13 +398,14 @@ async function refreshArrivals(btn) {
     box.classList.add('refreshed');
     box.querySelectorAll('.bus-card[data-svc]').forEach(card => {
       const was = open[card.dataset.svc];
-      if (was?.sun) card.querySelector('.sun-panel').classList.add('open');
+      if (was?.sun) togglePanel(card.querySelector('.sun-panel').id.slice(2));
       if (was?.timing) {
         const timing = card.querySelector('.stop-timing-panel');
         timing.style.display = 'block';
         timing.querySelector('.stop-timing-inner').innerHTML = new DOMParser().parseFromString(was.timing, 'text/html').querySelector('.stop-timing-inner').innerHTML;
       }
     });
+    if (newsOpen) box.querySelector('.news-group')?.setAttribute('open', '');
     // Campus times arrive a moment later: show the previous ones until then
     for (const id in campus) { const el = document.getElementById(id); if (el && campus[id]) el.innerHTML = campus[id]; }
     updateFavButtons();
@@ -425,11 +440,11 @@ function render(code, data) {
       <div style="min-width:0;flex:1">
         <div style="display:flex;align-items:center;gap:8px">
           <div class="stop-title" id="stop-title-${code}" style="flex:1;min-width:0">${stopLabel(name, true)}</div>
-          <button class="view-btn" title="Share a link to this stop" aria-label="Share a link to this stop" onclick="shareView()" style="font-size:16px;color:var(--muted)"><i class="fa-solid fa-share-nodes"></i></button>
-          <button class="view-btn" title="View on map" onclick="viewStopOnMap('${code}')" style="font-size:18px;color:var(--muted)"><i class="fa-solid fa-location-dot"></i></button>
-          <button class="fav-btn" data-key="stop_${code}" title="Favourite this stop" onclick="addStopFav('${code}','${name.replace(/'/g,'')}','${(road||'').replace(/'/g,'')}')\" style="font-size:20px;color:${(window._favs||{})['stop_'+code]?'var(--yellow)':'var(--muted)'}\">${(window._favs||{})['stop_'+code]?'<i class="fa-solid fa-star"></i>':'<i class="fa-regular fa-star"></i>'}</button>
+          <button class="icon-btn" title="Share a link to this stop" aria-label="Share a link to this stop" onclick="shareView()"><i class="fa-solid fa-share-nodes"></i></button>
+          <button class="icon-btn" title="Show on map" aria-label="Show on map" onclick="viewStopOnMap('${code}')"><i class="fa-solid fa-location-dot"></i></button>
+          <button class="icon-btn fav-btn" data-key="stop_${code}" title="Save this stop" aria-label="Save this stop" onclick="addStopFav('${code}','${name.replace(/'/g,'')}','${(road||'').replace(/'/g,'')}')" style="color:${(window._favs||{})['stop_'+code]?'var(--yellow)':'var(--muted)'}">${(window._favs||{})['stop_'+code]?'<i class="fa-solid fa-star"></i>':'<i class="fa-regular fa-star"></i>'}</button>
         </div>
-        ${road ? `<div class="stop-road-block">(${road})</div>` : ''}
+        <div class="stop-road-block">${/^\d{5}$/.test(code) ? code : ''}${road ? `<span>${road}</span>` : ''}</div>
         ${(() => { const si = stopByCode(code); const lat = parseFloat(si?.Latitude), lng = parseFloat(si?.Longitude); const fc = getRainForCoords(lat, lng); return rainBadgeHtml(fc); })()}
       </div>
     </div>
@@ -446,15 +461,13 @@ function render(code, data) {
     const m1=minsFrom(nb.EstimatedArrival);
     const m2=nb2.EstimatedArrival ? minsFrom(nb2.EstimatedArrival) : null;
     const m3=nb3.EstimatedArrival ? minsFrom(nb3.EstimatedArrival) : null;
-    const arrCls = '';
-    const label = m1<=0?'ARR':`${m1}`, unit = m1<=0?'':'min';
     const rec = seatRec(nb.Latitude,nb.Longitude,nb2?.Latitude,nb2?.Longitude);
     const loadColor = {SEA:'var(--green)', SDA:'#FF8C00', LSD:'#FF3333'};
     const _isDualForPill = normalizeServiceNo((s?.ServiceNo||'').replace(/^0+/,'').toUpperCase()) in DUAL_LOOP_SVCS;
-    const nextPills = [[m2,nb2],[m3,nb3]].filter(([m])=>m!==null).map(([m,nb]) => {
-      const visitLbl = _isDualForPill ? dualLoopVisitLabel(s.ServiceNo, nb.VisitNumber) : null;
-      return `<div class="next-pill"><span>${m<=0?'ARR':m+' min'}</span>${busTypeIcon(nb.Type,true,loadColor[nb.Load]||'var(--muted)')}${visitLbl ? `<span style="font-size:8px;color:var(--white);font-weight:700;letter-spacing:.3px">${visitLbl}</span>` : ''}</div>`;
-    }).join('');
+    const times = [[m1,nb],[m2,nb2],[m3,nb3]].filter(([m]) => m !== null).map(([m, bus]) => ({
+      ...arrivalText(m), icon: busTypeIcon(bus.Type, true, loadColor[bus.Load] || 'var(--muted)'),
+      tag: _isDualForPill ? dualLoopVisitLabel(s.ServiceNo, bus.VisitNumber) : '',
+    }));
     const op = (s.Operator||'').toUpperCase();
     const svcKey1 = normalizeServiceNo(s.ServiceNo.replace(/^0+/,'').toUpperCase()) + '-1';
     const svcKey2 = normalizeServiceNo(s.ServiceNo.replace(/^0+/,'').toUpperCase()) + '-2';
@@ -499,50 +512,15 @@ function render(code, data) {
         destName   = stopName(nb.DestinationCode);
       }
     }
-    html += `
-    <div class="bus-card" data-stop-code="${code}" data-svc="${s.ServiceNo}" style="animation-delay:${i*.09}s">
-      <div class="card-top">
-        <div class="bus-num-col ${opCls}" onclick="goToService('${s.ServiceNo}', '${code}')" style="position:relative">
-
-          ${originName ? `<div class="bus-num-from">${originName}</div>` : ''}
-          <div class="bus-num">${formatSvcNo(s.ServiceNo)}</div>
-          ${destName ? `<div class="bus-num-to">${destName}</div>` : ''}
-        </div>
-        <div class="card-middle" onclick="togglePanel(${i})">
-          <div class="arrival-row">
-            <div class="first-timing">
-              <div class="mins-big ${arrCls}">${label}</div>
-              <div class="mins-unit">${unit}</div>
-            </div>
-            ${nextPills}
-          </div>
-          ${!_isDualForPill ? `
-            <div class="bus-type-tag">${busTypeIcon(nb.Type, false, loadColor[nb.Load]||'var(--muted)')}</div>
-          ` : `
-            <div style="display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin-top:3px;opacity:.8">
-              <div>${busTypeIcon(nb.Type, false, loadColor[nb.Load]||'var(--muted)')}</div>
-              ${dualLoopVisitLabel(s.ServiceNo, nb.VisitNumber) ? `<span style="font-size:8px;color:var(--white);font-weight:700;letter-spacing:.3px">${dualLoopVisitLabel(s.ServiceNo, nb.VisitNumber)}</span>` : ''}
-            </div>
-          `}
-        </div>
-        <div class="card-right">
-          <div class="card-actions">
-            <button class="sun-toggle-btn fav-btn" data-key="svc_${favSvcId(s.ServiceNo)}" onclick="event.stopPropagation();addSvcFavSmart('${s.ServiceNo}')" style="justify-content:center;font-size:16px;color:${(window._favs||{})['svc_'+favSvcId(s.ServiceNo)]?'var(--yellow)':'var(--muted)'}">${(window._favs||{})['svc_'+favSvcId(s.ServiceNo)]?'<i class="fa-solid fa-star"></i>':'<i class="fa-regular fa-star"></i>'}</button>
-            <div class="sun-toggle-btn" style="color:var(--cyan);background:none;border-color:transparent;justify-content:center" onclick="toggleStopTiming(${i},'${s.ServiceNo}','${code}')"><i class="fa-regular fa-clock"></i></div>
-            <button class="card-icon-btn" data-pin="${code}|${s.ServiceNo}" onclick="togglePin('${code}','${s.ServiceNo}')"><i class="fa-solid fa-thumbtack"></i></button>
-            <button class="card-icon-btn" onclick="openAlertChoice('${code}','${s.ServiceNo}')" title="Alert me before it arrives" aria-label="Alert me before bus ${s.ServiceNo} arrives"><i class="fa-regular fa-bell"></i></button>
-          </div>
-        </div>
-      </div>
-      <div class="sun-panel" id="sp${i}">
-        <div class="sun-inner">${buildPanel(rec, nb.Type==='DD')}</div>
-      </div>
-      <div class="stop-timing-panel" id="stp${i}" style="display:none">
-        <div class="stop-timing-inner" id="sti${i}">
-          <div class="rs-arrivals-placeholder">Loading…</div>
-        </div>
-      </div>
-    </div>`;
+    html += busCardHtml({
+      id: i, attrs: `data-stop-code="${code}" data-svc="${s.ServiceNo}"`, svc: s.ServiceNo, stop: code,
+      plate: { cls: opCls, text: formatSvcNo(s.ServiceNo) }, to: destName || '', from: originName || '', times,
+      actions: actionButton('fa-regular fa-bell', 'Alert me', `openAlertChoice('${code}','${s.ServiceNo}')`)
+        + actionButton('fa-thumbtack', 'My Buses', `togglePin('${code}','${s.ServiceNo}')`, `data-pin="${code}|${s.ServiceNo}"`)
+        + actionButton('fa-regular fa-clock', 'First / last', `toggleStopTiming(${i},'${s.ServiceNo}','${code}')`),
+      details: `<div class="stop-timing-panel" id="stp${i}" style="display:none"><div class="stop-timing-inner" id="sti${i}"></div></div>
+        ${buildPanel(rec, nb.Type === 'DD')}`,
+    });
   });
 
   const privateAtStop = getPrivateServicesForStop(code);
@@ -671,7 +649,7 @@ async function goToService(svc, stopCode) {
       if (stopEl) {
         setTimeout(() => {
           const stickyHeader = document.querySelector('.route-sticky-header');
-          const headerHeight = stickyHeader ? stickyHeader.offsetHeight : 0;
+          const headerHeight = stickyHeader && getComputedStyle(stickyHeader).position === 'sticky' ? stickyHeader.offsetHeight : 0;
           const stopTop = stopEl.getBoundingClientRect().top + window.scrollY;
           window.scrollTo({ top: stopTop - headerHeight - 8, behavior: 'smooth' });
         }, 400);
@@ -680,16 +658,13 @@ async function goToService(svc, stopCode) {
   }
 }
 
-function togglePanel(i) {
-  document.getElementById(`sp${i}`).classList.toggle('open');
-  // Close timing panel if open
-  const tp = document.getElementById(`stp${i}`);
-  if (tp) tp.style.display = 'none';
+function togglePanel(id) {
+  const panel = document.getElementById('sp' + id);
+  const open = panel.classList.toggle('open');
+  panel.closest('.bus-card')?.querySelector('.card-middle')?.setAttribute('aria-expanded', open);
 }
 
 async function toggleStopTiming(i, svcNo, stopCode) {
-  // Close sun panel if open
-  document.getElementById(`sp${i}`)?.classList.remove('open');
   const panel = document.getElementById(`stp${i}`);
   const inner = document.getElementById(`sti${i}`);
   if (!panel || !inner) return;
@@ -726,8 +701,7 @@ function toggleRouteTiming(id, btn) {
   if (!panel) return;
   const isOpen = panel.style.display === 'block';
   panel.style.display = isOpen ? 'none' : 'block';
-  btn.style.background = isOpen ? '#00C8E015' : '#00C8E030';
-  btn.style.borderColor = isOpen ? '#00C8E030' : '#00C8E060';
+  btn.setAttribute('aria-expanded', !isOpen);
 }
 
 function toggleRouteStop(id, code, cardEl) {
@@ -1041,17 +1015,20 @@ function buildPanel(rec, isDD) {
     bannerClass='any'; emoji='<i class="fa-solid fa-glasses"></i>';
     msg = rec.intensity === 'unknown'
       ? `Can't tell which way this bus is heading yet, so there's no seat advice for it.`
-      : `Sun is low on the horizon — <span class="rec-strong">any seat is comfortable</span> right now.`;
+      : `The sun is low, so <span class="rec-strong">any seat is comfortable</span>.`;
   } else {
     emoji=rec.side==='left'?'<i class="fa-solid fa-arrow-left"></i>':'<i class="fa-solid fa-arrow-right"></i>';
     const oppSide = rec.side === 'left' ? 'right' : 'left';
     const howMuch = rec.intensity==='high' ? 'directly' : 'partially';
-    msg=`Sit on the <span class="rec-strong">${rec.side} side</span> — the sun is ${howMuch} shining through the <span class="rec-dir">${oppSide} windows</span> right now.`;
+    msg=`Sit on the <span class="rec-strong">${rec.side} side</span> for shade. The sun is ${howMuch} on the ${oppSide} windows.`;
     bannerClass=rec.intensity==='high'?'hot':'good';
   }
   return `
-    <div class="panel-title"><i class="fa-solid fa-sun"></i> Sun-Smart Seating</div>
-    <div class="diagram-wrap">
+    <div class="rec-banner ${bannerClass}">
+      <div class="rec-emoji">${emoji}</div>
+      <div>${msg}</div>
+    </div>
+    ${rec.side === 'any' ? '' : `<details class="seat-details"><summary>Show seats</summary><div class="diagram-wrap">
       <div class="bus-map"><div class="bus-shell">
         <div class="bus-windshield">
           <div class="ws-light"></div>
@@ -1069,9 +1046,5 @@ function buildPanel(rec, isDD) {
           <span style="color:var(--muted)">${SUN_ALT.toFixed(0)}° above horizon</span>
         </div>
       </div>
-    </div>
-    <div class="rec-banner ${bannerClass}">
-      <div class="rec-emoji">${emoji}</div>
-      <div>${msg}</div>
-    </div>`;
+    </div></details>`}`;
 }

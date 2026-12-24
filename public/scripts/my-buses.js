@@ -1,7 +1,7 @@
 // my-buses.js: Pinned buses on the start page, arrival alerts, and installing the site.
 // ── PINS ──
 // A pin is one service at one stop. Kept on this device, so it works without signing in.
-const PINS_KEY = 'shiokbus_pins', PINS_HINT_KEY = 'shiokbus_pins_hint', MAX_PINS = 10;
+const PINS_KEY = 'shiokbus_pins', MAX_PINS = 10;
 let PINS = (() => {
   try {
     const list = JSON.parse(localStorage.getItem(PINS_KEY));
@@ -42,22 +42,12 @@ function updatePinButtons() {
 }
 
 // ── MY BUSES PANEL ──
-// Shown on the Service and Stop tabs while nothing is being searched.
+// At the top of the Saved tab.
 function showMyBuses() {
-  const box = document.getElementById('my-buses');
-  if (!box) return;
-  const idle = (currentTab === 'service' && !_shownSvc && !document.getElementById('serviceInput').value.trim())
-    || (currentTab === 'stop' && !_shownStop);
-  box.style.display = idle ? '' : 'none';
-  if (!idle) return;
+  if (currentTab !== 'favs') return;
   if (!PINS.length) _pinsEditing = false;
   renderMyBuses();
   pinsTick();
-}
-
-function dismissPinsHint() {
-  try { localStorage.setItem(PINS_HINT_KEY, 'off'); } catch(e) { logError('saving hint', e); }
-  renderMyBuses();
 }
 
 function pinTimes(p) {
@@ -68,12 +58,11 @@ function pinTimes(p) {
 }
 
 function pinRowHtml(p) {
-  const times = pinTimes(p), now = newsForService(p.svc).find(n => newsPhase(n).phase === 'now' &&
-    newsStopsFor(n, p.svc).some(st => st.code === p.stop && st.change !== 'added'));
+  const times = pinTimes(p), skip = newsSkipHere(p.svc, p.stop);
   const info = ALL_SERVICES?.[normalizeServiceNo(p.svc) + '-1'] || ALL_SERVICES?.[normalizeServiceNo(p.svc) + '-2'];
   const min = m => m <= 0 ? 'Arr' : m + ' min';
   const times_ = !times ? '<span class="pin-none">…</span>' : !times.length ? '<span class="pin-none">No times now</span>'
-    : `<b>${min(times[0])}</b><span>${times.slice(1).map(min).join(' · ')}</span>`;
+    : `<b>${min(times[0])}</b><span>${times.slice(1).map(min).join(', ')}</span>`;
   return `<div class="pin-row">
     <button class="pin-main" onclick="quickLoad('${p.stop}')" aria-label="Bus ${escapeHtml(p.svc)}, open stop">
       <span class="svc-drop-num ${opClass(info?.Operator || '', false)}">${escapeHtml(formatSvcNo(normalizeServiceNo(p.svc)))}</span>
@@ -82,7 +71,7 @@ function pinRowHtml(p) {
     ${_pinsEditing
       ? `<button class="pin-btn" onclick="togglePin('${p.stop}','${p.svc}')" title="Remove" aria-label="Remove bus ${escapeHtml(p.svc)}"><i class="fa-solid fa-xmark"></i></button>`
       : `<button class="pin-btn" onclick="openAlertChoice('${p.stop}','${p.svc}')" title="Alert me" aria-label="Alert me before bus ${escapeHtml(p.svc)} arrives"><i class="fa-regular fa-bell"></i></button>`}
-    ${now ? `<div class="pin-warn"><i class="fa-solid fa-triangle-exclamation"></i> ${escapeHtml(newsWhen(now))}: ${escapeHtml(newsStopHere({ ...now, stops: newsStopsFor(now, p.svc).map(st => ({ ...st, services: [p.svc] })) }, p.stop))}</div>` : ''}
+    ${skip ? `<div class="bus-skip"><i class="fa-solid fa-triangle-exclamation"></i> Skips this stop: ${escapeHtml(newsWhen(skip))}</div>` : ''}
   </div>`;
 }
 
@@ -90,15 +79,12 @@ function renderMyBuses() {
   const box = document.getElementById('my-buses');
   if (!box) return;
   if (!PINS.length) {
-    let hide = false;
-    try { hide = localStorage.getItem(PINS_HINT_KEY) === 'off'; } catch(e) { /* show it */ }
-    box.innerHTML = hide ? '' : `<div class="pins-hint"><i class="fa-solid fa-thumbtack"></i>
-      <span>See your usual buses here. Open a stop and tap the pin next to a bus.</span>
-      <button class="pin-btn" onclick="dismissPinsHint()" aria-label="Hide this tip"><i class="fa-solid fa-xmark"></i></button></div>`;
+    box.innerHTML = `<h2>My Buses</h2><p class="empty-note">Live times for the buses you take most. Open a stop, tap a bus, then tap My Buses.</p>
+      <button class="secondary-btn" onclick="switchTab('stop')">Find a stop</button>`;
     return;
   }
   const stops = [...new Set(PINS.map(p => p.stop))];
-  box.innerHTML = `<div class="pins-head"><span class="fav-header"><i class="fa-solid fa-thumbtack"></i> My Buses</span>
+  box.innerHTML = `<div class="pins-head"><h2>My Buses</h2>
       <span id="pins-age"></span>
       <button class="pins-edit" onclick="_pinsEditing=!_pinsEditing;renderMyBuses()">${_pinsEditing ? 'Done' : 'Edit'}</button></div>
     ${stops.map(code => `<div class="pin-stop"><div class="pin-stop-name">${escapeHtml(stopByCode(code)?.Description || 'Stop ' + code)} <span>${code}</span></div>

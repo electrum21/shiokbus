@@ -40,17 +40,16 @@ function renderSettingsAccount() {
 }
 
 function renderSettingsDefaultTab() {
-  const saved = localStorage.getItem('shiokbus_default_tab') || 'service';
+  const saved = localStorage.getItem('shiokbus_default_tab') || (PINS.length ? 'favs' : 'service');
   const tabs = [
-    { id: 'service', label: '<i class="fa-solid fa-bus"></i> Bus Service' },
-    { id: 'stop',    label: '<i class="fa-solid fa-magnifying-glass"></i> Bus Stop' },
-    { id: 'plan',    label: '<i class="fa-solid fa-map-location-dot"></i> Plan' },
-    { id: 'favs',    label: '<i class="fa-solid fa-star"></i> Favourites', requiresAuth: true },
+    { id: 'service', label: 'Buses' },
+    { id: 'stop',    label: 'Stops' },
+    { id: 'plan',    label: 'Plan' },
+    { id: 'favs',    label: 'Saved' },
   ];
   const el = document.getElementById('settings-default-tab');
   if (!el) return;
   el.innerHTML = tabs
-    .filter(t => !t.requiresAuth || window._currentUser)
     .map(t => `<div class="settings-tab-opt ${saved === t.id ? 'active' : ''}" onclick="setDefaultTab('${t.id}')">
       <span>${t.label}</span>
       <span class="check"><i class="fa-solid fa-check"></i></span>

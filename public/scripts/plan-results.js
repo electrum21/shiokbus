@@ -25,7 +25,7 @@ async function renderPlanResults(itineraries) {
   const planFavKey = 'plan_' + (planFromCode||'') + '_' + (planToCode||'');
   const isSaved = !!(window._favs && window._favs[planFavKey]);
   let html = `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px">
-    <div style="font-size:11px;font-weight:700;letter-spacing:1px;color:var(--muted);text-transform:uppercase;flex-shrink:0">${itineraries.length} route${itineraries.length>1?'s':''} found</div>
+    <div class="results-label" style="flex-shrink:0">${itineraries.length} route${itineraries.length>1?'s':''} found</div>
     <button onclick="addPlanFav()" id="plan-fav-btn" style="background:none;border:1.5px solid var(--card-border);border-radius:20px;padding:4px 12px;font-size:12px;cursor:pointer;color:${isSaved?'var(--yellow)':'var(--muted)'};font-family:'LTAIdentity',sans-serif;font-weight:700;letter-spacing:.5px;transition:all .2s;white-space:nowrap;flex-shrink:0">
       ${isSaved ? '<i class="fa-solid fa-star"></i> Saved' : '<i class="fa-regular fa-star"></i> Save route'}
     </button>

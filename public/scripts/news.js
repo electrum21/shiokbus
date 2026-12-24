@@ -209,15 +209,34 @@ function newsNoticeHtml(n, detail) {
   return `<div class="news-notice"${window._currentUser ? ` role="button" tabindex="0" onclick="switchTab('news')" onkeydown="if(event.key==='Enter'&&event.target===this)switchTab('news')"` : ''}>${body}${newsPosterLink(n)}</div>`;
 }
 
+// One quiet line that opens to the details, however many changes there are
+function newsGroupHtml(list, detail) {
+  if (!list.length) return '';
+  const one = list.length === 1;
+  return `<details class="news-group"><summary><i class="fa-solid fa-triangle-exclamation"></i>
+    <span>${one ? escapeHtml(list[0].title) : `${list.length} service changes`}</span><i class="fa-solid fa-chevron-down"></i></summary>
+    ${list.map(n => newsNoticeHtml(n, detail(n))).join('')}</details>`;
+}
+
+// The change that makes a bus skip a stop today, if any
+function newsSkipHere(svc, stop) {
+  return newsForService(svc).find(n => newsPhase(n).phase === 'now' &&
+    newsStopsFor(n, svc).some(st => st.code === stop && (st.change === 'skipped' || st.change === 'removed')));
+}
+
 // Service and stop pages contain empty slots, filled when they are drawn and again if the news arrives later.
 function fillNewsSlots() {
   document.querySelectorAll('[data-news-service]').forEach(el => {
     const svc = el.dataset.newsService;
-    el.innerHTML = newsForService(svc).map(n => newsNoticeHtml(n, newsStopSummary(newsStopsFor(n, svc)) || n.detail)).join('');
+    el.innerHTML = newsGroupHtml(newsForService(svc), n => newsStopSummary(newsStopsFor(n, svc)) || n.detail);
   });
   document.querySelectorAll('[data-news-stop]').forEach(el => {
     const code = el.dataset.newsStop;
-    el.innerHTML = newsForStop(code).map(n => newsNoticeHtml(n, newsStopHere(n, code))).join('');
+    el.innerHTML = newsGroupHtml(newsForStop(code), n => newsStopHere(n, code));
+  });
+  document.querySelectorAll('[data-news-skip]').forEach(el => {
+    const [stop, svc] = el.dataset.newsSkip.split('|'), n = newsSkipHere(svc, stop);
+    el.innerHTML = n ? `<div class="bus-skip"><i class="fa-solid fa-triangle-exclamation"></i> Skips this stop: ${escapeHtml(newsWhen(n))}</div>` : '';
   });
 }
 
@@ -280,7 +299,7 @@ function renderNews() {
   const section = (title, phase, order) => {
     const list = items.filter(i => i.phase === phase && (phase !== 'past' || daysBetween(i.date, today) <= NEWS_RECENT_DAYS))
       .sort((a, b) => b.fav - a.fav || order * a.date.localeCompare(b.date));
-    return list.length ? `<div class="fav-header">${title}</div>${list.map(i => newsCardHtml(i.n)).join('')}` : '';
+    return list.length ? `<h2>${title}</h2>${list.map(i => newsCardHtml(i.n)).join('')}` : '';
   };
   box.innerHTML = section('Happening now', 'now', -1) + section('Coming up', 'soon', 1) + section('Recent changes', 'past', -1)
     || '<div class="fav-empty">No bus changes to report.</div>';

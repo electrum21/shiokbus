@@ -12,12 +12,13 @@
 <link rel="preconnect" href="https://lta-proxy-worker.shiokbus.workers.dev" crossorigin>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="assets/leaflet.css"/>
-<link rel="stylesheet" href="styles.css?v=20261224j" />
+<link rel="stylesheet" href="styles.css?v=20261224k" />
+<link rel="stylesheet" href="design.css?v=20261224k" />
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous">
 
 <!-- Firebase -->
-<script type="module" src="scripts/firebase.js?v=20261224d"></script>
+<script type="module" src="scripts/firebase.js?v=20261224k"></script>
 
 </head>
 <body>
@@ -54,15 +55,11 @@
 <div class="app">
 
   <header>
-    <div>
-      <img id="app-logo" src="assets/shiokbus-logo-dark.png" alt="ShiokBus" style="height:64px;width:auto;display:block">
-    </div>
+    <img id="app-logo" src="assets/shiokbus-logo-dark.png" alt="ShiokBus">
     <div class="header-right">
-      <div style="display:flex;align-items:center;gap:10px">
-        <button class="auth-btn" id="news-btn" onclick="switchTab('news')" title="Bus news" aria-label="Bus news" style="padding:5px 10px;gap:6px"><span style="font-size:16px"><i class="fa-solid fa-newspaper"></i></span><span class="auth-name">News</span><i id="news-lock" class="fa-solid fa-lock" style="font-size:10px"></i><span id="news-badge" style="display:none"></span></button>
-        <button class="auth-btn" id="mrt-map-btn" onclick="toggleMrtMap()" title="MRT Map" style="padding:5px 10px;gap:6px"><span style="font-size:16px"><i class="fa-solid fa-map"></i></span><span class="auth-name">MRT Map</span></button>
-        <button class="auth-btn" id="auth-btn" onclick="openSettings()"><span style="font-size:16px;margin-right:4px"><i class="fa-solid fa-user"></i></span><span class="auth-name"> Sign in</span></button>
-      </div>
+      <button class="auth-btn" id="news-btn" onclick="switchTab('news')" title="Bus news" aria-label="Bus news"><i class="fa-solid fa-newspaper"></i><span class="auth-name">News</span><i id="news-lock" class="fa-solid fa-lock"></i><span id="news-badge" style="display:none"></span></button>
+      <button class="auth-btn" id="mrt-map-btn" onclick="toggleMrtMap()" title="MRT map" aria-label="MRT map"><i class="fa-solid fa-train-subway"></i><span class="auth-name">MRT map</span></button>
+      <button class="auth-btn" id="auth-btn" onclick="openSettings()" aria-label="Settings"><i class="fa-solid fa-user"></i><span class="auth-name">Sign in</span></button>
     </div>
   </header>
 
@@ -70,8 +67,8 @@
   <div id="mrt-map-panel" style="max-height:0;overflow:hidden;transition:max-height 0.4s cubic-bezier(0.4,0,0.2,1)">
     <div style="background:var(--card-bg);border-bottom:1px solid var(--card-border)">
       <div style="padding:8px 14px 6px;display:flex;align-items:center;justify-content:space-between">
-        <span style="font-size:11px;font-weight:700;letter-spacing:1px;color:var(--muted);text-transform:uppercase">MRT Network Map</span>
-        <span style="font-size:10px;color:var(--muted)">Pinch/scroll to zoom | Tap station to view bus stops</span>
+        <h2 style="margin:4px 0">MRT map</h2>
+        <span class="empty-note" style="margin:0;font-size:12px">Tap a station to see its bus stops</span>
       </div>
       <div id="mrt-map-zoom-wrap" style="height:75vw;max-height:440px;overflow:hidden;position:relative;touch-action:none;cursor:grab;border-radius:12px;margin:0 14px 12px;background:#e8f0f8">
         <div id="mrt-map-inner" style="position:absolute;top:0;left:0;width:100%;height:100%;transform-origin:center center">
@@ -84,23 +81,20 @@
 
   <div class="search-zone">
 
-    <!-- SEARCH TABS -->
-    <div class="search-tabs">
-      <button class="search-tab active" id="tab-service" onclick="switchTab('service')"><i class="fa-solid fa-bus"></i> Service</button>
-      <button class="search-tab" id="tab-stop" onclick="switchTab('stop')"><i class="fa-solid fa-magnifying-glass"></i> Stop</button>
-      <button class="search-tab" id="tab-plan" onclick="switchTab('plan')"><i class="fa-solid fa-map-location-dot"></i> Plan</button>
-      <button class="search-tab" id="tab-map" onclick="switchTab('map')"><i class="fa-solid fa-cube"></i> Map</button>
-      <button class="search-tab" id="tab-favs" onclick="switchTab('favs')" style="display:none"><i class="fa-solid fa-star"></i> Favourites</button>
-    </div>
-
-    <!-- MY BUSES (my-buses.js) -->
-    <div id="my-buses" style="display:none"></div>
+    <!-- MAIN NAVIGATION: at the bottom on phones, at the top on wide screens -->
+    <nav class="search-tabs" aria-label="Main">
+      <button class="search-tab" id="tab-favs" onclick="switchTab('favs')"><i class="fa-solid fa-star"></i><span>Saved</span></button>
+      <button class="search-tab active" id="tab-service" onclick="switchTab('service')"><i class="fa-solid fa-bus"></i><span>Buses</span></button>
+      <button class="search-tab" id="tab-stop" onclick="switchTab('stop')"><i class="fa-solid fa-sign-hanging"></i><span>Stops</span></button>
+      <button class="search-tab" id="tab-plan" onclick="switchTab('plan')"><i class="fa-solid fa-route"></i><span>Plan</span></button>
+      <button class="search-tab" id="tab-map" onclick="switchTab('map')"><i class="fa-solid fa-map"></i><span>Map</span></button>
+    </nav>
 
     <!-- BUS STOP MODE (unified name + code search) -->
     <div id="mode-stop" style="display:none">
       <div class="search-bar" style="position:relative">
         <input class="stop-input text-mode" type="text" id="stopInput"
-          placeholder="Search bus stop by name/code"
+          placeholder="Stop name or code"
           oninput="onUnifiedInput()"
           onfocus="showRecentStops()"
           onkeydown="if(event.key==='Enter'&&unifiedHighlight>=0)selectUnifiedStop(unifiedHighlight);else if(event.key==='ArrowDown')moveUnified(1);else if(event.key==='ArrowUp')moveUnified(-1);else if(event.key==='Escape')closeUnified()"
@@ -123,16 +117,16 @@
         <div class="nearby-section">
           <div class="nearby-header">
             <div>
-              <div class="nearby-title"><i class="fa-solid fa-location-dot"></i> Nearby Stops</div>
+              <h2>Nearby stops</h2>
               <div class="nearby-sub" id="nearbySubtitle"></div>
             </div>
-            <button class="clear-nearby" onclick="clearNearby()">✕ Clear</button>
+            <button class="clear-nearby" onclick="clearNearby()">Clear</button>
           </div>
           <div id="nearbyList"></div>
         </div>
       </div>
       <div id="quickChips">
-        <div class="interchange-header"><i class="fa-solid fa-house"></i> Popular Bus Interchanges</div>
+        <h2>Bus interchanges</h2>
         <div class="interchange-grid">
           <div class="int-card" onclick="quickLoad('54009')"><div class="int-name">Ang Mo Kio</div></div>
           <div class="int-card" onclick="quickLoad('22009')"><div class="int-name">Boon Lay</div></div>
@@ -153,8 +147,8 @@
     <!-- BUS SERVICE MODE -->
     <div id="mode-service">
       <div class="search-bar">
-        <input class="stop-input text-mode" type="text" id="serviceInput" placeholder="Search bus service"
-          oninput="onServiceInput()" onfocus="showRecentServices()" onkeydown="if(event.key==='Enter'){closeServiceDropdown();doServiceSearch()}" style="letter-spacing:3px" autocomplete="off" />
+        <input class="stop-input text-mode" type="text" id="serviceInput" placeholder="Bus number" inputmode="search"
+          oninput="onServiceInput()" onfocus="showRecentServices()" onkeydown="if(event.key==='Enter'){closeServiceDropdown();doServiceSearch()}" autocomplete="off" />
         <button class="go-btn slim" onclick="clearServiceSearch()" aria-label="Clear service search">
           <i class="fa-solid fa-xmark"></i>
         </button>
@@ -162,7 +156,7 @@
       <div id="svc-dropdown" class="stop-name-results"></div>
 
       <div class="svc-browse-header">
-        <span class="svc-browse-title">All Services</span>
+        <span class="svc-browse-title">All services</span>
       </div>
       <div id="svc-browse-list" class="svc-browse-list">
         <div class="svc-browse-empty"><i class="fa-solid fa-spinner fa-spin"></i> Loading services…</div>
@@ -174,7 +168,7 @@
       <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px">
         <div class="plan-inputs-row" style="display:flex;gap:8px">
           <div style="position:relative;flex:1;min-width:0">
-            <div class="search-bar-title" style="font-size:10px;font-weight:700;letter-spacing:1px;color:var(--muted);text-transform:uppercase;margin-bottom:4px">From</div>
+            <label for="planFromInput">From</label>
             <div class="search-bar" style="position:relative">
               <input class="stop-input text-mode" type="text" id="planFromInput"
                 placeholder="Stop name…"
@@ -190,7 +184,7 @@
             <div class="stop-name-results" id="planFromResults" style="display:none;position:absolute;left:0;right:0;z-index:9999;margin-top:4px"></div>
           </div>
           <div style="position:relative;flex:1;min-width:0">
-            <div style="font-size:10px;font-weight:700;letter-spacing:1px;color:var(--muted);text-transform:uppercase;margin-bottom:4px">To</div>
+            <label for="planToInput">To</label>
             <div class="search-bar" style="position:relative">
               <input class="stop-input text-mode" type="text" id="planToInput"
                 placeholder="Stop name…"
@@ -207,7 +201,7 @@
           </div>
         </div>
         <div style="display:flex;gap:8px;margin-top:2px">
-          <button onclick="doPlanSearch()" style="width:100%;padding:10px;background:var(--red);color:#fff;border:none;border-radius:14px;font-family:'LTAIdentity',sans-serif;font-weight:700;font-size:18px;letter-spacing:1px;cursor:pointer"><i class="fa-solid fa-map-location-dot"></i> Find Route</button>
+          <button class="primary-btn" onclick="doPlanSearch()">Find route</button>
         </div>
       </div>
       <div id="plan-results" style="margin-top:16px"></div>
@@ -234,18 +228,18 @@
       <div class="m3d-hint">Only changes we know about are listed. Check with LTA or the bus operator before an important trip.</div>
     </div>
     <div id="mode-favs" style="display:none">
-      <div style="margin-top:12px">
-        <div class="fav-header"><i class="fa-solid fa-bus"></i> Services</div>
-        <div class="fav-grid" id="fav-grid-services"><div class="fav-empty">No favourite services yet.</div></div>
+      <section id="my-buses"></section>
+      <div id="favs-signed-in" style="display:none">
+        <section><h2>Stops</h2><div class="fav-grid" id="fav-grid-stops"></div></section>
+        <section><h2>Buses</h2><div class="fav-grid" id="fav-grid-services"></div></section>
+        <section><h2>Trips</h2><div class="fav-grid" id="fav-grid-plans"></div></section>
+        <p class="empty-note">Press and hold an item to change the order.</p>
       </div>
-      <div style="margin-top:20px">
-        <div class="fav-header"><i class="fa-solid fa-sign-hanging"></i> Bus Stops</div>
-        <div class="fav-grid" id="fav-grid-stops"><div class="fav-empty">No favourite stops yet.</div></div>
-      </div>
-      <div style="margin-top:20px">
-        <div class="fav-header"><i class="fa-solid fa-map-location-dot"></i> Plans</div>
-        <div class="fav-grid" id="fav-grid-plans"><div class="fav-empty">No favourite plans yet.</div></div>
-      </div>
+      <section id="favs-sign-in">
+        <h2>Saved stops, buses and trips</h2>
+        <p class="empty-note">Sign in to save them and see them on all your devices.</p>
+        <button class="secondary-btn" onclick="settingsSignIn()"><i class="fa-solid fa-user"></i> Sign in with Google</button>
+      </section>
     </div>
 
   </div>
@@ -295,7 +289,7 @@
 <div id="settings-drawer" style="position:fixed;top:0;right:0;bottom:0;width:min(320px,90vw);background:var(--card-bg);border-left:1.5px solid var(--card-border);z-index:10001;transform:translateX(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;overflow-y:auto">
   <!-- Header -->
   <div style="display:flex;align-items:center;justify-content:space-between;padding:20px 20px 16px;border-bottom:1px solid var(--card-border);flex-shrink:0">
-    <div style="font-family:'LTAIdentity',sans-serif;font-size:22px;font-weight:800;color:var(--white);letter-spacing:1px">SETTINGS</div>
+    <div style="font-family:'LTAIdentity',sans-serif;font-size:22px;font-weight:800;color:var(--white)">Settings</div>
     <button onclick="closeSettings()" aria-label="Close settings" style="background:none;border:none;color:var(--muted);font-size:22px;cursor:pointer;padding:4px;line-height:1">✕</button>
   </div>
 
@@ -309,16 +303,16 @@
   <div class="settings-section">
     <div class="settings-section-title">Preferences</div>
     <!-- Default tab -->
-    <div class="settings-row-label" style="font-weight:700">Default Tab</div>
-    <div style="font-size:12px;color:var(--muted);margin-bottom:10px">The first page you will be on after loading the app</div>
-    <div style="display:flex;flex-direction:column;gap:2px;margin-bottom:12px" id="settings-default-tab"></div>
+    <div class="settings-row-label" style="font-weight:700">Start page</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:10px">The page ShiokBus opens on</div>
+    <div class="segmented" id="settings-default-tab"></div>
     <!-- Theme -->
     <div class="settings-row-label" style="font-weight:700">Theme</div>
     <div style="font-size:12px;color:var(--muted);margin-bottom:10px">Choose a dark or light look</div>
-    <div style="display:flex;flex-direction:column;gap:2px;margin-bottom:12px" id="settings-theme-opts"></div>
-    <div class="settings-row-label" style="font-weight:700">Alerts</div>
-    <div style="font-size:12px;color:var(--muted);margin-bottom:10px">Train disruption banner at top of app</div>
-    <div id="settings-alert-banner"></div>
+    <div class="segmented" id="settings-theme-opts"></div>
+    <div class="settings-row-label" style="font-weight:700">Train alerts</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:10px">Show a banner when a train line is disrupted</div>
+    <div class="segmented" id="settings-alert-banner"></div>
   </div>
 
   <!-- About section -->
@@ -348,24 +342,24 @@
 </footer>
 
 <script src="scripts/utils.js?v=20261223d"></script>
-<script src="scripts/campus.js?v=20261223d"></script>
+<script src="scripts/campus.js?v=20261224k"></script>
 <script src="scripts/ntu.js?v=20261223d"></script>
 <script src="scripts/nus.js?v=20261223d"></script>
 <script src="scripts/mrt-map.js?v=20261223d"></script>
-<script src="scripts/nav.js?v=20261224j"></script>
-<script src="scripts/core.js?v=20261224j"></script>
-<script src="scripts/search.js?v=20261224j"></script>
-<script src="scripts/route.js?v=20261224h"></script>
-<script src="scripts/data.js?v=20261224j"></script>
-<script src="scripts/stop-view.js?v=20261224j"></script>
-<script src="scripts/favourites.js?v=20261224c"></script>
-<script src="scripts/news.js?v=20261224j"></script>
-<script src="scripts/my-buses.js?v=20261224j"></script>
+<script src="scripts/nav.js?v=20261224k"></script>
+<script src="scripts/core.js?v=20261224k"></script>
+<script src="scripts/search.js?v=20261224k"></script>
+<script src="scripts/route.js?v=20261224k"></script>
+<script src="scripts/data.js?v=20261224k"></script>
+<script src="scripts/stop-view.js?v=20261224k"></script>
+<script src="scripts/favourites.js?v=20261224k"></script>
+<script src="scripts/news.js?v=20261224k"></script>
+<script src="scripts/my-buses.js?v=20261224k"></script>
 <script src="scripts/mrt-names.js?v=20261224a"></script>
 <script src="scripts/planner.js?v=20261223d"></script>
 <script src="scripts/alerts.js?v=20261224a"></script>
-<script src="scripts/plan-results.js?v=20261224b"></script>
-<script src="scripts/settings.js?v=20261224h"></script>
+<script src="scripts/plan-results.js?v=20261224k"></script>
+<script src="scripts/settings.js?v=20261224k"></script>
 <script src="scripts/weather.js?v=20261223d"></script>
 <script src="scripts/leaflet.js"></script>
 

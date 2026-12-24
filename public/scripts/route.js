@@ -146,6 +146,8 @@ function paddedStopMap(allStops) {
   return _padMap;
 }
 
+const titleCase = t => t.toLowerCase().replace(/(^|\s)\w/g, c => c.toUpperCase());
+
 function renderRoute(rd, allStops) {
   const dir = rd.directions[rd.currentDir];
   const stopMap = paddedStopMap(allStops);
@@ -186,12 +188,8 @@ function renderRoute(rd, allStops) {
   const isNusLoop = isNusSvc && svcInfo._isLoop !== false; // R1/R2 are point-to-point, the rest circle
   const opBg = ((isNtuSvc || isNusSvc) && svcInfo.Color) ? svcInfo.Color : opToColor(operator, !!(rd.svcMap?.[svcNormKey + '-1']?._isPrivate || rd.svcMap?.[svcNormKey + '-2']?._isPrivate));
 
-  const freqPills = [
-    amPeak ? `<span class="svc-freq-pill"><span class="svc-freq-pill-label">AM</span>${amPeak}</span>` : '',
-    amOff  ? `<span class="svc-freq-pill"><span class="svc-freq-pill-label">Off-peak</span>${amOff}</span>` : '',
-    pmPeak ? `<span class="svc-freq-pill"><span class="svc-freq-pill-label">PM</span>${pmPeak}</span>` : '',
-    pmOff  ? `<span class="svc-freq-pill"><span class="svc-freq-pill-label">Eve</span>${pmOff}</span>` : '',
-  ].filter(Boolean).join('');
+  const freqs = [['Morning peak', amPeak], ['Daytime', amOff], ['Evening peak', pmPeak], ['Night', pmOff]].filter(([, f]) => f);
+  const hours = svcInfo?._isScheduled ? svcInfo.OperatingHours : '';
 
   // Compute sun seating recommendation for the whole route
   // NTU campus loops circle forever, so the closing leg (last stop back to the first) is part of the ride
@@ -203,25 +201,13 @@ function renderRoute(rd, allStops) {
 
   let html = `
     <div class="route-sticky-header">
-    <div class="route-hero" style="display:flex;flex-direction:column;gap:6px">
-      <div style="display:flex;align-items:center;gap:8px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;white-space:nowrap">
-        <div style="display:inline-flex;align-items:center;gap:6px;background:${opBg};color:${(isNusSvc && svcInfo.TextColor) || '#fff'};padding:6px 16px;border-radius:12px;flex-shrink:0${isNtuSvc ? ';box-shadow:inset 0 0 0 2px var(--ntu-orange)' : isNusSvc ? ';box-shadow:inset 0 0 0 2px var(--nus-orange)' : ''}"><span class="stop-title" style="font-size:inherit">${formatSvcNo(rd.svc)}</span></div>
-        ${freqPills}
-        ${isNtuSvc ? ntuLiveButton(rd.svc) : isNusSvc ? nusLiveButton(rd.svc) : ''}
-        ${rd.svcMap?.[svcNormKey + '-1']?._isScheduled ? `<span style="margin-left:auto;font-size:9px;color:var(--muted);white-space:normal;text-align:right;line-height:1.3;max-width:200px;flex-shrink:0"><i class="fa-solid fa-triangle-exclamation"></i> Timings for this service are estimated based on schedules and may not be fully accurate.</span>` : ''}
+      <div class="route-head">
+        <span class="route-plate" style="background:${opBg};color:${(isNusSvc && svcInfo.TextColor) || '#fff'}">${formatSvcNo(rd.svc)}</span>
+        <div class="route-head-text">${[catLabel && titleCase(catLabel), opLabel].filter(Boolean).map(t => `<span>${t}</span>`).join('')}</div>
+        <button class="icon-btn" onclick="shareView()" title="Share a link to this service" aria-label="Share a link to this service"><i class="fa-solid fa-share-nodes"></i></button>
+        <button class="icon-btn" id="svc-fav-btn-${rd.svc}" onclick="addSvcFavFromRoute('${rd.svc}')" title="Save this service" aria-label="Save this service" style="color:${(window._favs||{})['svc_'+favSvcId(rd.svc)]?'var(--yellow)':'var(--muted)'}">${(window._favs||{})['svc_'+favSvcId(rd.svc)]?'<i class="fa-solid fa-star"></i>':'<i class="fa-regular fa-star"></i>'}</button>
       </div>
-      <div style="display:flex;align-items:center;gap:8px">
-        ${category ? `<span style="color:${catColor};font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:1px;flex-shrink:0">${catLabel}</span>` : ''}
-        ${category && opLabel ? `<span style="color:var(--card-border);flex-shrink:0">·</span>` : ''}
-        ${opLabel ? `<span style="color:var(--muted);font-size:11px;flex-shrink:0">${opLabel}</span>` : ''}
-        <div style="flex:1"></div>
-        <button onclick="toggleJourneyDetails()" id="journey-details-btn" style="padding:4px 10px;border:1.5px solid var(--card-border);border-radius:8px;background:none;color:var(--muted);font-family:'LTAIdentity',sans-serif;font-weight:600;font-size:11px;cursor:pointer;letter-spacing:.5px;transition:all .2s;white-space:nowrap;flex-shrink:0"><i class="fa-solid fa-circle-info"></i> Where to sit? ›</button>
-        <button onclick="shareView()" title="Share a link to this service" aria-label="Share a link to this service" style="background:none;border:1.5px solid var(--card-border);border-radius:8px;padding:4px 10px;font-size:16px;cursor:pointer;line-height:1;flex-shrink:0;color:var(--muted)"><i class="fa-solid fa-share-nodes"></i></button>
-        <button id="svc-fav-btn-${rd.svc}" onclick="addSvcFavFromRoute('${rd.svc}')" style="background:none;border:1.5px solid var(--card-border);border-radius:8px;padding:4px 10px;font-size:18px;cursor:pointer;line-height:1;transition:all .2s;flex-shrink:0;color:${(window._favs||{})['svc_'+favSvcId(rd.svc)]?'var(--yellow)':'var(--muted)'}" title="Favourite this service">${(window._favs||{})['svc_'+favSvcId(rd.svc)]?'<i class="fa-solid fa-star"></i>':'<i class="fa-regular fa-star"></i>'}</button>
-      </div>
-    </div>
-    <div id="journey-details-here"></div>
-    <div class="dir-toggle">`;
+    <div class="dir-toggle${rd.directions.length === 1 ? ' single' : ''}">`;
 
   const isLoop = rd.directions.length === 1;
   // Dual-loop: LTA DataMall stores both loops as a single Direction 1.
@@ -260,12 +246,20 @@ function renderRoute(rd, allStops) {
       const loopLine = (isLoop && loopDesc) ? '<div class="dir-btn-loop">via ' + loopDesc + '</div>' : '';
       label = isLoop
         ? '<div class="dir-btn-dest">' + dFirst + ' → ' + dLast + '</div>' + loopLine
-        : '<div class="dir-btn-dest">' + dFirst + ' → ' + dLast + '</div>';
+        : '<div class="dir-btn-dest">To ' + dLast + '</div>';
     }
     html += '<button class="dir-btn' + (i===rd.currentDir?' active':'') + '" onclick="switchDir(' + i + ')">' + label + '</button>';
   });
 
   html += `</div>`; // close dir-toggle
+  html += `<div class="route-tools">
+      <button class="secondary-btn" id="journey-details-btn" onclick="toggleJourneyDetails()" aria-expanded="false"><i class="fa-solid fa-sun"></i> Where to sit</button>
+      ${freqs.length || hours ? `<button class="secondary-btn" onclick="const f=document.getElementById('route-freq');f.hidden=!f.hidden;this.setAttribute('aria-expanded',!f.hidden)" aria-expanded="false"><i class="fa-regular fa-clock"></i> ${freqs.length ? 'How often' : 'Hours'}</button>` : ''}
+      ${isNtuSvc ? ntuLiveButton(rd.svc) : isNusSvc ? nusLiveButton(rd.svc) : ''}
+    </div>
+    <dl class="route-freq" id="route-freq" hidden>${freqs.map(([when, f]) => `<div><dt>${when}</dt><dd>${f}</dd></div>`).join('')}${hours ? `<div><dt>Runs</dt><dd>${escapeHtml(hours)}</dd></div>` : ''}</dl>
+    ${svcInfo?._isScheduled ? '<p class="empty-note">Times for this service are estimated from its schedule.</p>' : ''}
+    <div id="journey-details-here"></div>`;
 
   html += `</div>`; // close route-sticky-header
   html += `<div class="news-slot" data-news-service="${escapeHtml(rd.svc)}"></div>`;
@@ -279,7 +273,7 @@ function renderRoute(rd, allStops) {
     // For PBS stops without a bus stop code, use a synthetic key so IDs remain unique/valid
     const stopKey = s.BusStopCode || ('pbs-seq-' + s.StopSequence);
     const dist = s.Distance ? (s.Distance >= 1 ? s.Distance.toFixed(1)+'km' : Math.round(s.Distance*1000)+'m') : '';
-    const isFirst = i === 0, isLast = i === dir.stops.length - 1;
+    const isLast = i === dir.stops.length - 1;
     const wdFirst = s.WD_FirstBus && s.WD_FirstBus !== '-' ? s.WD_FirstBus : null;
     const wdLast  = s.WD_LastBus  && s.WD_LastBus  !== '-' ? s.WD_LastBus  : null;
     const satFirst= s.SAT_FirstBus && s.SAT_FirstBus !== '-' ? s.SAT_FirstBus : null;
@@ -294,44 +288,38 @@ function renderRoute(rd, allStops) {
         ${satFirst ? `<div class="rs-timing-day">Saturday</div><div class="rs-timing-val">${fmtTime(satFirst)}</div><div class="rs-timing-val">${fmtTime(satLast)}</div>` : ''}
         ${sunFirst ? `<div class="rs-timing-day">Sunday</div><div class="rs-timing-val">${fmtTime(sunFirst)}</div><div class="rs-timing-val">${fmtTime(sunLast)}</div>` : ''}
       </div>` : '';
+    const esc = t => (t || '').replace(/'/g, '');
+    const alerts = alertsForStopName(name);
     html += `
       <div class="route-stop-item">
-        <div class="route-line">
-          <div class="route-dot" style="${isFirst?'margin-top:20px':''}"></div>
-          ${dist ? `<div class="route-dist-side">${dist}</div>` : ''}
-          ${!isLast ? '<div class="route-connector"></div>' : ''}
-        </div>
+        <div class="route-line"><div class="route-dot">${s.StopSequence}</div>${!isLast ? '<div class="route-connector"></div>' : ''}</div>
         <div style="flex:1;min-width:0">
           <div class="route-stop-card" onclick="toggleRouteStop('rs-${stopKey}-${i}', '${stopKey}', this)">
-            <div class="route-seq">${s.StopSequence}</div>
             <div class="route-stop-info">
-              <div class="route-stop-name" data-stop-name="${name}">${stopLabel(name)}</div>
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:5px;margin-top:2px">
-                <span class="route-stop-code" style="margin:0">${displayCode}${road?' · '+road:''}</span>
-                <div style="display:flex;align-items:center;gap:3px;flex-shrink:0">
-                  ${mrtPills(name, true)}
-                  ${(() => { const as = alertsForStopName(name); return as.length ? `<button onclick="event.stopPropagation();openTrainAlertModal()" title="Train disruption on ${as.map(a=>a.Line).join(', ')}" style="background:none;border:none;color:#FF3333;cursor:pointer;font-size:12px;padding:0;line-height:1;flex-shrink:0"><i class="fa-solid fa-triangle-exclamation"></i></button>` : ''; })()}
-                  ${/Changi Airport Ter | Seletar Airport/i.test(name) ? '<span style="transform:rotate(-90deg)"><i class="fa-solid fa-plane"></i></span>' : ''}
-                  ${/S'pore Zoo/i.test(name) ? '<i class="fa-solid fa-paw"></i>' : ''}
-                  ${/Bird Paradise/i.test(name) ? '<i class="fa-solid fa-dove"></i>' : ''}
-                  ${/Marina Bay Cruise Ctr/i.test(name) ? '<i class="fa-solid fa-ship"></i>' : ''}
-                  ${/Natl Stadium/i.test(name) ? '<i class="fa-solid fa-stadium"></i>' : ''}
-                  </div>
-              </div>
+              <div class="route-stop-name"><span data-stop-name="${name}">${stopLabel(name, true)}</span>${
+                /Changi Airport Ter|Seletar Airport/i.test(name) ? ' <i class="fa-solid fa-plane"></i>' : ''}${
+                /S'pore Zoo/i.test(name) ? ' <i class="fa-solid fa-paw"></i>' : ''}${
+                /Bird Paradise/i.test(name) ? ' <i class="fa-solid fa-dove"></i>' : ''}${
+                /Marina Bay Cruise Ctr/i.test(name) ? ' <i class="fa-solid fa-ship"></i>' : ''}</div>
+              <div class="route-stop-code">${displayCode}${road ? `<span>${road}</span>` : ''}</div>
             </div>
-            <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
-              <button class="view-btn" title="View bus stop location on map" data-key="stop_${s.BusStopCode}" onclick="event.stopPropagation();viewStopOnMap('${s.BusStopCode}','${name.replace(/'/g,'')}','${(road||'').replace(/'/g,'')}','${rd.svc.replace(/'/g,'')}')" style="font-size:16px;color:var(--muted)">${(window._favs||{})['stop_'+s.BusStopCode]?'<i class="fa-solid fa-location-dot"></i>':'<i class="fa-solid fa-location-dot"></i>'}</button>
-              <button class="fav-btn" title="Add bus stop to favourites" data-key="stop_${s.BusStopCode}" onclick="event.stopPropagation();addStopFav('${s.BusStopCode}','${name.replace(/'/g,'')}','${(road||'').replace(/'/g,'')}')" style="font-size:16px;color:var(--muted)">${(window._favs||{})['stop_'+s.BusStopCode]?'<i class="fa-solid fa-star"></i>':'<i class="fa-regular fa-star"></i>'}</button>
-              <div class="rs-chevron">›</div>
-            </div>
+            ${alerts.length ? `<button class="route-warn-btn icon-btn" onclick="event.stopPropagation();openTrainAlertModal()" title="Train disruption on ${alerts.map(a => a.Line).join(', ')}" style="color:#FF3333"><i class="fa-solid fa-triangle-exclamation"></i></button>` : ''}
+            ${dist ? `<span class="route-dist">${dist}</span>` : ''}
+            <i class="rs-chevron fa-solid fa-chevron-down"></i>
           </div>
           <div class="rs-expand" id="rs-${stopKey}-${i}">
             <div class="rs-expand-inner">
-              ${(timingRows || s._pbsStop) ? `<div class="rs-actions" style="display:flex;align-items:center;justify-content:space-between;gap:6px">${timingRows ? `<button class="rs-action-btn" style="color:var(--cyan);background:#00C8E015;border-color:#00C8E030" onclick="toggleRouteTiming('rtp-${stopKey}-${i}', this)"><i class="fa-regular fa-clock"></i> First / Last</button>` : '<div></div>'}<button class="rs-action-btn" style="color:var(--muted)" onclick="event.stopPropagation();loadArrivalsInRoute('${stopKey}', '${s.StopSequence}')">↻ Refresh</button></div>` : ''}
+              <div class="action-bar">
+                ${s.BusStopCode ? actionButton('fa-sign-hanging', 'Stop', `quickLoad('${s.BusStopCode}')`)
+                  + actionButton('fa-location-dot', 'Map', `viewStopOnMap('${s.BusStopCode}','${esc(name)}','${esc(road)}','${esc(rd.svc)}')`)
+                  + favActionButton('stop_' + s.BusStopCode, 'Save', `addStopFav('${s.BusStopCode}','${esc(name)}','${esc(road)}')`) : ''}
+                ${timingRows ? actionButton('fa-regular fa-clock', 'First / last', `toggleRouteTiming('rtp-${stopKey}-${i}', this)`) : ''}
+                ${timingRows || s._pbsStop ? actionButton('fa-rotate-right', 'Refresh', `loadArrivalsInRoute('${stopKey}', '${s.StopSequence}')`) : ''}
+              </div>
+              ${timingRows ? `<div class="rs-timing-panel" id="rtp-${stopKey}-${i}" style="display:none">${timingRows}</div>` : ''}
               <div class="rs-arrivals" id="ra-${stopKey}-${i}">
                 <div class="rs-arrivals-placeholder">Loading…</div>
               </div>
-              ${timingRows ? `<div class="rs-timing-panel" id="rtp-${stopKey}-${i}" style="display:none">${timingRows}</div>` : ''}
             </div>
           </div>
         </div>
@@ -347,7 +335,7 @@ function renderRoute(rd, allStops) {
   planBoardIdx = -1; planAlightIdx = -1;
 
   const tabsHtml = `
-    <div id="journey-details-wrap" style="display:none;margin-bottom:12px;border:1.5px solid var(--card-border);border-radius:16px;overflow:visible">
+    <div id="journey-details-wrap" style="display:none">
       <div id="jp-sun" style="display:none">${routeSunPanel}</div>
       <div id="jp-plan" style="display:block">
         <div class="plan-trip-wrap">
@@ -403,11 +391,7 @@ function toggleJourneyDetails() {
   if (!wrap) return;
   const isOpen = wrap.style.display !== 'none';
   wrap.style.display = isOpen ? 'none' : 'block';
-  if (btn) {
-    btn.style.color = isOpen ? 'var(--muted)' : 'var(--white)';
-    btn.style.borderColor = isOpen ? 'var(--card-border)' : 'var(--cyan)';
-    btn.innerHTML = isOpen ? '<i class="fa-solid fa-circle-info"></i> Where to sit? ›' : '<i class="fa-solid fa-circle-info"></i> Where to sit? ∨';
-  }
+  btn?.setAttribute('aria-expanded', !isOpen);
 }
 
 function populatePlanDropdowns() {

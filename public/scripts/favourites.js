@@ -34,6 +34,9 @@ function renderFavourites() {
   const svcGrid = document.getElementById('fav-grid-services');
   const stopGrid = document.getElementById('fav-grid-stops');
   if (!svcGrid || !stopGrid) return;
+  const signedIn = !!window._currentUser;
+  document.getElementById('favs-signed-in').style.display = signedIn ? '' : 'none';
+  document.getElementById('favs-sign-in').style.display = signedIn ? 'none' : '';
   const favs = window._favs || {};
 
   // Older saves may be spelled differently (e.g. "NTU Blue" vs "NTU BLUE"); hide the stale copy when the canonical one exists
@@ -44,7 +47,6 @@ function renderFavourites() {
 
   const renderCard = key => {
     const f = favs[key];
-    const icon = f.type === 'stop' ? '<i class="fa-solid fa-sign-hanging"></i>' : f.type === 'plan' ? '<i class="fa-solid fa-map-location-dot"></i>' : '<i class="fa-solid fa-bus"></i>';
     let sub = f.sub || '';
     if (f.type === 'service' && ALL_SERVICES) {
       const svc = favSvcId(f.id);
@@ -62,19 +64,23 @@ function renderFavourites() {
       }
     }
     const news = newsFavLine(f);
+    const info = f.type === 'service' && (ALL_SERVICES?.[normalizeServiceNo(f.id) + '-1'] || ALL_SERVICES?.[normalizeServiceNo(f.id) + '-2']);
+    const plate = f.type === 'service' ? `<span class="svc-drop-num ${opClass(info?.Operator || '', !!info?._isPrivate)}">${escapeHtml(formatSvcNo(f.name))}</span>` : '';
     return `<div class="fav-card" data-key="${key}" draggable="true">
-      <div class="fav-card-type">${icon} ${f.type}</div>
-      <div class="fav-card-name">${escapeHtml(f.name)}</div>
-      ${sub ? `<div class="fav-card-sub">${escapeHtml(sub)}</div>` : ''}
-      ${news ? `<div class="fav-card-news"><i class="fa-solid fa-bell"></i> ${escapeHtml(news)}</div>` : ''}
-      <div class="fav-remove" data-remove="${key}"><i class="fa-solid fa-xmark"></i></div>
+      ${plate}
+      <div class="fav-card-text">
+        ${plate ? '' : `<div class="fav-card-name">${escapeHtml(f.name)}</div>`}
+        ${sub ? `<div class="fav-card-sub">${escapeHtml(sub)}</div>` : ''}
+        ${news ? `<div class="fav-card-news">${escapeHtml(news)}</div>` : ''}
+      </div>
+      <button class="icon-btn fav-remove" data-remove="${key}" title="Remove" aria-label="Remove ${escapeHtml(f.name)}"><i class="fa-solid fa-xmark"></i></button>
     </div>`;
   };
 
-  svcGrid.innerHTML = services.length ? services.map(renderCard).join('') : '<div class="fav-empty">No favourite services yet.</div>';
+  svcGrid.innerHTML = services.length ? services.map(renderCard).join('') : '<div class="fav-empty">Open a bus and tap its star to keep it here.</div>';
   const planGrid = document.getElementById('fav-grid-plans');
-  if (planGrid) planGrid.innerHTML = plans.length ? plans.map(renderCard).join('') : '<div class="fav-empty">No favourite plans yet.</div>';
-  stopGrid.innerHTML = stops.length ? stops.map(renderCard).join('') : '<div class="fav-empty">No favourite stops yet.</div>';
+  if (planGrid) planGrid.innerHTML = plans.length ? plans.map(renderCard).join('') : '<div class="fav-empty">Plan a trip and tap Save route to keep it here.</div>';
+  stopGrid.innerHTML = stops.length ? stops.map(renderCard).join('') : '<div class="fav-empty">Open a stop and tap its star to keep it here.</div>';
 
   // Wire up clicks and drag-reorder for each grid
   [
@@ -290,13 +296,13 @@ function updateFavButtons() {
   document.querySelectorAll('.fav-btn').forEach(btn => {
     const key = btn.dataset.key;
     const isFav = !!(window._favs && window._favs[key]);
-    btn.innerHTML = isFav ? '<i class="fa-solid fa-star"></i>' : '<i class="fa-regular fa-star"></i>';
+    (btn.querySelector('.btn-icon') || btn).innerHTML = isFav ? '<i class="fa-solid fa-star"></i>' : '<i class="fa-regular fa-star"></i>';
     btn.style.setProperty('color', isFav ? 'var(--yellow)' : 'var(--muted)', 'important');
   });
   document.querySelectorAll('[id^="svc-fav-btn-"]').forEach(btn => {
     const svc = btn.id.replace('svc-fav-btn-', '');
     const isFav = !!(window._favs && window._favs['svc_' + favSvcId(svc)]);
-    btn.innerHTML = isFav ? '<i class="fa-solid fa-star"></i>' : '<i class="fa-regular fa-star"></i>';
+    (btn.querySelector('.btn-icon') || btn).innerHTML = isFav ? '<i class="fa-solid fa-star"></i>' : '<i class="fa-regular fa-star"></i>';
     btn.style.setProperty('color', isFav ? 'var(--yellow)' : 'var(--muted)', 'important');
   });
 }

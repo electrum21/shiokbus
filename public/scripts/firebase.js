@@ -43,16 +43,13 @@ onAuthStateChanged(auth, user => {
         const authBtn = document.getElementById('auth-btn');
         const img = document.createElement('img');
         if (user.photoURL) img.src = user.photoURL;
-        img.style.cssText = 'width:26px;height:26px;border-radius:50%;margin-right:6px;vertical-align:middle';
+        img.style.cssText = 'width:28px;height:28px;border-radius:50%';
         const nameEl = document.createElement('span');
         nameEl.className = 'auth-name';
         nameEl.textContent = (user.displayName || user.email || '').split(' ')[0];
         authBtn.replaceChildren(img, nameEl);
         document.getElementById('auth-btn').title = 'Settings';
         window.renderSettingsAccount && window.renderSettingsAccount();
-        // Show favourites tab
-        const favTabBtn = document.getElementById('tab-favs');
-        if (favTabBtn) favTabBtn.style.display = '';
         // Load UI preferences (theme/default tab) from Firestore
         window.loadUiPreferences && window.loadUiPreferences();
         // Load alert banner preference
@@ -70,17 +67,14 @@ onAuthStateChanged(auth, user => {
         }, e => logError('syncing favourites', e));
         });
     } else {
-        document.getElementById('auth-btn').innerHTML = '<span style="font-size:16px;margin-right:4px"><i class="fa-solid fa-user"></i></span><span class="auth-name"> Sign in</span>';
+        document.getElementById('auth-btn').innerHTML = '<i class="fa-solid fa-user"></i><span class="auth-name">Sign in</span>';
         document.getElementById('auth-btn').title = 'Settings';
         window.renderSettingsAccount && window.renderSettingsAccount();
-        // Hide favourites tab and switch away if currently on it
-        const favTabBtn2 = document.getElementById('tab-favs');
-        if (favTabBtn2) favTabBtn2.style.display = 'none';
-        if (currentTab === 'favs') switchTab('service');
         window._favs = {};
         FAV_ORDER = { service: [], stop: [], plan: [] };
         if (unsubFavs) { unsubFavs(); unsubFavs = null; }
         window.updateFavButtons && window.updateFavButtons();
+        window.renderFavourites && window.renderFavourites(); // shows the sign-in prompt
     }
 });
 

@@ -35,6 +35,7 @@ function syncUrl() {
     _syncQueued = false;
     const view = currentView(), url = viewUrl(view);
     showMyBuses();
+    document.getElementById('mode-stop')?.classList.toggle('stop-shown', !!_shownStop); // hides Near Me next to results
     document.title = view.stop ? `${stopByCode(view.stop)?.Description || 'Stop ' + view.stop} · shiokbus`
       : view.service ? `Service ${formatSvcNo(view.service)} · shiokbus` : 'shiokbus';
     if (url !== _viewUrl) {

@@ -344,6 +344,7 @@ shiokbus/
 │   ├── index.html              # HTML structure and entry point
 │   ├── manifest.json, sw.js, offline.html  # Home screen install and offline page (nothing else is cached)
 │   ├── styles.css              # All application styles
+│   ├── design.css              # Visual design: colours, type, layout (loaded after styles.css)
 │   ├── assets/
 │   │   ├── pbs-services.json       # PBS timetable data (hand-curated)
 │   │   ├── sentosa-services.json   # Sentosa bus service data

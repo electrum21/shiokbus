@@ -198,29 +198,12 @@ async function campusRenderStopCards({ code, publicCount, entries, wrapId, load,
 
 // One stop-view card. `first` / `next` are strings from campusMins (or null); `note` shows when there is no ETA.
 function campusCardHtml({ svc, code, delay, opClass, tag, route, first, next, lc1, lc2, note }) {
-  const big = first === 'ARR' ? 'ARR' : first ? first.replace(' min', '') : '—';
-  const unit = first && first !== 'ARR' ? 'min' : '';
-  const fav = (window._favs || {})['svc_' + favSvcId(svc.ServiceNo)];
-  return `
-    <div class="bus-card" style="animation-delay:${delay * .09}s">
-      <div class="card-top">
-        <div class="bus-num-col ${opClass}" onclick="goToService('${svc.ServiceNo}', '${code}')" style="position:relative;${campusPillStyle(svc)}">
-          <div class="bus-num-from">${tag}</div>
-          <div class="bus-num">${route}</div>
-          <div class="bus-num-to">Campus shuttle</div>
-        </div>
-        <div class="card-middle">
-          <div class="arrival-row">
-            <div class="first-timing"><div class="mins-big">${big}</div><div class="mins-unit">${unit}</div></div>
-            ${next ? `<div class="next-pill"><span>${next}</span>${busTypeIcon('SD', true, lc2)}</div>` : ''}
-          </div>
-          ${first !== null ? `<div class="bus-type-tag">${busTypeIcon('SD', false, lc1)}</div>` : (note ? `<div class="bus-type-tag" style="color:var(--muted);font-size:11px">${note}</div>` : '')}
-        </div>
-        <div class="card-right">
-          <button class="sun-toggle-btn fav-btn" data-key="svc_${favSvcId(svc.ServiceNo)}" onclick="event.stopPropagation();addSvcFavSmart('${svc.ServiceNo}')" style="background:none;justify-content:center;font-size:16px;color:${fav ? 'var(--yellow)' : 'var(--muted)'}">${fav ? '<i class="fa-solid fa-star"></i>' : '<i class="fa-regular fa-star"></i>'}</button>
-        </div>
-      </div>
-    </div>`;
+  const time = (t, colour) => ({ value: t === 'ARR' ? 'Arr' : t.replace(' min', ''), unit: t === 'ARR' ? '' : 'min', icon: busTypeIcon('SD', true, colour) });
+  return busCardHtml({
+    id: tag + delay, svc: svc.ServiceNo, stop: code, plate: { cls: opClass, style: campusPillStyle(svc), text: route },
+    to: `${tag} campus shuttle`, note: first === null ? note || '' : '',
+    times: [first !== null && time(first, lc1), next && time(next, lc2)].filter(Boolean),
+  });
 }
 
 // Route view: one time cell (m = minutes or null; err = lookup failed). `crowd` is a SEA/SDA/LSD key.
@@ -250,7 +233,7 @@ const CAMPUS_LIVE_STALE_S = 90;
 
 // Header button for one service's route view (placed above the favourite star). openFn: 'ntuLiveOpen' | 'nusLiveOpen'.
 function campusLiveButton(openFn, serviceNo) {
-  return `<button class="campus-live-btn" style="margin-left:auto;flex-shrink:0;padding:5px 10px;font-size:12px" onclick="event.stopPropagation();${openFn}('${serviceNo}')"><i class="fa-solid fa-location-crosshairs"></i> Live</button>`;
+  return `<button class="secondary-btn campus-live-btn" onclick="event.stopPropagation();${openFn}('${serviceNo}')"><i class="fa-solid fa-location-crosshairs"></i> Live</button>`;
 }
 
 // Stop polling and reset the shared modal's title / status line. `live` may be null.
