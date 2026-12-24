@@ -224,61 +224,63 @@ function isServiceOperatingNow(operatingHours, dayOnly = false) {
   return true;
 }
 
-// Computes estimated arrival times for frequency-based private services
-// (Sentosa buses, etc.) that don't have fixed timetables. Treats the service
-// as running at perfectly even headways from the start of its operating day,
-// then finds all buses that are currently en route or about to depart within
-// the next 45 minutes. Walks backward from the current cycle position far
-// enough to catch buses that left the origin several intervals ago but haven't
-// reached this stop yet — important for stops with high StopOffsetMins.
-// Computes estimated arrival times for frequency-based private services
-// (Sentosa buses, etc.) that don't have fixed timetables. Treats the service
-// as running at perfectly even headways from the start of its operating day,
-// then finds all buses that are currently en route or about to depart within
-// the next 45 minutes. Walks backward from the current cycle position far
-// enough to catch buses that left the origin several intervals ago but haven't
-// reached this stop yet — important for stops with high StopOffsetMins.
-function synthesisePrivateArrivals(privateSvc, dir, stopOffset = 0) {
+// Estimated arrivals for private services that publish how often they run instead of a timetable (Sentosa buses, RWS8).
+// "07:00" → minutes after midnight; past midnight carries on counting, e.g. "24:10".
+function clockMins(t) { const [h, m] = t.split(':').map(Number); return h * 60 + m; }
 
-  const freq = dir.Frequency || privateSvc.Frequency || '';
-  const hours = dir.OperatingHours || privateSvc.OperatingHours || '';
-  // Check day-of-week and time window before doing anything else
-  if (!isServiceOperatingNow(hours)) return null;
-  const freqMatch = freq.match(/(\d+)(?:[-–](\d+))?/);
-  if (!freqMatch) return null;
-  const freqMin = parseInt(freqMatch[1]);
-  const freqMax = freqMatch[2] ? parseInt(freqMatch[2]) : freqMin;
-  const interval = Math.round((freqMin + freqMax) / 2);
-  const hoursMatch = hours.match(/(\d+)(?::(\d+))?\s*(am|pm)\s*[-–]\s*(\d+)(?::(\d+))?\s*(am|pm)/i);
-  let startMins = 7 * 60, endMins = 24 * 60 + 10;
-  if (hoursMatch) {
-    startMins = parse12h(hoursMatch[1], hoursMatch[2], hoursMatch[3]);
-    endMins   = parse12h(hoursMatch[4], hoursMatch[5], hoursMatch[6]);
-    if (endMins < startMins) endMins += 24 * 60;
+const isoDay = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+// A public holiday, or a Saturday or Sunday next to a holiday on the Friday or Monday
+function isHolidayOrLongWeekend(d) {
+  const holiday = offset => PUBLIC_HOLIDAYS.has(isoDay(new Date(d.getFullYear(), d.getMonth(), d.getDate() + offset)));
+  const dow = d.getDay();
+  return holiday(0) || (dow === 6 && (holiday(-1) || holiday(2))) || (dow === 0 && (holiday(-2) || holiday(1)));
+}
+
+// Departure times from the first stop on one service day (a Date), in minutes after that day's midnight.
+// Headways lists how often the bus runs in each part of the day; its last time is the last bus. LastBus holds dates
+// (MM-DD) with a later last bus, such as Christmas Eve. HolidayHeadways replaces Headways on holidays. Without Headways, Frequency and OperatingHours are used.
+function privateDepartures(privateSvc, dir, day) {
+  const headways = (dir.HolidayHeadways && isHolidayOrLongWeekend(day)) ? dir.HolidayHeadways : dir.Headways;
+  let bands = headways?.map(b => ({ from: clockMins(b.from), to: clockMins(b.to), every: b.every }));
+  if (!bands) {
+    const freq = (dir.Frequency || privateSvc.Frequency || '').match(/(\d+)(?:[-–](\d+))?/);
+    const h = (dir.OperatingHours || privateSvc.OperatingHours || '').match(/(\d+)(?::(\d+))?\s*(am|pm)\s*[-–]\s*(\d+)(?::(\d+))?\s*(am|pm)/i);
+    if (!freq || !h) return [];
+    const from = parse12h(h[1], h[2], h[3]);
+    let to = parse12h(h[4], h[5], h[6]);
+    if (to < from) to += 1440;
+    bands = [{ from, to, every: Math.round((+freq[1] + +(freq[2] || freq[1])) / 2) }];
   }
+  const final = bands[bands.length - 1];
+  const lastBus = dir.LastBus?.[isoDay(day).slice(5)];
+  if (lastBus) final.to = clockMins(lastBus);
+  const out = [];
+  for (const { from, to, every } of bands) for (let t = from; t < to; t += every) out.push(t);
+  out.push(final.to);
+  return out;
+}
+
+// The next arrivals at one stop (up to 3, from 2 min ago to 45 min ahead) as [{ diff, hhmm }], or null. Used by both
+// the stop page and the route page. Buses that left yesterday evening still count after midnight.
+function synthesisePrivateArrivals(privateSvc, dir, stop = {}) {
+  if (stop.AlightOnly) return null; // nobody can board at the end of a one-way shuttle
+  const hours = dir.OperatingHours || privateSvc.OperatingHours || '';
   const now = new Date();
   const nowMins = now.getHours() * 60 + now.getMinutes();
-  const nowAdj = nowMins < startMins ? nowMins + 24 * 60 : nowMins;
-  if (nowAdj > endMins) return null;
-  // Allow showing up to 45 min before service starts
-  if (nowAdj < startMins - 45) return null;
-  const elapsed = (nowAdj - startMins) % interval;
-  // Walk back far enough to catch buses already en route to this stop.
-  // Uses the same logic as buildSinglePrivateRow so both views show identical times.
   const upcoming = [];
-  let originDiff = -elapsed;
-  while ((originDiff - interval) + stopOffset >= -2) originDiff -= interval;
-  while (upcoming.length < 3) {
-    const diffMins = originDiff + stopOffset;
-    if (diffMins > 45) break;
-    if (diffMins >= -2) {
-      const arrMins = (nowMins + diffMins + 24 * 60) % (24 * 60);
-      const hhmm = String(Math.floor(arrMins / 60)).padStart(2,'0') + ':' + String(arrMins % 60).padStart(2,'0');
-      upcoming.push({ diff: diffMins, hhmm });
+  for (const back of [1, 0]) {
+    if (back ? !/daily/i.test(hours) : !isServiceOperatingNow(hours, true)) continue;
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - back);
+    for (const departure of privateDepartures(privateSvc, dir, d)) {
+      const arrival = departure + (stop.StopOffsetMins ?? 0);
+      const diff = arrival - back * 1440 - nowMins;
+      if (diff < -2 || diff > 45 || (stop.NotAfter && arrival > clockMins(stop.NotAfter))) continue;
+      const t = arrival % 1440;
+      upcoming.push({ diff, hhmm: `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}` });
     }
-    originDiff += interval;
   }
-  return upcoming.length ? upcoming : null;
+  return upcoming.length ? upcoming.slice(0, 3) : null;
 }
 
 function buildPrivateStopCard(privateSvc, dir, arrivals, stopCode, cardIndex) {
@@ -541,7 +543,7 @@ function render(code, data) {
   let privateHtml = '';
   let privateCount = 0;
   privateAtStop.forEach(({ privateSvc, dir, stop: matchedStop }) => {
-    const arrivals = synthesisePrivateArrivals(privateSvc, dir, matchedStop?.StopOffsetMins ?? 0);
+    const arrivals = synthesisePrivateArrivals(privateSvc, dir, matchedStop);
     if (!arrivals) return;
     privateHtml += buildPrivateStopCard(privateSvc, dir, arrivals, code, svcs.length + privateCount);
     privateCount++;
@@ -793,63 +795,9 @@ function buildSinglePrivateRow(code, stopEntry) {
   const dirMeta = pbsSvcMeta?.Directions?.[String(stopEntry.Direction || 1)];
   const isFreqBased = !dirMeta?.DepartureTimes?.length;
 
-  // Check operating hours before rendering anything
-  // For scheduled (DepartureTimes) services, only check day-of-week — Timings filter handles the 45-min window
-  const hours = dirMeta?.OperatingHours || pbsSvcMeta?.OperatingHours || '';
-  if (!isServiceOperatingNow(hours, !isFreqBased)) return '';
-
   if (isFreqBased) {
-    const freq = dirMeta?.Frequency || pbsSvcMeta?.Frequency || '';
-    const hours = dirMeta?.OperatingHours || pbsSvcMeta?.OperatingHours || '';
-
-    // Parse frequency: use the average (or max) of the range as spacing
-    const freqMatch = freq.match(/(\d+)(?:[-–](\d+))?/);
-    if (!freqMatch) return '';
-    const freqMin = parseInt(freqMatch[1]);
-    const freqMax = freqMatch[2] ? parseInt(freqMatch[2]) : freqMin;
-    const interval = Math.round((freqMin + freqMax) / 2); // average interval in minutes
-
-    // Parse operating hours to get start/end window: e.g. "Daily 7:00am – 12:10am"
-    const hoursMatch = hours.match(/(\d+)(?::(\d+))?\s*(am|pm)\s*[-–]\s*(\d+)(?::(\d+))?\s*(am|pm)/i);
-    let startMins = 7 * 60, endMins = 24 * 60 + 10; // fallback: 7am–12:10am
-    if (hoursMatch) {
-      startMins = parse12h(hoursMatch[1], hoursMatch[2], hoursMatch[3]);
-      endMins   = parse12h(hoursMatch[4], hoursMatch[5], hoursMatch[6]);
-      // Handle past-midnight end (e.g. 12:10am = 10 mins past midnight = 1450 mins from day start if > start)
-      if (endMins < startMins) endMins += 24 * 60;
-    }
-
-    const now = new Date();
-    const nowMins = now.getHours() * 60 + now.getMinutes();
-
-    // Check if currently within operating hours
-    const nowAdj = nowMins < startMins ? nowMins + 24 * 60 : nowMins;
-    if (nowAdj > endMins) return ''; // outside operating hours — show nothing
-
-    // Stop travel offset — how many minutes after origin departure this stop is reached
-    const stopOffset = stopEntry._pbsStop?.StopOffsetMins ?? 0;
-
-    // Phase buses evenly from the origin: find how far into the current interval cycle we are
-    // Then subtract stop offset so we see when the bus *arrives here*, not when it left origin
-    const elapsed = (nowAdj - startMins) % interval;
-    // Walk back far enough to catch all buses already en route to this stop
-    // A bus that left k intervals ago can still be within the -2 min window if:
-    //   -elapsed - (k-1)*interval + stopOffset >= -2
-    const upcoming = [];
-    let originDiff = -elapsed;
-    while ((originDiff - interval) + stopOffset >= -2) originDiff -= interval;
-    while (upcoming.length < 3) {
-      const diffMins = originDiff + stopOffset;
-      if (diffMins > 45) break;
-      if (diffMins >= -2) {
-        const arrMins = (nowMins + diffMins + 24 * 60) % (24 * 60);
-        const hhmm = `${String(Math.floor(arrMins / 60)).padStart(2,'0')}:${String(arrMins % 60).padStart(2,'0')}`;
-        upcoming.push({ diff: diffMins, t: hhmm });
-      }
-      originDiff += interval;
-    }
-
-    if (!upcoming.length) return '';
+    const upcoming = dirMeta && synthesisePrivateArrivals(pbsSvcMeta, dirMeta, stopEntry._pbsStop || stopEntry);
+    if (!upcoming) return '';
 
     const svcNo = stopEntry.ServiceNo;
     const destDesc = (() => {
@@ -860,7 +808,7 @@ function buildSinglePrivateRow(code, stopEntry) {
 
     const cells = [0, 1, 2].map(i =>
       upcoming[i]
-        ? _privateTimeCell(upcoming[i].diff, upcoming[i].t)
+        ? _privateTimeCell(upcoming[i].diff, upcoming[i].hhmm)
         : '<div class="rs-time-cell"><span class="rs-time-next">—</span></div>'
     ).join('');
 
@@ -873,6 +821,8 @@ function buildSinglePrivateRow(code, stopEntry) {
       ${cells}
     </div>`;
   }
+  // Timetabled services: only the day matters here, the times below take care of the rest
+  if (!isServiceOperatingNow(dirMeta?.OperatingHours || pbsSvcMeta?.OperatingHours || '', true)) return '';
   const pbsStop = stopEntry._pbsStop;
   const timings = pbsStop.Timings; // { "07:00": "07:03", "07:30": "07:33", ... }
   if (!timings || !Object.keys(timings).length) return '';

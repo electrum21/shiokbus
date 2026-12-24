@@ -29,7 +29,7 @@ Coverage beyond LTA's public network — fully integrated alongside public buses
 | Network | Type | Services |
 | :--- | :--- | :--- |
 | **PBS** (Private Bus Services) | Scheduled timetable | 550, 555, 560, 565, 593, 722, 728, 736, 740, 742, 753, 762, 767, 776, LCS2 and more |
-| **Sentosa Island Buses** | Frequency-based | Bus A (Beach Station loop), Bus B (Sentosa Cove loop), Bus D (on-demand Fri/Sat/Sun evenings) |
+| **Sentosa Island Buses** | Frequency-based | Bus A (Beach Station loop), Bus B (Sentosa Cove loop), Bus D (to HarbourFront: Fri/Sat/Sun evenings, longer on holidays), RWS8. Hours and frequencies are in `Headways` in `sentosa-services.json`; last checked 24 Dec 2026 |
 | **NTU Campus Rider** | Live (ETAs + bus positions) | Blue, Brown, Green, Grey, Red |
 | **NUS Internal Shuttles** | Live (ETAs + bus positions) | A1, A2, D1, D2, K, P, R1, R2 |
 

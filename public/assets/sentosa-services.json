@@ -4,8 +4,8 @@
     "Operator": "TTS",
     "Category": "FREE",
     "Fare": "Free",
-    "Frequency": "10 min",
-    "OperatingHours": "Daily 7:00am \u2013 12:10am",
+    "Frequency": "15\u201330 min",
+    "OperatingHours": "Daily 7:00am \u2013 11:00pm",
     "LoopDesc": "Opp Amara Sanctuary Resort",
     "Directions": {
       "1": {
@@ -14,8 +14,8 @@
         "OriginDesc": "Beach Station",
         "DestinationCode": "14539",
         "DestinationDesc": "Beach Station",
-        "OperatingHours": "Daily 7:00am \u2013 12:10am",
-        "Frequency": "10 min",
+        "OperatingHours": "Daily 7:00am \u2013 11:00pm",
+        "Frequency": "15\u201330 min",
         "DepartureTimes": [],
         "Stops": [
           {
@@ -108,6 +108,23 @@
             "Timings": {},
             "StopOffsetMins": 20
           }
+        ],
+        "Headways": [
+          {
+            "from": "07:00",
+            "to": "09:00",
+            "every": 30
+          },
+          {
+            "from": "09:00",
+            "to": "21:00",
+            "every": 15
+          },
+          {
+            "from": "21:00",
+            "to": "23:00",
+            "every": 30
+          }
         ]
       }
     }
@@ -117,8 +134,8 @@
     "Operator": "TTS",
     "Category": "FREE",
     "Fare": "Free",
-    "Frequency": "10 min",
-    "OperatingHours": "Daily 7:00am \u2013 12:10am (no W Hotel stop after 10pm)",
+    "Frequency": "15\u201330 min",
+    "OperatingHours": "Daily 7:00am \u2013 11:00pm (no W Hotel stop after 10pm)",
     "LoopDesc": "Opp Sentosa Pavilion",
     "Directions": {
       "1": {
@@ -127,8 +144,8 @@
         "OriginDesc": "Beach Station",
         "DestinationCode": "14539",
         "DestinationDesc": "Beach Station",
-        "OperatingHours": "Daily 7:00am \u2013 12:10am",
-        "Frequency": "10 min",
+        "OperatingHours": "Daily 7:00am \u2013 11:00pm",
+        "Frequency": "15\u201330 min",
         "DepartureTimes": [],
         "Stops": [
           {
@@ -143,133 +160,155 @@
           },
           {
             "StopSequence": 2,
+            "BusStopCode": null,
+            "Description": "Resorts World Sentosa (L2 WEAVE)",
+            "RoadName": "Sentosa Gateway",
+            "Latitude": 1.25641,
+            "Longitude": 103.82152,
+            "StopOffsetMins": 4
+          },
+          {
+            "StopSequence": 3,
             "BusStopCode": "14529",
             "Description": "Opp Village Hotel",
             "RoadName": "Artillery Ave",
             "Latitude": 1.25363,
             "Longitude": 103.81993,
             "Timings": {},
-            "StopOffsetMins": 1
+            "StopOffsetMins": 6
           },
           {
-            "StopSequence": 3,
+            "StopSequence": 4,
             "BusStopCode": null,
             "Description": "Opp Amara Sanctuary Resort",
             "RoadName": "Artillery Ave",
             "Latitude": 1.2529,
             "Longitude": 103.82143,
             "Timings": {},
-            "StopOffsetMins": 2
+            "StopOffsetMins": 7
           },
           {
-            "StopSequence": 4,
+            "StopSequence": 5,
             "BusStopCode": null,
             "Description": "Sentosa Pavilion",
             "RoadName": "Allanbrooke Road",
             "Latitude": 1.24946,
             "Longitude": 103.82801,
             "Timings": {},
-            "StopOffsetMins": 6
+            "StopOffsetMins": 11
           },
           {
-            "StopSequence": 5,
+            "StopSequence": 6,
             "BusStopCode": null,
             "Description": "W Hotel / Quayside Isle",
             "RoadName": "Ocean Way",
             "Latitude": 1.24773,
             "Longitude": 103.83038,
             "Timings": {},
-            "StopOffsetMins": 8
+            "StopOffsetMins": 13,
+            "NotAfter": "22:00"
           },
           {
-            "StopSequence": 6,
+            "StopSequence": 7,
             "BusStopCode": null,
             "Description": "Sentosa Cove Village",
             "RoadName": "Cove Drive",
             "Latitude": 1.24573,
             "Longitude": 103.83303,
             "Timings": {},
-            "StopOffsetMins": 11
+            "StopOffsetMins": 16
           },
           {
-            "StopSequence": 7,
+            "StopSequence": 8,
             "BusStopCode": null,
             "Description": "Opp Sentosa Pavilion",
             "RoadName": "Allanbrooke Road",
             "Latitude": 1.24984,
             "Longitude": 103.82751,
             "Timings": {},
-            "StopOffsetMins": 15
+            "StopOffsetMins": 20
           },
           {
-            "StopSequence": 8,
+            "StopSequence": 9,
             "BusStopCode": null,
             "Description": "Sentosa Golf Club",
             "RoadName": "Bukit Manis Road",
             "Latitude": 1.25034,
             "Longitude": 103.82562,
             "Timings": {},
-            "StopOffsetMins": 17
+            "StopOffsetMins": 22
           },
           {
-            "StopSequence": 9,
+            "StopSequence": 10,
             "BusStopCode": null,
             "Description": "Raffles Sentosa Singapore",
             "RoadName": "Bukit Manis Road",
             "Latitude": 1.25119,
             "Longitude": 103.82381,
             "Timings": {},
-            "StopOffsetMins": 18
+            "StopOffsetMins": 23
           },
           {
-            "StopSequence": 10,
+            "StopSequence": 11,
             "BusStopCode": null,
             "Description": "Palawan Beach",
             "RoadName": "Artillery Ave South",
             "Latitude": 1.25165,
             "Longitude": 103.81988,
             "Timings": {},
-            "StopOffsetMins": 19
+            "StopOffsetMins": 24
           },
           {
-            "StopSequence": 11,
+            "StopSequence": 12,
             "BusStopCode": null,
             "Description": "Opp Raffles Sentosa Spa",
             "RoadName": "Artillery Ave South",
             "Latitude": 1.25214,
             "Longitude": 103.82083,
             "Timings": {},
-            "StopOffsetMins": 22
+            "StopOffsetMins": 27
           },
           {
-            "StopSequence": 12,
+            "StopSequence": 13,
             "BusStopCode": null,
             "Description": "Amara Sanctuary Resort",
             "RoadName": "Artillery Avenue",
             "Latitude": 1.25239,
             "Longitude": 103.822,
             "Timings": {},
-            "StopOffsetMins": 23
+            "StopOffsetMins": 28
           },
           {
-            "StopSequence": 13,
+            "StopSequence": 14,
             "BusStopCode": "14521",
             "Description": "Village Hotel",
             "RoadName": "Artillery Ave",
             "Latitude": 1.25322,
             "Longitude": 103.82038,
             "Timings": {},
-            "StopOffsetMins": 25
+            "StopOffsetMins": 30
           },
           {
-            "StopSequence": 14,
+            "StopSequence": 15,
             "BusStopCode": "14539",
             "Description": "Beach Station",
             "RoadName": "Beach View",
             "Latitude": 1.25143,
             "Longitude": 103.81855,
             "Timings": {},
-            "StopOffsetMins": 26
+            "StopOffsetMins": 31
+          }
+        ],
+        "Headways": [
+          {
+            "from": "07:00",
+            "to": "21:00",
+            "every": 15
+          },
+          {
+            "from": "21:00",
+            "to": "23:00",
+            "every": 30
           }
         ]
       }
@@ -280,8 +319,8 @@
     "Operator": "TTS",
     "Category": "FREE",
     "Fare": "Free",
-    "Frequency": "On-demand",
-    "OperatingHours": "Fri/Sat/Sun & PH, 6:00pm \u2013 9:00pm",
+    "Frequency": "5\u201310 min",
+    "OperatingHours": "Fri/Sat/Sun 6:00pm \u2013 9:00pm, PH & long weekends from 3:00pm",
     "Directions": {
       "1": {
         "Direction": 1,
@@ -289,8 +328,8 @@
         "OriginDesc": "Beach Station",
         "DestinationCode": "14009",
         "DestinationDesc": "HarbourFront Int",
-        "OperatingHours": "Fri/Sat/Sun & PH, 6:00pm \u2013 9:00pm",
-        "Frequency": "On-demand",
+        "OperatingHours": "Fri/Sat/Sun 6:00pm \u2013 9:00pm, PH & long weekends from 3:00pm",
+        "Frequency": "5\u201310 min",
         "DepartureTimes": [],
         "Stops": [
           {
@@ -311,7 +350,27 @@
             "Latitude": 1.26528,
             "Longitude": 103.81993,
             "Timings": {},
-            "StopOffsetMins": 0
+            "StopOffsetMins": 15,
+            "AlightOnly": true
+          }
+        ],
+        "Headways": [
+          {
+            "from": "18:00",
+            "to": "21:00",
+            "every": 10
+          }
+        ],
+        "HolidayHeadways": [
+          {
+            "from": "15:00",
+            "to": "18:00",
+            "every": 10
+          },
+          {
+            "from": "18:00",
+            "to": "21:00",
+            "every": 5
           }
         ]
       }
@@ -321,23 +380,23 @@
     "ServiceNo": "RWS8",
     "Operator": "Tong Tar Transport",
     "Category": "SHUTTLE",
-    "Fare": "$1.00 inbound (EZ-Link/Cash); free outbound",
+    "Fare": "$1.00 inbound (card only); free outbound",
     "Frequency": "8 min",
-    "OperatingHours": "Daily 5:15am \u2013 11:45pm",
+    "OperatingHours": "Daily 5:30am \u2013 12:00am",
     "Directions": {
       "1": {
         "Direction": 1,
-        "OriginCode": null,
+        "OriginCode": "14519",
         "OriginDesc": "Resorts World Sentosa",
-        "DestinationCode": null,
+        "DestinationCode": "14519",
         "DestinationDesc": "Resorts World Sentosa",
-        "OperatingHours": "Daily 5:15am \u2013 11:45pm",
+        "OperatingHours": "Daily 5:30am \u2013 12:00am",
         "Frequency": "8 min",
         "DepartureTimes": [],
         "Stops": [
           {
             "StopSequence": 1,
-            "BusStopCode": null,
+            "BusStopCode": "14519",
             "Description": "Resorts World Sentosa",
             "RoadName": "Sentosa Gateway",
             "Latitude": 1.25641,
@@ -377,7 +436,7 @@
           },
           {
             "StopSequence": 5,
-            "BusStopCode": null,
+            "BusStopCode": "14519",
             "Description": "Resorts World Sentosa",
             "RoadName": "Sentosa Gateway",
             "Latitude": 1.25641,
@@ -385,7 +444,18 @@
             "Timings": {},
             "StopOffsetMins": 20
           }
-        ]
+        ],
+        "Headways": [
+          {
+            "from": "05:30",
+            "to": "24:00",
+            "every": 8
+          }
+        ],
+        "LastBus": {
+          "12-24": "25:00",
+          "12-31": "25:00"
+        }
       }
     }
   }
