@@ -13,7 +13,7 @@ A mobile-first Singapore bus app with real-time arrivals, full route exploration
 | Arrivals | Seat advice | Live buses | Route |
 | :---: | :---: | :---: | :---: |
 | <img src="docs/screenshots/stop-arrivals.jpg" width="230" alt="Stop page with a pill for each bus, its next three times and a warning that it skips the stop tonight"> | <img src="docs/screenshots/seat-advice.jpg" width="230" alt="An opened bus advising the right side for shade, with a seat map"> | <img src="docs/screenshots/live-map.jpg" width="230" alt="Live map of service 291 with seven buses on it"> | <img src="docs/screenshots/route-page.jpg" width="230" alt="Route page of service 14 with one stop opened"> |
-| **Where to Sit** | **Trip planner** | **My Buses (light theme)** | **Campus shuttles** |
+| **Seating** | **Trip planner** | **My Buses (light theme)** | **Campus shuttles** |
 | <img src="docs/screenshots/where-to-sit.jpg" width="230" alt="A trip on service 14 coloured by sun intensity, advising the right side"> | <img src="docs/screenshots/trip-planner.jpg" width="230" alt="Three routes from Tampines to Orchard, with the first one opened"> | <img src="docs/screenshots/my-buses-light.jpg" width="230" alt="Pinned buses at two stops with live times"> | <img src="docs/screenshots/campus-shuttles.jpg" width="230" alt="NTU Brown and Red shuttles listed with public bus 179"> |
 
 *Taken from the live site on 24 December 2026.*
@@ -73,7 +73,7 @@ The five NTU campus loops (Blue, Brown, Green, Grey, Red) sit alongside public b
 - **Live map** — a **Live** button on each NTU route opens a map with the loop drawn along the road, one marker per active bus (colour ring = crowd level), refreshed every 15 s while the map is open
 - **Tap a stop for arrivals** — every stop on the live map opens a popup with the next two buses for each NTU route calling there, plus public bus arrivals when the stop is a real LTA stop
 - **Timetable awareness** — first/last bus from NTU's term timetable; when there is no ETA the card says why ("First bus 07:30", "Service ended · last bus 23:00", "No service today") instead of showing a blank. Green runs on weekdays only and Brown covers weekends and public holidays
-- **Loop-aware planning** — NTU routes show as `first ↻ last`, and in *Where to Sit* you can board anywhere and alight at any other stop on the loop, including stops before the board stop (the bus simply keeps circling)
+- **Loop-aware planning** — NTU routes show as `first ↻ last`, and in *Seating* you can board anywhere and alight at any other stop on the loop, including stops before the board stop (the bus simply keeps circling)
 - **NTU styling** — pills use the route colour with an NTU-orange ring; operator shown as *NTU (ComfortDelGro)*, category as *Campus Rider*
 
 ### NUS Internal Shuttles
@@ -84,7 +84,7 @@ The eight NUS campus routes (A1, A2, D1, D2, K, P, R1, R2) are integrated the sa
 - **Live map** — a **Live** button on each NUS route opens a map with the route drawn along the road and one marker per active bus (colour ring = crowd level, arrow = heading, tooltip shows passengers / capacity), refreshed every 15 s while the map is open
 - **Tap a stop for arrivals** — every stop on the live map opens a popup with arrivals for all NUS routes calling at that stop, plus public bus arrivals at stops shared with LTA
 - **Timetable awareness** — first/last bus from NUS's published timetable; when there is no ETA the card says why ("First bus 07:15", "Service ended · last bus 23:00", "No service today"). K does not run on Sundays, and P, R1 and R2 are weekdays only
-- **Loops and point-to-point routes** — A1, A2, D1, D2, K and P are loops (`first ↻ last`, with loop-mode planning in *Where to Sit*); R1 and R2 are one-way routes (`first → last`) and are planned like ordinary linear routes
+- **Loops and point-to-point routes** — A1, A2, D1, D2, K and P are loops (`first ↻ last`, with loop-mode planning in *Seating*); R1 and R2 are one-way routes (`first → last`) and are planned like ordinary linear routes
 - **NUS styling** — pills use each route's official colour with a matching text colour (dark text on the yellow A2 and grey P)
 
 ### Sun Seat Recommendation
@@ -92,13 +92,13 @@ The unique proposition of this project. Two modes:
 
 **On a stop page** — for the next bus, calculates which side faces the sun and recommends left or right, with a seat map under *Show Seats*. Takes into account bus type (upper deck of a double-decker gets a separate recommendation).
 
-**Where to Sit (whole trip)** — choose where you board and alight on a route page. The app scores every road segment along your journey by `perpendicular_sun_component × altitude_factor × segment_distance`, then recommends the shadier side for the full trip. The trip map is coloured by sun intensity, from none to strong. A live sun marker and direction ray are drawn on the map.
+**Seating (whole trip)** — choose where you board and alight on a route page. The app scores every road segment along your journey by `perpendicular_sun_component × altitude_factor × segment_distance`, then recommends the shadier side for the full trip. The trip map is coloured by sun intensity, from none to strong. A live sun marker and direction ray are drawn on the map.
 
 For night rides or when the sun is below 3° altitude the app returns "any seat is fine."
 
 ### Route pages
 - Every stop in order, with a direction switch. Open a stop for live arrivals, first and last buses, and its location
-- **Where to Sit**, **How Often** (frequency by time of day) and **Live** sit under the service number
+- **Seating**, **Frequency** (by time of day) and **Live** sit under the service number
 - Loop services show the stop they turn around at. Services with two loops, such as 291, show both, and each visit to a shared stop is labelled correctly
 - Operator colours: SBS Transit (purple), SMRT (red), Tower Transit (green), Go-Ahead (gold), other private operators (navy)
 
@@ -354,7 +354,7 @@ Computed entirely client-side in two modes:
 3. Compute the sun's azimuth for Singapore at the current time using the USNO solar position algorithm
 4. Calculate which side of the bus the sun is on; recommend the opposite side
 
-**Where to Sit (whole trip):**
+**Seating (whole trip):**
 1. Fetch road-snapped geometry for the journey segment via OSRM
 2. For each road segment compute bearing, length, and the sun's perpendicular component relative to the bus
 3. Score each segment: `perpendicular_component × sin(altitude) × distance_metres`
