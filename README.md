@@ -353,6 +353,7 @@ shiokbus/
 │   │   ├── loop-midpoints.json     # Loop service via-stop overrides
 │   │   ├── loop-desc-clear.json    # Services to suppress loop labels for
 │   │   ├── dual-loops.json         # Dual-loop service metadata (291, 293, 358, 359, 812)
+│   │   ├── news.json              # Upcoming bus changes (hand-written, see below)
 │   │   ├── leaflet.css
 │   │   ├── mrt-map.png             # MRT network map image
 │   │   └── shiokbus-logo-*.png
@@ -368,6 +369,7 @@ shiokbus/
 │       ├── data.js             # Stop search, live arrivals, stops/services data, loop labels
 │       ├── stop-view.js        # Near Me, stop arrivals, private timetables, public holidays
 │       ├── favourites.js       # Favourites, stop location map
+│       ├── news.js             # News page and change notices on services, stops and favourites
 │       ├── mrt-names.js        # Stop names and MRT pills
 │       ├── planner.js          # Journey planner search
 │       ├── plan-results.js     # Journey planner results
@@ -398,6 +400,33 @@ shiokbus/
    ```
 2. Add `http://localhost:8000` to the `ALLOWED_ORIGINS` array in `worker.js`
 3. No build step required
+
+### Bus news
+
+The News page combines two sources:
+
+- **`service-changes.json`** (automatic). After the nightly sync, the Worker compares LTA's route data with the previous night and records new services, withdrawn services and changed stops. The first night only stores a starting point.
+- **`public/assets/news.json`** (by hand). For changes announced in advance. Write entries in your own words: LTA's website terms do not allow its pages or posters to be copied, or linked to, without written permission.
+
+```json
+{
+  "id": "2027-01-24-858-gambas",
+  "kind": "diversion",
+  "title": "Service 858 diverted around Gambas Avenue",
+  "detail": "One or two sentences on what changes.",
+  "from": "2027-01-24",
+  "ongoing": true,
+  "services": ["858"],
+  "stops": [{ "code": "46481", "name": "Aft W'lands Ind Pk E6", "change": "skipped" }],
+  "source": "LTA notice"
+}
+```
+
+- `kind`: `new`, `route`, `diversion`, `stop`, `hours` or `removed`
+- When: `dates` for single days (`["2026-12-24", "2026-12-31"]`), `from` + `to` for a period, `from` + `ongoing` for a temporary change with no end date yet (replace with `to` when it ends), or only `from` for a permanent change. `time` is optional text such as `6pm to last bus`
+- `stops` is optional. `change` is `skipped`, `removed`, `added` or `moved` (which also needs `to`, the new location). Add `services` to a stop if only some of the services are affected there
+
+Notices appear on service, stop and favourite cards from 14 days before a change. `npm test` checks the format.
 
 ### Tests
 

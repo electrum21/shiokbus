@@ -121,6 +121,7 @@ window.addEventListener('DOMContentLoaded', () => {
   renderSettingsAlerts();
   switchTab(defaultTab);
   fetchRainForecast();
+  loadNews();
   setInterval(fetchRainForecast, 5 * 60 * 1000);
   calcSun(); window._sunInterval = setInterval(calcSun, 60000);
 });
@@ -133,6 +134,7 @@ document.addEventListener('visibilitychange', () => {
     calcSun();
     if (Date.now() - _rainFetchedAt > 5 * 60 * 1000) fetchRainForecast();
     if (trainAlertsPollTimer && Date.now() - _trainAlertsFetchedAt > 2 * 60 * 1000) fetchTrainAlerts();
+    loadNews(); // no-op unless the last load is over an hour old
     window._sunInterval = setInterval(calcSun, 60000);
   }
 });

@@ -1,0 +1,83 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { loadApp, PUBLIC } = require('./load-app');
+
+const written = JSON.parse(fs.readFileSync(path.join(PUBLIC, 'assets', 'news.json'), 'utf8'));
+const load = (now, news = written) => {
+  const app = loadApp({ now });
+  app.run(`NEWS = ${JSON.stringify(news)}`);
+  return app;
+};
+
+test('news.json entries are complete and well formed', () => {
+  const kinds = loadApp().run('Object.keys(NEWS_KINDS)');
+  const isDate = d => /^\d{4}-\d{2}-\d{2}$/.test(d) && new Date(d).toISOString().startsWith(d);
+  assert.equal(new Set(written.map(n => n.id)).size, written.length, 'ids must be unique');
+  for (const n of written) {
+    assert.ok(kinds.includes(n.kind), `${n.id}: unknown kind`);
+    assert.ok(n.title && n.source && n.services.length, `${n.id}: title, source and services are required`);
+    for (const s of n.services) assert.match(s, /^[A-Za-z0-9]{1,6}$/, n.id);
+    assert.ok(!!n.dates !== !!n.from, `${n.id}: needs either dates or from`);
+    for (const d of n.dates || [n.from, n.to].filter(Boolean)) assert.ok(isDate(d), `${n.id}: bad date ${d}`);
+    if (n.dates) assert.deepEqual(n.dates, [...n.dates].sort(), `${n.id}: dates must be in order`);
+    if (n.to) assert.ok(n.to >= n.from, n.id);
+    for (const st of n.stops || []) {
+      assert.match(st.code, /^\d{5}$/, n.id);
+      assert.ok(['skipped', 'removed', 'added', 'moved'].includes(st.change), n.id);
+      if (st.change === 'moved') assert.ok(st.to, `${n.id}: a moved stop needs "to"`);
+      for (const s of st.services || []) assert.ok(n.services.includes(s), `${n.id}: ${s} is not in services`);
+    }
+  }
+});
+
+test('a notice appears two weeks before a change and leaves a week after a permanent one', () => {
+  const news = [{ id: 'p', kind: 'route', title: 't', services: ['10E'], from: '2027-03-15', source: 's' }];
+  const count = day => load(`${day}T12:00:00+08:00`, news).run('newsForService("10e").length');
+  assert.deepEqual(['2027-02-28', '2027-03-01', '2027-03-15', '2027-03-22', '2027-03-23'].map(count), [0, 1, 1, 1, 0]);
+});
+
+test('single days, ranges and open-ended diversions start and stop on time', () => {
+  const app = loadApp();
+  const phase = (n, day) => app.run(`newsPhase(${JSON.stringify(n)}, '${day}').phase`);
+  const eves = { dates: ['2026-12-24', '2026-12-31'] };
+  assert.deepEqual(['2026-12-23', '2026-12-24', '2026-12-25', '2026-12-31', '2027-01-01'].map(d => phase(eves, d)), ['soon', 'now', 'soon', 'now', 'past']);
+  const range = { from: '2027-01-02', to: '2027-01-04' };
+  assert.deepEqual(['2027-01-01', '2027-01-02', '2027-01-04', '2027-01-05'].map(d => phase(range, d)), ['soon', 'now', 'now', 'past']);
+  assert.equal(phase({ from: '2027-01-24', ongoing: true }, '2027-06-01'), 'now');
+});
+
+test('buses after midnight still count as the evening before', () => {
+  assert.equal(load('2026-12-25T01:30:00+08:00').run('newsToday()'), '2026-12-24');
+  assert.equal(load('2026-12-25T04:00:00+08:00').run('newsToday()'), '2026-12-25');
+});
+
+test('service and stop notices mention only what affects them', () => {
+  const news = [{ id: 'd', kind: 'diversion', title: 't', dates: ['2026-12-24'], services: ['14', '36'], source: 's', stops: [
+    { code: '09047', name: 'Tang Plaza', change: 'skipped', services: ['36'] }, { code: '09048', name: 'Lucky Plaza', change: 'skipped', services: ['14'] }] }];
+  const app = load('2026-12-24T12:00:00+08:00', news);
+  assert.equal(app.run('newsStopSummary(newsStopsFor(NEWS[0], "14"))'), 'Skips Lucky Plaza (09048).');
+  assert.equal(app.run('newsStopHere(NEWS[0], "09047")'), 'Service 36 does not stop here.');
+  assert.equal(app.run('newsForStop("09049").length'), 0);
+});
+
+test('nightly route changes are grouped, and left out when a written notice explains them', () => {
+  const app = loadApp();
+  const out = (changes, hand) => app.run(`noticesFromChanges(${JSON.stringify(changes)}, ${JSON.stringify(hand)})`);
+  const route = service => ({ date: '2026-12-27', service, kind: 'route', added: ['27111'], removed: [] });
+  const grouped = out([route('179'), route('179A'), { date: '2026-12-27', service: '900', kind: 'new' }], []);
+  assert.equal(grouped.length, 2);
+  assert.equal(grouped[0].title, 'Services 179, 179A: route changed');
+  assert.equal(out([route('179'), route('179A')], written).length, 0);
+  assert.equal(out([{ ...route('14'), date: '2026-12-24' }], written).length, 1, 'a one-day event does not hide a permanent change');
+  assert.equal(out([{ ...route('<b>') }], []).length, 0);
+});
+
+test('favourites affected by a change are named', () => {
+  const app = load('2026-12-24T12:00:00+08:00');
+  app.run(`window._favs = { svc_14: { type: 'service', id: '14', name: '14' }, stop_09047: { type: 'stop', id: '09047', name: 'Tang Plaza' }, svc_2: { type: 'service', id: '2', name: '2' } }`);
+  assert.equal(app.run('newsFavourites(NEWS[0]).join()'), '14,Tang Plaza');
+  assert.equal(app.run('newsFavLine({ type: "service", id: "14" })'), 'Diversion: Today, 6pm to last bus');
+  assert.equal(app.run('newsFavLine({ type: "service", id: "2" })'), '');
+});

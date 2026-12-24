@@ -61,10 +61,12 @@ function renderFavourites() {
         else sub = orig + ' → ' + dest;
       }
     }
+    const news = newsFavLine(f);
     return `<div class="fav-card" data-key="${key}" draggable="true">
       <div class="fav-card-type">${icon} ${f.type}</div>
       <div class="fav-card-name">${escapeHtml(f.name)}</div>
       ${sub ? `<div class="fav-card-sub">${escapeHtml(sub)}</div>` : ''}
+      ${news ? `<div class="fav-card-news"><i class="fa-solid fa-bell"></i> ${escapeHtml(news)}</div>` : ''}
       <div class="fav-remove" data-remove="${key}"><i class="fa-solid fa-xmark"></i></div>
     </div>`;
   };

@@ -369,6 +369,7 @@ function render(code, data) {
         ${(() => { const si = stopByCode(code); const lat = parseFloat(si?.Latitude), lng = parseFloat(si?.Longitude); const fc = getRainForCoords(lat, lng); return rainBadgeHtml(fc); })()}
       </div>
     </div>
+    <div class="news-slot" data-news-stop="${code}"></div>
     <div class="refresh-row">
       <div class="results-label">${svcs.length} services</div>
       <button class="refresh-btn" onclick="doSearch()">↻ Refresh</button>
@@ -492,6 +493,7 @@ function render(code, data) {
   }
 
   document.getElementById('results-stop').innerHTML = html;
+  fillNewsSlots();
   renderNtuStopCards(code, svcs.length);
   renderNusStopCards(code, svcs.length);
 

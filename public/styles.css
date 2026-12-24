@@ -4103,3 +4103,148 @@ body.m3d-tab footer { padding-top: 12px; }
   box-shadow: 0 0 0 6px #3D8BFF40, 0 2px 6px #00000050;
 }
 #map3d-wrap .maplibregl-ctrl-group { border-radius: 12px; overflow: hidden; }
+
+/* NEWS */
+#news-btn {
+  position: relative;
+}
+
+#news-btn.active {
+  border-color: var(--yellow);
+  color: var(--yellow);
+}
+
+#news-badge {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  min-width: 18px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: var(--red);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+
+#news-list .fav-header {
+  margin-top: 20px;
+}
+
+.news-card {
+  background: var(--card-bg);
+  border: 1.5px solid var(--card-border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  color: var(--white);
+}
+
+.news-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+  font-size: 12px;
+}
+
+.news-kind {
+  color: var(--muted);
+}
+
+.news-when {
+  color: var(--yellow);
+  font-weight: 700;
+}
+
+.news-card h3 {
+  font-size: 16px;
+  line-height: 1.3;
+  margin: 6px 0;
+}
+
+.news-card p {
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 0 0 6px;
+}
+
+.news-fav {
+  color: var(--yellow);
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.news-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.news-chip {
+  background: none;
+  border: 1.5px solid var(--card-border);
+  border-radius: 8px;
+  padding: 5px 10px;
+  color: var(--white);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.news-chip:hover {
+  border-color: var(--yellow);
+}
+
+.news-card summary {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.news-source {
+  margin-top: 10px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.news-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  background: var(--card-bg);
+  border: 1.5px solid var(--yellow);
+  border-radius: 12px;
+  color: var(--white);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.45;
+  text-align: left;
+  cursor: pointer;
+}
+
+.news-notice > i {
+  color: var(--yellow);
+  margin-top: 3px;
+}
+
+.news-notice small {
+  display: block;
+  font-size: 12px;
+  opacity: .8;
+}
+
+.fav-card-news {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--yellow);
+}

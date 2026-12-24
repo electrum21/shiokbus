@@ -176,7 +176,7 @@ function selectRecentStop(code, name) {
 
 function switchTab(tab) {
   currentTab = tab;
-  ['stop','service','plan','map'].forEach(t => {
+  ['stop','service','plan','map','news'].forEach(t => {
     const mode = document.getElementById('mode-'+t);
     const tabBtn = document.getElementById('tab-'+t);
     if (mode) mode.style.display = t===tab ? 'block' : 'none';
@@ -198,6 +198,8 @@ function switchTab(tab) {
   const favTab = document.getElementById('tab-favs');
   if (favMode) favMode.style.display = tab==='favs' ? 'block' : 'none';
   if (favTab) favTab.classList.toggle('active', tab==='favs');
+  document.getElementById('news-btn')?.classList.toggle('active', tab==='news');
+  if (tab === 'news') { loadNews(); renderNews(); }
   closeUnified();
   if (window.map3d) window.map3d.onTab(tab);
   else if (tab === 'map') loadMap3d();

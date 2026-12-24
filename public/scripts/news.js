@@ -1,0 +1,269 @@
+// news.js: Upcoming and recent bus changes (News page, and notices on service, stop and favourite cards).
+// ── NEWS ──
+// Two sources: assets/news.json, written by hand for changes announced in advance (format in the README), and
+// service-changes.json from the Worker, which compares LTA's route data every night and lists what changed.
+const NEWS_AHEAD_DAYS = 14;  // service, stop and favourite notices start this many days before a change
+const NEWS_AFTER_DAYS = 7;   // and permanent changes stay on them this long afterwards
+const NEWS_RECENT_DAYS = 30; // how long finished items stay on the News page
+const NEWS_MAX_CHIPS = 15;
+const NEWS_KINDS = {
+  new:       { label: 'New service', icon: 'fa-plus' },
+  route:     { label: 'Route change', icon: 'fa-route' },
+  diversion: { label: 'Diversion', icon: 'fa-diamond-turn-right' },
+  stop:      { label: 'Bus stops', icon: 'fa-sign-hanging' },
+  hours:     { label: 'Operating hours', icon: 'fa-clock' },
+  removed:   { label: 'Withdrawn', icon: 'fa-ban' },
+};
+const NEWS_SEEN_KEY = 'shiokbus_news_seen';
+let NEWS = null; // null until loaded, and if loading failed
+let _newsLoading = null, _newsLoadedAt = 0;
+
+// ── DATES ("YYYY-MM-DD") ──
+// Buses that run past midnight belong to the evening before, so the day changes at 4am.
+function newsToday() {
+  const d = new Date(Date.now() - 4 * 3600000);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+function daysBetween(a, b) { return Math.round((Date.parse(b) - Date.parse(a)) / 86400000); }
+function newsDate(iso, weekday = true) {
+  const d = new Date(iso + 'T12:00:00');
+  const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  return `${weekday ? days[d.getDay()] + ' ' : ''}${d.getDate()} ${months[d.getMonth()]}`;
+}
+
+// Where a notice stands today: phase 'now', 'soon' or 'past', and the date it is next (or was last) relevant.
+// A notice has either `dates` (single days), `from` + `to`, `from` + `ongoing` (temporary, end not announced), or
+// only `from` (a permanent change).
+function newsPhase(n, today = newsToday()) {
+  if (n.dates) {
+    const next = n.dates.find(d => d >= today);
+    if (!next) return { phase: 'past', date: n.dates[n.dates.length - 1] };
+    return { phase: next === today ? 'now' : 'soon', date: next };
+  }
+  if (n.from > today) return { phase: 'soon', date: n.from };
+  if (n.to) return n.to >= today ? { phase: 'now', date: n.from } : { phase: 'past', date: n.to };
+  return { phase: n.ongoing || n.from === today ? 'now' : 'past', date: n.from };
+}
+
+function newsWhen(n, today = newsToday()) {
+  const time = n.time ? `, ${n.time}` : '';
+  const { phase, date } = newsPhase(n, today);
+  if (n.dates) {
+    if (phase === 'now') {
+      const later = n.dates.filter(d => d > today);
+      return `Today${time}${later.length ? ` (also ${later.map(d => newsDate(d, false)).join(', ')})` : ''}`;
+    }
+    return (n.dates.length > 1 ? n.dates.map(d => newsDate(d, false)).join(' and ') : newsDate(date)) + time;
+  }
+  if (n.to) return phase === 'now' ? `Now until ${newsDate(n.to)}${time}` : `${newsDate(n.from)} to ${newsDate(n.to)}${time}`;
+  if (n.ongoing) return phase === 'now' ? `Since ${newsDate(n.from)}, until further notice${time}` : `From ${newsDate(n.from)}${time}`;
+  if (phase === 'now') return `From today${time}`;
+  return `${phase === 'soon' ? 'From' : 'Since'} ${newsDate(n.from)}${time}`;
+}
+
+// Whether a notice is close enough to today to show on service, stop and favourite cards.
+function newsIsNear(n, today = newsToday()) {
+  const { phase, date } = newsPhase(n, today);
+  if (phase === 'now') return true;
+  if (phase === 'soon') return daysBetween(today, date) <= NEWS_AHEAD_DAYS;
+  return !n.dates && !n.to && daysBetween(date, today) <= NEWS_AFTER_DAYS;
+}
+
+// ── LOADING ──
+function newsStopName(st) { return st.name || stopByCode(st.code)?.Description || `stop ${st.code}`; }
+
+// Turns the Worker's nightly list into notices. Changes a hand-written notice already explains are left out, and
+// services whose stops changed in the same way are shown together.
+function noticesFromChanges(changes, written) {
+  const lasting = written.filter(n => n.from && !n.to);
+  const explained = c => lasting.some(n => Math.abs(daysBetween(n.from, c.date)) <= 7 &&
+    n.services.some(s => normalizeServiceNo(s) === normalizeServiceNo(c.service)));
+  const groups = new Map();
+  for (const c of changes) {
+    if (!/^[A-Za-z0-9]{1,6}$/.test(c.service) || !NEWS_KINDS[c.kind] || explained(c)) continue;
+    const key = c.kind === 'route' ? JSON.stringify([c.date, c.added, c.removed]) : c.date + c.kind + c.service;
+    const g = groups.get(key);
+    if (g) g.services.push(c.service);
+    else groups.set(key, { ...c, services: [c.service] });
+  }
+  return [...groups.values()].map(g => {
+    const who = `${g.services.length > 1 ? 'Services' : 'Service'} ${g.services.map(formatSvcNo).join(', ')}`;
+    const stops = [
+      ...(g.added || []).map(code => ({ code, change: 'added' })),
+      ...(g.removed || []).map(code => ({ code, change: 'removed' })),
+    ];
+    return {
+      id: `auto-${g.date}-${g.kind}-${g.services[0]}`, kind: g.kind, from: g.date, services: g.services, stops,
+      title: g.kind === 'new' ? `${who} added` : g.kind === 'removed' ? `${who} no longer listed` : `${who}: route changed`,
+      detail: '', source: "Found in LTA's route data",
+    };
+  });
+}
+
+async function fetchNewsJson(url, opts) {
+  const res = await fetch(url, opts);
+  if (!res.ok) throw new Error(`${url} → ${res.status}`);
+  return res.json();
+}
+
+function loadNews() {
+  if (NEWS && Date.now() - _newsLoadedAt < 3600000) return Promise.resolve();
+  return _newsLoading ||= _loadNews().finally(() => { _newsLoading = null; });
+}
+async function _loadNews() {
+  const [written, changes] = await Promise.allSettled([
+    fetchNewsJson('assets/news.json'),
+    getProxyHeaders().then(headers => fetchNewsJson(`${PROXY_URL}?endpoint=static&file=service-changes.json`, { headers })),
+  ]);
+  if (written.status === 'rejected') logError('loading news', written.reason);
+  if (changes.status === 'rejected') logError('loading route changes', changes.reason);
+  if (written.status === 'fulfilled' || changes.status === 'fulfilled') {
+    const hand = written.value || [];
+    NEWS = [...hand, ...noticesFromChanges(changes.value || [], hand)];
+    _newsLoadedAt = Date.now();
+  }
+  updateNewsUi();
+}
+
+function updateNewsUi() {
+  updateNewsBadge();
+  fillNewsSlots();
+  if (currentTab === 'news') renderNews();
+  if (window._currentUser) renderFavourites();
+}
+
+// ── LOOKUPS ──
+function newsStopsFor(n, svc) {
+  const s = normalizeServiceNo(svc);
+  return (n.stops || []).filter(st => !st.services || st.services.some(x => normalizeServiceNo(x) === s));
+}
+function newsForService(svc) {
+  const s = normalizeServiceNo(svc);
+  return (NEWS || []).filter(n => newsIsNear(n) && n.services.some(x => normalizeServiceNo(x) === s));
+}
+function newsForStop(code) {
+  return (NEWS || []).filter(n => newsIsNear(n) && (n.stops || []).some(st => st.code === code));
+}
+// Names of the user's favourites that a notice affects
+function newsFavourites(n) {
+  const favs = Object.values(window._favs || {});
+  const services = new Set(n.services.map(normalizeServiceNo));
+  const codes = new Set((n.stops || []).map(st => st.code));
+  return favs.filter(f => f.type === 'service' ? services.has(normalizeServiceNo(f.id)) : f.type === 'stop' && codes.has(f.id)).map(f => f.name);
+}
+
+// ── NOTICES ON OTHER PAGES ──
+const NEWS_STOP_TEXT = { skipped: 'Skips', removed: 'No longer stops at', added: 'Also stops at', moved: 'Stop moved' };
+
+// "Skips A, B. Also stops at C."
+function newsStopSummary(stops) {
+  return Object.entries(NEWS_STOP_TEXT).map(([change, text]) => {
+    const list = stops.filter(st => st.change === change);
+    if (!list.length) return '';
+    const names = list.slice(0, 4).map(st => change === 'moved'
+      ? `${newsStopName(st)} (${st.code}) to ${st.to}` : `${newsStopName(st)} (${st.code})`);
+    const more = list.length - names.length;
+    return `${text}${change === 'moved' ? ':' : ''} ${names.join(', ')}${more ? ` and ${more} more` : ''}.`;
+  }).filter(Boolean).join(' ');
+}
+
+function newsStopHere(n, code) {
+  return n.stops.filter(st => st.code === code).map(st => {
+    const list = (st.services || n.services).map(formatSvcNo);
+    const who = `${list.length > 1 ? 'Services' : 'Service'} ${list.join(', ')}`;
+    if (st.change === 'moved') return `This stop is temporarily at ${st.to}.`;
+    if (st.change === 'added') return `${who} also stop${list.length > 1 ? '' : 's'} here.`;
+    return `${who} ${list.length > 1 ? 'do' : 'does'} not stop here.`;
+  }).join(' ');
+}
+
+function newsNoticeHtml(n, detail) {
+  const kind = NEWS_KINDS[n.kind];
+  return `<button class="news-notice" onclick="switchTab('news')">
+    <i class="fa-solid ${kind.icon}"></i>
+    <span><b>${escapeHtml(newsWhen(n))}</b> · ${escapeHtml(n.title)}${detail ? `<small>${escapeHtml(detail)}</small>` : ''}</span>
+  </button>`;
+}
+
+// Service and stop pages contain empty slots, filled when they are drawn and again if the news arrives later.
+function fillNewsSlots() {
+  document.querySelectorAll('[data-news-service]').forEach(el => {
+    const svc = el.dataset.newsService;
+    el.innerHTML = newsForService(svc).map(n => newsNoticeHtml(n, newsStopSummary(newsStopsFor(n, svc)) || n.detail)).join('');
+  });
+  document.querySelectorAll('[data-news-stop]').forEach(el => {
+    const code = el.dataset.newsStop;
+    el.innerHTML = newsForStop(code).map(n => newsNoticeHtml(n, newsStopHere(n, code))).join('');
+  });
+}
+
+// One line for a favourite card, or ''
+function newsFavLine(f) {
+  const list = f.type === 'service' ? newsForService(f.id) : f.type === 'stop' ? newsForStop(f.id) : [];
+  if (!list.length) return '';
+  const n = list.find(x => newsPhase(x).phase === 'now') || list[0];
+  return `${NEWS_KINDS[n.kind].label}: ${newsWhen(n)}`;
+}
+
+// ── NEWS PAGE ──
+function openNewsService(svc) { switchTab('service'); selectService(svc); }
+
+function newsCardHtml(n) {
+  const kind = NEWS_KINDS[n.kind];
+  const chip = s => `<button class="news-chip" onclick="openNewsService('${escapeHtml(normalizeServiceNo(s))}')">${escapeHtml(formatSvcNo(s))}</button>`;
+  const rest = n.services.slice(NEWS_MAX_CHIPS);
+  const favs = newsFavourites(n);
+  const stops = newsStopSummary(n.stops || []);
+  return `<article class="news-card">
+    <div class="news-meta"><span class="news-kind"><i class="fa-solid ${kind.icon}"></i> ${kind.label}</span><span class="news-when">${escapeHtml(newsWhen(n))}</span></div>
+    <h3>${escapeHtml(n.title)}</h3>
+    ${favs.length ? `<div class="news-fav"><i class="fa-solid fa-star"></i> Affects your favourites: ${escapeHtml(favs.join(', '))}</div>` : ''}
+    ${n.detail ? `<p>${escapeHtml(n.detail)}</p>` : ''}
+    ${stops ? `<p>${escapeHtml(stops)}</p>` : ''}
+    ${n.kind === 'removed' ? '' : `<div class="news-chips">${n.services.slice(0, NEWS_MAX_CHIPS).map(chip).join('')}</div>
+    ${rest.length ? `<details><summary>Show ${rest.length} more services</summary><div class="news-chips">${rest.map(chip).join('')}</div></details>` : ''}`}
+    <div class="news-source">Source: ${escapeHtml(n.source)}</div>
+  </article>`;
+}
+
+function renderNews() {
+  const box = document.getElementById('news-list');
+  if (!box) return;
+  if (!NEWS) {
+    box.innerHTML = _newsLoading
+      ? '<div class="fav-empty"><i class="fa-solid fa-spinner fa-spin"></i> Loading news…</div>'
+      : '<div class="fav-empty">News could not be loaded. Open this page again to retry.</div>';
+    return;
+  }
+  const today = newsToday();
+  const items = NEWS.map(n => ({ n, ...newsPhase(n, today), fav: newsFavourites(n).length > 0 }));
+  const section = (title, phase, order) => {
+    const list = items.filter(i => i.phase === phase && (phase !== 'past' || daysBetween(i.date, today) <= NEWS_RECENT_DAYS))
+      .sort((a, b) => b.fav - a.fav || order * a.date.localeCompare(b.date));
+    return list.length ? `<div class="fav-header">${title}</div>${list.map(i => newsCardHtml(i.n)).join('')}` : '';
+  };
+  box.innerHTML = section('Happening now', 'now', -1) + section('Coming up', 'soon', 1) + section('Recent changes', 'past', -1)
+    || '<div class="fav-empty">No bus changes to report.</div>';
+  markNewsSeen();
+}
+
+// ── UNREAD COUNT ──
+function newsSeen() {
+  try { return new Set(JSON.parse(localStorage.getItem(NEWS_SEEN_KEY)) || []); } catch(e) { return new Set(); }
+}
+function updateNewsBadge() {
+  const badge = document.getElementById('news-badge');
+  if (!badge) return;
+  const seen = newsSeen();
+  const unread = (NEWS || []).filter(n => newsIsNear(n) && !seen.has(n.id)).length;
+  badge.textContent = unread > 9 ? '9+' : unread;
+  badge.style.display = unread ? '' : 'none';
+}
+// Only notices near enough to count are marked, so one that is still weeks away is announced again when it gets close.
+function markNewsSeen() {
+  const seen = newsSeen();
+  const ids = NEWS.filter(n => newsIsNear(n) || seen.has(n.id)).map(n => n.id);
+  try { localStorage.setItem(NEWS_SEEN_KEY, JSON.stringify(ids)); } catch(e) { logError('saving read news', e); }
+  updateNewsBadge();
+}

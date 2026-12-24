@@ -267,6 +267,7 @@ function renderRoute(rd, allStops) {
   html += `</div>`; // close dir-toggle
 
   html += `</div>`; // close route-sticky-header
+  html += `<div class="news-slot" data-news-service="${escapeHtml(rd.svc)}"></div>`;
   html += `<div class="stops-scroll-wrap"><div>`; // start scrollable stops
 
   dir.stops.forEach((s, i) => {
@@ -389,6 +390,7 @@ function renderRoute(rd, allStops) {
     if (firstCard) firstCard.insertAdjacentHTML('afterbegin', alertHtml);
   }
   updateTrainAlertBanner();
+  fillNewsSlots();
 
   // Reset board/alight selection when route re-renders
   populatePlanDropdowns();
