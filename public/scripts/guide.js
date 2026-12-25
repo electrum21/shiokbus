@@ -88,6 +88,7 @@ const GUIDE = [
       'Look for the yellow notice on a bus or stop page. Tap it for the details.',
       'If a bus skips your stop today, its row says <b>Skips This Stop</b>.',
       'Sign in and tap the newspaper at the top for all bus news, with your saved buses first.',
+      'There, tap <b>Show Poster</b> to see LTA’s own poster with the map and details.',
     ], button: 'Open News', go: () => switchTab('news') },
     { icon: 'fa-train-subway', title: 'Train Delays and the MRT Map', steps: [
       'When a train line has a problem, a banner shows at the top. Tap it for the affected stations and free buses.',

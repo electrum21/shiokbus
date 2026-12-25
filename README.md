@@ -231,6 +231,7 @@ Browser (index.html served from Firebase Hosting)
 | Arrivals | `BusArrival` | Live pass-through to LTA DataMall BusArrival v3 |
 | Batch arrivals | `BusArrivals` | Arrivals for up to 25 stops in one request (`stops=54009,54011`); a stop that fails comes back as `null`. Used by the Live map and My Buses |
 | First and last buses | `StopTimes` | First and last bus of every service at a stop (`BusStopCode=54009`), from the nightly timetable; used for **Last Bus** and **Not Running Now** |
+| LTA posters | `Poster` | The PDF of an announcement that is in `lta-news.json` now (`file=NAME.pdf`), for **Show Poster** on the News page; drawn with PDF.js (`public/scripts/pdf/`, Apache License 2.0), which is only loaded when a poster is opened |
 | Route lines | `RouteLine` | Road-following line for a public service, built with OSRM and stored in R2; drawn on the Live map |
 | Journey | `onemap` | Proxies OneMap routing API with cached auth token |
 | Alerts | `TrainServiceAlerts` | Live pass-through to LTA DataMall train alerts |

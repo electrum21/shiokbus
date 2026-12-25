@@ -304,6 +304,10 @@ body.light #alert-bar { background: #F5B82E; }
 .news-card p { font: 400 15px/1.5 var(--body); }
 .news-fav, .news-source, .news-card summary, .page-hint { font-family: var(--body); font-size: 13px; }
 .news-chip { min-height: 36px; }
+.news-poster-box { margin-top: 6px; }
+.news-card .news-poster-box summary { min-height: 44px; display: flex; align-items: center; color: var(--green); font: 600 14px var(--body); cursor: pointer; }
+.news-poster-pages canvas { display: block; width: 100%; height: auto; margin-bottom: 8px; border-radius: 8px; background: #fff; }
+.news-poster-box .news-poster { display: inline-flex; align-items: center; min-height: 44px; }
 #news-list .fav-header { color: var(--white); }
 
 /* ── Settings and dialogs ── */

@@ -78,6 +78,7 @@ function newsIsNear(n, today = newsToday()) {
 function newsStopName(st) { return st.name || stopByCode(st.code)?.Description || `stop ${st.code}`; }
 
 const NEWS_LINK = 'https://www.lta.gov.sg/content/dam/';
+const posterFile = n => n.url?.startsWith(NEWS_LINK) && /\.pdf$/i.test(n.url) ? n.url.split('/').pop() : '';
 
 // Announcements from the Worker, without any that a hand-written notice (with the same `poster` file name) replaces.
 function noticesFromLta(items, written) {
@@ -135,8 +136,10 @@ async function _loadNews() {
   if (changes.status === 'rejected') logError('loading route changes', changes.reason);
   if (lta.status === 'rejected') logError('loading LTA announcements', lta.reason);
   if ([written, changes, lta].some(r => r.status === 'fulfilled')) {
-    const hand = written.value || [];
-    const announced = [...hand, ...noticesFromLta(lta.value?.items || [], hand)];
+    const items = lta.value?.items || [];
+    // A written notice only names its poster; LTA's list has the address
+    const hand = (written.value || []).map(n => ({ url: items.find(i => n.poster && posterFile(i) === n.poster)?.url, ...n }));
+    const announced = [...hand, ...noticesFromLta(items, hand)];
     NEWS = [...announced, ...noticesFromChanges(changes.value || [], announced)];
     NEWS_CHECKED = lta.value?.checked || null;
     _newsLoadedAt = Date.now();
@@ -195,6 +198,63 @@ function newsStopHere(n, code) {
     if (st.change === 'added') return `${who} also stop${list.length > 1 ? '' : 's'} here.`;
     return `${who} ${list.length > 1 ? 'do' : 'does'} not stop here.`;
   }).join(' ');
+}
+
+// ── POSTERS ──
+// "Show Poster" on a news card draws LTA's PDF on the page. Phones cannot show a PDF inside a page by themselves, so
+// PDF.js does it; it is large, so it is only loaded when someone opens a poster.
+const POSTER_PAGES = 4;
+let _pdfJs = null;
+function loadPdfJs() {
+  return _pdfJs ||= import(new URL('scripts/pdf/pdf.min.js', document.baseURI)).then(lib => {
+    lib.GlobalWorkerOptions.workerSrc = new URL('scripts/pdf/pdf.worker.min.js', document.baseURI).href;
+    return lib;
+  }).catch(e => { _pdfJs = null; throw e; });
+}
+
+function newsPosterHtml(n) {
+  const file = posterFile(n);
+  return file ? `<details class="news-poster-box" data-poster="${escapeHtml(file)}" data-title="${escapeHtml(n.title)}" ontoggle="showPoster(this)">
+      <summary>Show Poster</summary>
+      <div class="news-poster-pages" aria-live="polite"></div>
+      <a class="news-poster" href="${escapeHtml(n.url)}" target="_blank" rel="noopener">Open on LTA’s Website</a>
+    </details>` : '';
+}
+
+async function showPoster(box) {
+  box.querySelector('summary').textContent = box.open ? 'Hide Poster' : 'Show Poster';
+  const pages = box.querySelector('.news-poster-pages');
+  if (!box.open || box.dataset.state) return; // loading or shown already
+  box.dataset.state = 'loading';
+  pages.innerHTML = '<p><i class="fa-solid fa-spinner fa-spin"></i> Loading Poster…</p>';
+  let pdf;
+  try {
+    const [lib, headers] = await Promise.all([loadPdfJs(), getProxyHeaders()]);
+    const res = await fetch(`${PROXY_URL}?endpoint=Poster&file=${encodeURIComponent(box.dataset.poster)}`, { headers });
+    if (!res.ok) throw new Error('poster ' + res.status);
+    pdf = await lib.getDocument({ data: await res.arrayBuffer(), isEvalSupported: false }).promise;
+    const drawn = [];
+    for (let i = 1; i <= Math.min(pdf.numPages, POSTER_PAGES); i++) {
+      const page = await pdf.getPage(i), canvas = document.createElement('canvas');
+      // Sharp enough to zoom into, small enough for the memory of a phone
+      const viewport = page.getViewport({ scale: 1600 / page.getViewport({ scale: 1 }).width });
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      canvas.setAttribute('role', 'img');
+      canvas.setAttribute('aria-label', `LTA poster: ${box.dataset.title}${pdf.numPages > 1 ? `, page ${i}` : ''}`);
+      await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+      drawn.push(canvas);
+    }
+    pages.replaceChildren(...drawn);
+    if (pdf.numPages > POSTER_PAGES) pages.insertAdjacentHTML('beforeend', '<p>The rest of the poster is on LTA’s website.</p>');
+    box.dataset.state = 'shown';
+  } catch(e) {
+    logError('showing a poster', e);
+    pages.innerHTML = '<p>The poster could not be loaded. You can still open it on LTA’s website.</p>';
+    delete box.dataset.state; // closing and opening it tries again
+  } finally {
+    pdf?.destroy();
+  }
 }
 
 function newsPosterLink(n) {
@@ -285,7 +345,8 @@ function newsCardHtml(n) {
     ${newsMissing(n) ? `<p>${newsMissing(n)}</p>` : ''}
     ${n.kind === 'removed' ? '' : `<div class="news-chips">${n.services.slice(0, NEWS_MAX_CHIPS).map(newsChipHtml).join('')}</div>
     ${rest.length ? `<details><summary>Show ${rest.length} More Services</summary><div class="news-chips">${rest.map(newsChipHtml).join('')}</div></details>` : ''}`}
-    <div class="news-source">Source: ${escapeHtml(n.source)} ${newsPosterLink(n)}</div>
+    ${newsPosterHtml(n)}
+    <div class="news-source">Source: ${escapeHtml(n.source)}${posterFile(n) ? '' : ' ' + newsPosterLink(n)}</div>
   </article>`;
 }
 
