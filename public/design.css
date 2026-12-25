@@ -277,8 +277,9 @@ body.light #alert-bar { background: #F5B82E; }
 .pins-head { gap: 8px; margin: 0; }
 .pins-head h2 { flex: 1; }
 .pins-edit { min-height: 44px; padding: 0 0 0 6px; color: var(--green); font-size: 14px; }
-.pin-stop { margin-bottom: 10px; padding: 12px 4px 4px 14px; border: 0; border-radius: 14px; }
-.pin-stop-name { margin-bottom: 2px; font-size: 16px; }
+.pin-stop { margin-bottom: 10px; padding: 12px 4px 12px 14px; border: 0; border-radius: 14px; }
+.pin-row + .pin-row { margin-top: 10px; }
+.pin-stop-name { margin-bottom: 6px; font-size: 16px; }
 .pin-stop-name span { margin-left: 4px; font: 400 13px var(--body); }
 .pin-main { flex: 1 1 0; min-width: 0; min-height: 64px; gap: 14px; }
 .pin-main .bus-num-col { box-sizing: border-box; }
@@ -289,7 +290,7 @@ body.light #alert-bar { background: #F5B82E; }
 @media (max-width: 359px) { .pin-main .bus-time svg { width: 32px; } .pin-main .bus-time svg[viewBox^="0 0 52"] { width: 42px; } .pin-main .bus-time.first b { font-size: 24px; } }
 .pin-times { flex: 1; min-width: 0; }
 .pin-times .pin-none { font: 400 14px var(--body); }
-.pin-row .bus-skip, .pin-row .bus-last { width: 100%; margin: 0 0 10px; }
+.pin-row .bus-skip, .pin-row .bus-last { width: 100%; margin: 8px 0 0; }
 .fav-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
 .fav-grid .fav-empty { grid-column: 1 / -1; }
 #favs-signed-in > .empty-note { margin-top: 14px; }
