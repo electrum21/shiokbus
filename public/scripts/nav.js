@@ -78,7 +78,7 @@ function startView(defaultTab, dataReady) {
   const view = parseView(location.search);
   _viewUrl = viewUrl(view);
   _syncReplace = true;
-  if (view.tab) { switchTab(view.tab); return; }
+  if (view.tab) { switchTab(view.tab); _openedFrom = null; return; }
   const tab = view.stop ? 'stop' : 'service', code = view.stop || view.service;
   if (view.stop) _shownStop = code; else _shownSvc = code;
   document.getElementById('results-' + tab).innerHTML =

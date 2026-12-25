@@ -407,3 +407,9 @@ body.light #delete-error { color: #B3261E; }
 .app-footer nav > *:hover { text-decoration: underline; text-underline-offset: 3px; }
 .app-footer p { margin: 4px 0 0; font: 400 12px/1.6 var(--body); color: var(--muted); }
 body .app-footer p a, body.light .app-footer p a { color: inherit; text-underline-offset: 2px; }
+
+/* ── Title and Close button of News and the guide. It stays on screen while the page scrolls ── */
+body { overflow-x: clip; } /* hidden, as in styles.css, would keep the title from staying on screen */
+.page-head { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; background: var(--bg); }
+.page-head h1, .guide .page-head h1 { margin: 0; font: 700 24px/1.2 'LTAIdentity', sans-serif; color: var(--white); }
+.page-head .icon-btn, #mrt-map-panel .icon-btn { flex-shrink: 0; margin-right: -8px; }

@@ -36,3 +36,16 @@ test('opening a service from a stop adds one step to the history, and going back
   assert.equal(app.run('steps.length'), 2);
   assert.equal(app.run('currentTab'), 'stop');
 });
+
+test('closing News or the guide goes back to where it was opened', () => {
+  const app = loadApp();
+  app.run(`
+    renderNews = loadNews = showGuide = () => {}; document.getElementById = () => null; _homeTab = 'favs';
+    var y; window.scrollTo = (x, to) => { y = to; }; requestAnimationFrame = f => f();
+    closeUnified = updateTrainAlertBanner = syncUrl = setServiceBrowseVisible = () => {};
+    window.scrollY = 700; currentTab = 'stop'; switchTab('news'); window.scrollY = 0; switchTab('guide'); closePage();
+  `);
+  assert.equal(app.run('currentTab + y'), 'stop700');
+  app.run(`_openedFrom = null; currentTab = 'news'; closePage();`);
+  assert.equal(app.run('currentTab + y'), 'favs0', 'a link straight to News closes to the start page');
+});

@@ -158,7 +158,7 @@ function showGuide(on) {
   const box = document.getElementById('mode-guide');
   if (!box.innerHTML) {
     box.innerHTML = `<div class="guide">
-      <h1>How to Use ShiokBus</h1>
+      <div class="page-head"><h1>How to Use ShiokBus</h1><button class="icon-btn" onclick="closePage()" title="Close" aria-label="Close Guide"><i class="fa-solid fa-xmark"></i></button></div>
       <p>New here? These three steps are all you need to start.</p>
       <ol class="guide-steps">
         <li>Tap <b>Stops</b>, then type your bus stop’s name or tap <b>Near Me</b>.</li>

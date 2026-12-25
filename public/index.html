@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="assets/leaflet.css"/>
 <link rel="stylesheet" href="styles.css?v=20261224zl" />
-<link rel="stylesheet" href="design.css?v=20261225m" />
+<link rel="stylesheet" href="design.css?v=20261225n" />
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous">
 
@@ -78,8 +78,9 @@
   <div id="mrt-map-panel" style="max-height:0;overflow:hidden;transition:max-height 0.4s cubic-bezier(0.4,0,0.2,1)">
     <div style="background:var(--card-bg);border-bottom:1px solid var(--card-border)">
       <div style="padding:8px 14px 6px;display:flex;align-items:center;justify-content:space-between">
-        <h2 style="margin:4px 0">MRT Map</h2>
-        <span class="empty-note" style="margin:0;font-size:12px">Tap a station to see its bus stops</span>
+        <div><h2 style="margin:4px 0 0">MRT Map</h2>
+          <span class="empty-note" style="margin:0;font-size:12px">Tap a station to see its bus stops</span></div>
+        <button class="icon-btn" onclick="closeMrtMap()" title="Close" aria-label="Close MRT Map"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div id="mrt-map-zoom-wrap" style="height:75vw;max-height:440px;overflow:hidden;position:relative;touch-action:none;cursor:grab;border-radius:12px;margin:0 14px 12px;background:#e8f0f8">
         <div id="mrt-map-inner" style="position:absolute;top:0;left:0;width:100%;height:100%;transform-origin:center center">
@@ -212,6 +213,7 @@
       <div id="plan-results" style="margin-top:16px"></div>
     </div>
     <div id="mode-news" style="display:none">
+      <div class="page-head"><h1>Bus News</h1><button class="icon-btn" onclick="closePage()" title="Close" aria-label="Close News"><i class="fa-solid fa-xmark"></i></button></div>
       <div id="news-list"></div>
       <div class="page-hint">Only changes we know about are listed. Check with LTA or the bus operator before an important trip.</div>
     </div>
@@ -384,9 +386,9 @@
 <script src="scripts/ntu.js?v=20261223d"></script>
 <script src="scripts/nus.js?v=20261224n"></script>
 <script src="scripts/mrt-map.js?v=20261223d"></script>
-<script src="scripts/nav.js?v=20261224zk"></script>
+<script src="scripts/nav.js?v=20261225n"></script>
 <script src="scripts/core.js?v=20261225j"></script>
-<script src="scripts/search.js?v=20261225i"></script>
+<script src="scripts/search.js?v=20261225n"></script>
 <script src="scripts/route.js?v=20261225k"></script>
 <script src="scripts/data.js?v=20261225i"></script>
 <script src="scripts/stop-view.js?v=20261225i"></script>
@@ -396,7 +398,7 @@
 <script src="scripts/stop-times.js?v=20261224zh"></script>
 <script src="scripts/my-buses.js?v=20261225k"></script>
 <script src="scripts/alight-alert.js?v=20261224zh"></script>
-<script src="scripts/guide.js?v=20261225g"></script>
+<script src="scripts/guide.js?v=20261225n"></script>
 <script src="scripts/mrt-names.js?v=20261225i"></script>
 <script src="scripts/planner.js?v=20261225i"></script>
 <script src="scripts/alerts.js?v=20261224n"></script>

@@ -155,7 +155,17 @@ function selectRecentStop(code, name) {
   doSearch();
 }
 
+// News and the guide lie over the four main pages. Closing them goes back to the page they were opened from.
+const isOverPage = tab => tab === 'news' || tab === 'guide';
+let _openedFrom = null; // { tab, y }; null if the site was opened on such a page
+function closePage() {
+  const { tab, y } = _openedFrom || { tab: _homeTab, y: 0 };
+  switchTab(tab);
+  requestAnimationFrame(() => window.scrollTo(0, y));
+}
+
 function switchTab(tab) {
+  if (isOverPage(tab) && !isOverPage(currentTab)) _openedFrom = { tab: currentTab, y: window.scrollY };
   currentTab = tab;
   ['stop','service','plan','news','guide'].forEach(t => {
     const mode = document.getElementById('mode-'+t);
