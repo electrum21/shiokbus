@@ -177,4 +177,4 @@ function calcSun() {
   if (tripMap?.getContainer().isConnected) updateSunDirectionOnTripMap(); // keep the trip map's sun marker current
 }
 
-function card(az) { return ['N','NE','E','SE','S','SW','W','NW'][Math.round(az/45)%8]; }
+function compassName(az) { return ['North','Northeast','East','Southeast','South','Southwest','West','Northwest'][Math.round(az/45)%8]; }

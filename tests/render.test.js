@@ -87,3 +87,13 @@ test('My Buses opens on the list chosen in Settings', () => {
   app.run(`PINS.push(newPin('01012', '14', false)); _pinsOpenOn = 'auto';`);
   assert.equal(opens(), 'home', 'an unknown choice is Last Used');
 });
+
+test('seat advice names the directions in full', () => {
+  const app = loadApp();
+  assert.equal(app.run('[0, 45, 90, 135, 180, 225, 270, 315, 359].map(compassName).join()'), 'North,Northeast,East,Southeast,South,Southwest,West,Northwest,North');
+  app.run('SUN_AZ = 135; SUN_ALT = 50;');
+  const panel = app.run(`buildPanel({ side: 'right', bear: 225, intensity: 'high' }, true)`);
+  assert.match(panel, /▲ Southwest</);
+  assert.match(panel, /Bus Going<br><strong[^>]*>Southwest</);
+  assert.match(panel, /Sun Is in the<br><strong[^>]*>Southeast</);
+});

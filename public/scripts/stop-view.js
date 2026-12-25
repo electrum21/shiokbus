@@ -1097,7 +1097,7 @@ function buildPanel(rec, isDD) {
       <div class="seat-pair"><div class="s ${rc}"></div><div class="s ${rc}"></div></div>
     </div>`;
   }
-  const busDir = rec.bear === null ? '–' : card(rec.bear), sunDir = card(SUN_AZ);
+  const busDir = rec.bear === null ? '–' : compassName(rec.bear), sunDir = compassName(SUN_AZ);
   let bannerClass='good', emoji='', msg='';
   if(rec.side==='any') {
     bannerClass='any'; emoji='<i class="fa-solid fa-glasses"></i>';
