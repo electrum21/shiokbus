@@ -68,7 +68,7 @@ test('a pinned bus that skips its stop today carries a warning', () => {
 
 test('files needed to install the site exist', () => {
   const m = JSON.parse(fs.readFileSync(path.join(PUBLIC, 'manifest.json'), 'utf8'));
-  for (const i of [...m.icons, ...m.shortcuts.flatMap(s => s.icons)]) assert.ok(fs.existsSync(path.join(PUBLIC, i.src)), i.src);
+  for (const i of [...m.icons, ...m.shortcuts.flatMap(s => s.icons)]) assert.ok(fs.existsSync(path.join(PUBLIC, i.src.split('?')[0])), i.src);
   for (const f of ['sw.js', 'offline.html', 'assets/icon-apple-180.png']) assert.ok(fs.existsSync(path.join(PUBLIC, f)), f);
 });
 

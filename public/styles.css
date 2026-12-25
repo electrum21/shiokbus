@@ -933,7 +933,10 @@ header {
 }
 
 #app-logo {
-  content: url("assets/shiokbus-logo-dark.png");
+  content: url("assets/logo-dark.svg");
+}
+body.light #app-logo {
+  content: url("assets/logo-light.svg");
 }
 
 .header-right {

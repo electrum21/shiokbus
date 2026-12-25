@@ -33,3 +33,10 @@ test('a shared link has a card, with a picture that exists', () => {
   assert.ok(og.title && og.description && og['image:alt']);
   assert.ok(fs.existsSync(path.join(PUBLIC, new URL(og.image).pathname)));
 });
+
+test('every logo and icon that is named exists', () => {
+  const files = ['index.html', 'privacy.html', 'credits.html', 'offline.html', 'manifest.json', 'styles.css', 'scripts/my-buses.js'];
+  const named = files.flatMap(f => [...fs.readFileSync(path.join(PUBLIC, f), 'utf8').matchAll(/assets\/((?:logo|favicon|icon)[\w-]*\.\w+)/g)].map(m => m[1]));
+  assert.ok(named.length > 10);
+  for (const f of named) assert.ok(fs.existsSync(path.join(PUBLIC, 'assets', f)), f);
+});

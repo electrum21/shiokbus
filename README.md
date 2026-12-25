@@ -400,7 +400,7 @@ shiokbus/
 │   │   ├── news.json               # Upcoming bus changes (hand-written, see below)
 │   │   ├── leaflet.css
 │   │   ├── mrt-map.png             # MRT network map image
-│   │   └── shiokbus-logo-*.png
+│   │   └── logo-*.svg, favicon.svg, icon-*.png, share-card.jpg
 │   └── scripts/
 │       ├── utils.js            # Shared helpers (error logging, distance, time, escaping); loads first
 │       ├── campus.js           # Shared NTU/NUS shuttle helpers (cards, live map, stop popup, crowd)
