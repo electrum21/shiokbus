@@ -30,9 +30,9 @@ const GUIDE = [
   { title: 'Your Buses', topics: [
     { icon: 'fa-thumbtack', title: 'Pin Buses You Take Often', steps: [
       'Open a stop and tap the times of your bus.',
-      'Tap <b>My Buses</b>.',
-      'Its live times are now at the top of <b>Saved</b>. You can pin up to 10 buses.',
-      'To remove one, tap <b>Edit</b> on the Saved page, then the cross.',
+      'Tap <b>My Buses</b>, then choose <b>Going Out</b> or <b>Going Home</b>. You can add up to 10 buses to each.',
+      'Their live times are now at the top of <b>Saved</b>. It opens on Going Out in the morning and Going Home from noon. Tap the other one to switch.',
+      'To remove a bus or move it to the other list, tap <b>Edit</b>.',
     ], note: 'You don’t need an account. If you sign in, your pins follow you to your other devices.', button: 'Open Saved', go: () => switchTab('favs') },
     { icon: 'fa-star', title: 'Save Stops, Buses and Trips', steps: [
       'Sign in with Google: tap the person at the top, then <b>Sign In with Google</b>.',

@@ -111,3 +111,15 @@ test('no more than ten, and damaged data is ignored', async () => {
   assert.equal(phone.pins().length, 10);
   assert.equal(phone.run('toasts.filter(t => /not all/.test(t)).length'), 1);
 });
+
+test('the two lists stay apart in the account', async () => {
+  const account = newAccount([A]);
+  const phone = device();
+  phone.run(`togglePin('${A.stop}', '${A.svc}', true)`);
+  phone.signIn('me', account); await settle();
+  assert.deepEqual(account.data.pins, [A, { ...A, home: true }]);
+  const laptop = device();
+  laptop.signIn('me', account); await settle();
+  laptop.run(`movePin('${A.stop}', '${A.svc}', false)`); await settle();
+  assert.deepEqual([phone.pins(), account.data.pins], [[{ ...A, home: true }], [{ ...A, home: true }]]);
+});

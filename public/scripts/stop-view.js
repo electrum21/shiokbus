@@ -566,7 +566,7 @@ function render(code, data) {
       id: i, attrs: `data-stop-code="${code}" data-svc="${s.ServiceNo}"`, svc: s.ServiceNo, stop: code, dir,
       plate: { cls: opCls, text: formatSvcNo(s.ServiceNo) }, to, from, times,
       actions: actionButton('fa-regular fa-bell', 'Alert Me', `openAlertChoice('${code}','${s.ServiceNo}')`)
-        + actionButton('fa-thumbtack', 'My Buses', `togglePin('${code}','${s.ServiceNo}')`, `data-pin="${code}|${s.ServiceNo}"`)
+        + actionButton('fa-thumbtack', 'My Buses', `openPinChoice('${code}','${s.ServiceNo}')`, `data-pin="${code}|${s.ServiceNo}"`)
         + actionButton('fa-regular fa-clock', 'First / Last', `toggleStopTiming(${i},'${s.ServiceNo}','${code}',${dir})`),
       details: `<div class="stop-timing-panel" id="stp${i}" style="display:none"><div class="stop-timing-inner" id="sti${i}"></div></div>
         <div data-seat="${escapeHtml(JSON.stringify({ svc: s.ServiceNo, stop: code, dir, visit: +nb.VisitNumber || 1, dd: nb.Type === 'DD',

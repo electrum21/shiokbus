@@ -1,10 +1,15 @@
 // my-buses.js: Pinned buses on the start page, arrival alerts, and installing the site.
 // ── PINS ──
-// A pin is one service at one stop. Kept on this device, so it works without signing in, and in the Google account of
+// A pin is one service at one stop, for one of two lists: Going Out, or Going Home (`home: true`). Kept on this device, so it works without signing in, and in the Google account of
 // people who are signed in (see PIN SYNC).
 const PINS_KEY = 'shiokbus_pins', MAX_PINS = 10;
+const isHome = p => p.home === true;
+const samePin = (a, b) => a.stop === b.stop && a.svc === b.svc && isHome(a) === isHome(b);
+const newPin = (stop, svc, home) => home ? { stop, svc, home: true } : { stop, svc };
+// At most MAX_PINS in each list
+const capPins = list => { const n = [0, 0]; return list.filter(p => ++n[+isHome(p)] <= MAX_PINS); };
 const validPins = list => Array.isArray(list)
-  ? list.filter(p => /^\d{5}$/.test(p?.stop) && /^[A-Za-z0-9]{1,6}$/.test(p?.svc)).map(({ stop, svc }) => ({ stop, svc })).slice(0, MAX_PINS) : [];
+  ? capPins(list.filter(p => /^\d{5}$/.test(p?.stop) && /^[A-Za-z0-9]{1,6}$/.test(p?.svc)).map(p => newPin(p.stop, p.svc, isHome(p)))) : [];
 let PINS = (() => {
   try { return validPins(JSON.parse(localStorage.getItem(PINS_KEY))); } catch(e) { return []; }
 })();
@@ -42,20 +47,67 @@ function restorePinTimes() {
   } catch(e) { logError('reading saved times', e); }
 }
 
-const isPinned = (stop, svc) => PINS.some(p => p.stop === stop && p.svc === svc);
+// In the list `home` (true or false), or in either one if that is left out
+const isPinned = (stop, svc, home) => PINS.some(p => p.stop === stop && p.svc === svc && (home === undefined || isHome(p) === home));
+const pinListName = home => home ? 'Going Home' : 'Going Out';
 
-function togglePin(stop, svc) {
+// The list on screen: the one chosen in the last hour, else Going Out until noon and Going Home after it (buses after
+// midnight are still on the way home). A list without buses gives way to the other one.
+const PIN_LIST_KEEP_MS = 3600000;
+let _pinList = null; // { home, at }
+function showsHome() {
+  if (_pinList && Date.now() - _pinList.at < PIN_LIST_KEEP_MS) return _pinList.home;
+  const hour = sgNow().getHours(), home = hour >= 12 || hour < 4;
+  return PINS.some(p => isHome(p) === home) || !PINS.length ? home : !home;
+}
+function choosePinList(home) {
+  _pinList = { home, at: Date.now() };
+  _pinsEditing = false;
+  renderMyBuses();
+}
+
+function openPinChoice(stop, svc) {
+  document.getElementById('pin-title').textContent = `Bus ${formatSvcNo(normalizeServiceNo(svc))} in My Buses`;
+  document.getElementById('pin-stop').textContent = stopByCode(stop)?.Description || 'Stop ' + stop;
+  document.getElementById('pin-options').innerHTML = [false, true].map(home => {
+    const on = isPinned(stop, svc, home);
+    return `<button class="alert-option${on ? ' on' : ''}" aria-pressed="${on}" onclick="closePinChoice();togglePin('${stop}','${svc}',${home})">
+      <b><i class="fa-solid ${home ? 'fa-house' : 'fa-person-walking'}"></i> ${pinListName(home)}</b><span>${on ? 'Added. Tap to Remove' : 'Tap to Add'}</span></button>`;
+  }).join('');
+  document.getElementById('pin-modal').style.display = 'flex';
+}
+function closePinChoice() { document.getElementById('pin-modal').style.display = 'none'; }
+
+function togglePin(stop, svc, home = false) {
   const what = `<b>${escapeHtml(`${svcTitle(svc)} at ${stopByCode(stop)?.Description || 'Stop ' + stop}`)}</b>`;
-  if (isPinned(stop, svc)) {
-    PINS = PINS.filter(p => p.stop !== stop || p.svc !== svc);
-    toast(`Removed ${what} from My Buses`);
-  } else if (PINS.length >= MAX_PINS) {
-    toast(`My Buses is full (${MAX_PINS}). Remove one first.`);
+  const pin = newPin(stop, svc, home);
+  if (isPinned(stop, svc, home)) {
+    PINS = PINS.filter(p => !samePin(p, pin));
+    toast(`Removed ${what} from ${pinListName(home)}`);
+  } else if (PINS.filter(p => isHome(p) === home).length >= MAX_PINS) {
+    toast(`${pinListName(home)} is full (${MAX_PINS} buses). Remove one first.`);
     return;
   } else {
-    PINS.push({ stop, svc });
-    toast(`<i class="fa-solid fa-thumbtack"></i> Added ${what} to My Buses`);
+    PINS.push(pin);
+    _pinList = { home, at: Date.now() }; // show it when My Buses is opened next
+    toast(`<i class="fa-solid fa-thumbtack"></i> Added ${what} to ${pinListName(home)}`);
   }
+  setPins(PINS);
+  pushPins();
+}
+
+// From one list to the other
+function movePin(stop, svc, home) {
+  const from = newPin(stop, svc, home), to = newPin(stop, svc, !home);
+  const there = PINS.some(p => samePin(p, to));
+  if (!there && PINS.filter(p => isHome(p) !== home).length >= MAX_PINS) {
+    toast(`${pinListName(!home)} is full (${MAX_PINS} buses). Remove one first.`);
+    return;
+  }
+  PINS = PINS.filter(p => !samePin(p, from));
+  if (!there) PINS.push(to);
+  _pinList = { home, at: Date.now() }; // stay on this list, to move the next one
+  toast(`Moved <b>${escapeHtml(svcTitle(svc))}</b> to ${pinListName(!home)}`);
   setPins(PINS);
   pushPins();
 }
@@ -111,11 +163,12 @@ function startPinSync(uid) {
       else setPins(theirs);
       return;
     }
-    const all = owner ? theirs : theirs.concat(PINS.filter(p => !theirs.some(t => t.stop === p.stop && t.svc === p.svc)));
+    const all = owner ? theirs : theirs.concat(PINS.filter(p => !theirs.some(t => samePin(t, p))));
     pinFlag(PINS_OWNER_KEY, uid);
     pinFlag(PINS_UNSENT_KEY, null);
-    if (all.length > MAX_PINS) toast(`My Buses holds ${MAX_PINS} buses, so not all from this device were added.`);
-    setPins(all.slice(0, MAX_PINS));
+    const kept = capPins(all);
+    if (kept.length < all.length) toast(`Each list of My Buses holds ${MAX_PINS} buses, so not all from this device were added.`);
+    setPins(kept);
     if (PINS.length > theirs.length) pushPins();
   }, e => logError('syncing pins', e)); // the pins on this device keep working
 }
@@ -141,7 +194,7 @@ function pinsSignedOut() {
 function updatePinButtons() {
   document.querySelectorAll('[data-pin]').forEach(btn => {
     const [stop, svc] = btn.dataset.pin.split('|');
-    const on = isPinned(stop, svc), label = on ? 'Remove from My Buses' : 'Add to My Buses';
+    const on = isPinned(stop, svc), label = on ? 'Change in My Buses' : 'Add to My Buses';
     btn.classList.toggle('on', on);
     btn.title = label;
     btn.setAttribute('aria-label', label);
@@ -153,7 +206,7 @@ function updatePinButtons() {
 // At the top of the Saved tab.
 function showMyBuses() {
   if (currentTab !== 'favs') return;
-  if (!PINS.length) _pinsEditing = false;
+  if (!PINS.some(p => isHome(p) === showsHome())) _pinsEditing = false;
   renderMyBuses();
   pinsTick();
 }
@@ -181,13 +234,14 @@ function pinRowHtml(p) {
   const times_ = !times ? '<span class="pin-none">…</span>' : !times.length ? `<span class="pin-none">${pinStatus(p)}</span>`
     : `<span class="bus-times">${times.map(({ mins, bus }, i) => busTimeHtml({ ...arrivalText(mins), icon: busIcon(bus), tag: twoLoops ? dualLoopVisitLabel(p.svc, bus.VisitNumber) : '' }, i)).join('')}</span>`;
   const next = times?.[0], nextText = next ? `, ${[next.mins ? `in ${next.mins} min` : 'arriving', TYPE_TEXT[next.bus.Type], LOAD_TEXT[next.bus.Load]].filter(Boolean).join(', ')}` : '';
-  return `<div class="pin-row">
+  return `<div class="pin-row${_pinsEditing ? ' editing' : ''}">
     <button class="pin-main" onclick="quickLoad('${p.stop}')" aria-label="Bus ${escapeHtml(p.svc)}${escapeHtml(pillAria(to))}${nextText}, open stop">
       <span class="bus-num-col ${opClass(info?.Operator || '', false)}">${pillText(escapeHtml(formatSvcNo(normalizeServiceNo(p.svc))), escapeHtml(from), escapeHtml(to))}</span>
-      <span class="pin-times">${times_}</span>
+      ${_pinsEditing ? '' : `<span class="pin-times">${times_}</span>`}
     </button>
     ${_pinsEditing
-      ? `<button class="pin-btn" onclick="togglePin('${p.stop}','${p.svc}')" title="Remove" aria-label="Remove bus ${escapeHtml(p.svc)}"><i class="fa-solid fa-xmark"></i></button>`
+      ? `<button class="secondary-btn pin-move" onclick="movePin('${p.stop}','${p.svc}',${isHome(p)})" aria-label="Move bus ${escapeHtml(p.svc)} to ${pinListName(!isHome(p))}"><i class="fa-solid ${isHome(p) ? 'fa-person-walking' : 'fa-house'}"></i> Move to ${pinListName(!isHome(p))}</button>
+        <button class="pin-btn" onclick="togglePin('${p.stop}','${p.svc}',${isHome(p)})" title="Remove" aria-label="Remove bus ${escapeHtml(p.svc)}"><i class="fa-solid fa-xmark"></i></button>`
       : `<button class="pin-btn" onclick="openAlertChoice('${p.stop}','${p.svc}')" title="Alert Me" aria-label="Alert Me Before Bus ${escapeHtml(p.svc)} arrives"><i class="fa-regular fa-bell"></i></button>`}
     ${skip ? `<div class="bus-skip"><i class="fa-solid fa-triangle-exclamation"></i> Skips This Stop: ${escapeHtml(newsWhen(skip))}</div>` : ''}
     ${times?.length ? lastBusHtml(p.stop, p.svc, dir) : ''}
@@ -198,16 +252,19 @@ function renderMyBuses() {
   const box = document.getElementById('my-buses');
   if (!box) return;
   if (!PINS.length) {
-    box.innerHTML = `<h2>My Buses</h2><p class="empty-note">Live times for the buses you take most. Open a stop, tap a bus, then tap My Buses.</p>
+    box.innerHTML = `<h2>My Buses</h2><p class="empty-note">Live times for the buses you take most. Open a stop, tap a bus, then tap My Buses. Keep one list for Going Out and one for Going Home.</p>
       <button class="secondary-btn" onclick="switchTab('stop')">Find a Stop</button>`;
     return;
   }
-  const stops = [...new Set(PINS.map(p => p.stop))];
+  const home = showsHome(), pins = PINS.filter(p => isHome(p) === home), stops = [...new Set(pins.map(p => p.stop))];
   box.innerHTML = `<div class="pins-head"><h2>My Buses</h2>
       <span id="pins-age"></span>
-      <button class="pins-edit" onclick="_pinsEditing=!_pinsEditing;renderMyBuses()">${_pinsEditing ? 'Done' : 'Edit'}</button></div>
+      ${pins.length ? `<button class="pins-edit" onclick="_pinsEditing=!_pinsEditing;renderMyBuses()">${_pinsEditing ? 'Done' : 'Edit'}</button>` : ''}</div>
+    <div class="dir-toggle pin-lists">${[false, true].map(h => `<button class="dir-btn${h === home ? ' active' : ''}" aria-pressed="${h === home}" onclick="choosePinList(${h})">${pinListName(h)}</button>`).join('')}</div>
+    ${pins.length ? '' : `<p class="empty-note">No buses for ${pinListName(home)} yet. Open a stop, tap a bus, tap My Buses, then choose ${pinListName(home)}.</p>
+      <button class="secondary-btn" onclick="switchTab('stop')">Find a Stop</button>`}
     ${stops.map(code => `<div class="pin-stop"><div class="pin-stop-name">${escapeHtml(stopByCode(code)?.Description || 'Stop ' + code)} <span>${code}</span></div>
-      ${PINS.filter(p => p.stop === code).map(pinRowHtml).join('')}</div>`).join('')}`;
+      ${pins.filter(p => p.stop === code).map(pinRowHtml).join('')}</div>`).join('')}`;
   updatePinsAge();
 }
 
