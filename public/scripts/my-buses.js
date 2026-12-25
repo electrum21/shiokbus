@@ -14,27 +14,30 @@ let PINS = (() => {
   try { return validPins(JSON.parse(localStorage.getItem(PINS_KEY))); } catch(e) { return []; }
 })();
 let _pinArrivals = {}; // stop code → its Services, from the last successful request
-let _pinsAt = 0, _pinsTried = 0, _pinsBusy = false, _pinsEditing = false, _pinsFailed = false;
+const _pinStopAt = {};  // stop code → when that was
+let _pinsTried = 0, _pinsBusy = false, _pinsEditing = false, _pinsFailed = false;
 
 // The last times are kept on the device, for when the site is opened again with a weak signal and for offline.html,
-// which reads this too: { at, stops: { code: { name, buses: { svc: [time, …] }, kinds: { svc: [[type, load, origin, destination, visit], …] } } } }
+// which reads this too: { at, stops: { code: { at, name, buses: { svc: [time, …] }, kinds: { svc: [[type, load, origin, destination, visit], …] } } } }
 const PIN_TIMES_KEY = 'shiokbus_pin_times', PIN_TIMES_KEEP_MS = 60 * 60000;
 function savePinTimes() {
   const stops = {};
   for (const { stop, svc } of PINS) {
     const s = _pinArrivals[stop]?.find(x => x.ServiceNo === svc);
     if (!s) continue;
-    stops[stop] ||= { name: stopName(stop) || 'Stop ' + stop, buses: {}, kinds: {} };
+    stops[stop] ||= { at: _pinStopAt[stop], name: stopName(stop) || 'Stop ' + stop, buses: {}, kinds: {} };
     stops[stop].buses[svc] = busEtas(s);
     stops[stop].kinds[svc] = nextBuses(s).map(b => [b.Type, b.Load, b.OriginCode, b.DestinationCode, b.VisitNumber]);
   }
-  try { localStorage.setItem(PIN_TIMES_KEY, JSON.stringify({ at: _pinsAt, stops })); } catch(e) { logError('saving times', e); }
+  try { localStorage.setItem(PIN_TIMES_KEY, JSON.stringify({ at: Math.max(...Object.values(stops).map(s => s.at)), stops })); } catch(e) { logError('saving times', e); }
 }
 function restorePinTimes() {
   try {
     const saved = JSON.parse(localStorage.getItem(PIN_TIMES_KEY));
     if (!saved || !(Date.now() - saved.at < PIN_TIMES_KEEP_MS)) return;
-    for (const [code, { buses, kinds }] of Object.entries(saved.stops)) {
+    for (const [code, { at = saved.at, buses, kinds }] of Object.entries(saved.stops)) {
+      if (Date.now() - at >= PIN_TIMES_KEEP_MS) continue;
+      _pinStopAt[code] = at;
       _pinArrivals[code] = Object.entries(buses).map(([ServiceNo, times]) => {
         const [NextBus, NextBus2, NextBus3] = times.map((EstimatedArrival, i) => {
           const [Type, Load, OriginCode, DestinationCode, VisitNumber] = kinds?.[ServiceNo]?.[i] || [];
@@ -43,7 +46,6 @@ function restorePinTimes() {
         return { ServiceNo, NextBus, NextBus2, NextBus3 };
       });
     }
-    _pinsAt = saved.at;
   } catch(e) { logError('reading saved times', e); }
 }
 
@@ -60,10 +62,15 @@ function showsHome() {
   const hour = sgNow().getHours(), home = hour >= 12 || hour < 4;
   return PINS.some(p => isHome(p) === home) || !PINS.length ? home : !home;
 }
+// The stops of the list on screen. Only these are loaded; the other list is loaded when it is opened.
+const shownPinStops = (home = showsHome()) => [...new Set(PINS.filter(p => isHome(p) === home).map(p => p.stop))];
+const shownPinsAt = () => { const stops = shownPinStops(); return stops.length ? Math.min(...stops.map(code => _pinStopAt[code] || 0)) : 0; };
 function choosePinList(home) {
   _pinList = { home, at: Date.now() };
   _pinsEditing = false;
+  _pinsTried = shownPinsAt(); // load them now, unless they were loaded less than half a minute ago
   renderMyBuses();
+  pinsTick();
 }
 
 function openPinChoice(stop, svc) {
@@ -216,8 +223,10 @@ function pinTimes(p) {
   const services = _pinArrivals[p.stop];
   if (!services) return null;
   const s = services.find(x => x.ServiceNo === p.svc);
-  return s ? nextBuses(s).filter(b => Date.now() - new Date(b.EstimatedArrival) < 90000) // not those that have left
+  const times = s ? nextBuses(s).filter(b => Date.now() - new Date(b.EstimatedArrival) < 90000) // not those that have left
     .map(bus => ({ mins: Math.max(0, minsFrom(bus.EstimatedArrival)), bus })) : [];
+  // Nothing left of older times says nothing about now: new ones are on their way
+  return !times.length && !_pinsFailed && Date.now() - _pinStopAt[p.stop] > 2 * ARRIVALS_REFRESH_MS ? null : times;
 }
 
 // Instead of times: why there are none
@@ -360,7 +369,8 @@ function startPinDragging() {
 
 function updatePinsAge() {
   const el = document.getElementById('pins-age');
-  if (el) el.textContent = (_pinsFailed ? 'No Connection. ' : '') + (_pinsAt ? ageText(_pinsAt) : '');
+  const at = shownPinsAt();
+  if (el) el.textContent = (_pinsFailed ? 'No Connection. ' : '') + (at ? ageText(at) : '');
 }
 
 // Arrivals for several stops in one request: { code: Services }. Stops that failed are left out.
@@ -374,16 +384,21 @@ async function fetchArrivalsFor(codes) {
 // Runs every 5 s: refreshes the panel while it is on screen
 async function pinsTick() {
   const box = document.getElementById('my-buses');
-  if (!PINS.length || !box?.offsetParent || document.hidden) return;
+  const stops = shownPinStops();
+  if (!stops.length || !box?.offsetParent || document.hidden) return;
   updatePinsAge();
   if (_pinsBusy || Date.now() - _pinsTried < ARRIVALS_REFRESH_MS) return;
   _pinsBusy = true;
   _pinsTried = Date.now();
   try {
-    const got = await fetchArrivalsFor([...new Set(PINS.map(p => p.stop))]);
+    const got = await fetchArrivalsFor(stops);
     _pinsFailed = false;
-    if (Object.keys(got).length) { _pinArrivals = { ..._pinArrivals, ...got }; _pinsAt = Date.now(); savePinTimes(); }
-    for (const stop of new Set(PINS.map(p => p.stop))) loadStopTimes(stop);
+    if (Object.keys(got).length) {
+      _pinArrivals = { ..._pinArrivals, ...got };
+      for (const code of Object.keys(got)) _pinStopAt[code] = Date.now();
+      savePinTimes();
+    }
+    stops.forEach(loadStopTimes);
     const focus = [...box.querySelectorAll('button')].indexOf(document.activeElement);
     renderMyBuses();
     if (focus >= 0) box.querySelectorAll('button')[focus]?.focus({ preventScroll: true });
@@ -393,6 +408,7 @@ async function pinsTick() {
     renderMyBuses();
   } finally {
     _pinsBusy = false;
+    if (!_pinsTried) pinsTick(); // the other list was opened, or a bus was added, meanwhile
   }
 }
 

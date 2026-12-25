@@ -32,12 +32,14 @@ function showTimes() {
     box.textContent = '';
     if (!saved || Date.now() - saved.at > 60 * 60000) return;
     const add = (tag, text, parent = box) => { const el = document.createElement(tag); el.textContent = text; parent.append(el); return el; };
-    let any = false;
+    let oldest = Infinity;
     for (const [code, stop] of Object.entries(saved.stops)) {
+      const at = stop.at || saved.at;
+      if (Date.now() - at > 60 * 60000) continue;
       const rows = Object.entries(stop.buses).filter(([svc]) => pins.some(p => p.stop === code && p.svc === svc))
         .map(([svc, times]) => [svc, times.map(t => Math.floor((new Date(t) - Date.now()) / 60000)).filter(m => m >= -1)]).filter(([, times]) => times.length);
       if (!rows.length) continue;
-      any = true;
+      oldest = Math.min(oldest, at);
       add('h2', stop.name);
       rows.forEach(([svc, times]) => {
         const row = add('div', '');
@@ -46,8 +48,8 @@ function showTimes() {
         add('span', times.map(m => m <= 0 ? 'Arr' : m + ' min').join(', '), row);
       });
     }
-    const age = Math.round((Date.now() - saved.at) / 60000);
-    if (any) add('p', `Last known times, from ${age < 1 ? 'less than a minute' : age + ' min'} ago. Buses may have changed since.`).style.marginTop = '10px';
+    const age = Math.round((Date.now() - oldest) / 60000);
+    if (oldest < Infinity) add('p', `Last known times, from ${age < 1 ? 'less than a minute' : age + ' min'} ago. Buses may have changed since.`).style.marginTop = '10px';
   } catch (e) { console.error('showing the last times', e); }
 }
 showTimes();

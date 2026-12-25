@@ -89,7 +89,7 @@ test('pinned buses show their type and how full they are, also when restored fro
   const app = loadApp({ now: NOW });
   app.run(`
     localStorage = { getItem: k => kept[k] ?? null, setItem: (k, v) => { kept[k] = v; }, removeItem() {} }; var kept = {};
-    PINS = [{ stop: '09048', svc: '14' }]; _pinsAt = Date.now();
+    PINS = [{ stop: '09048', svc: '14' }]; _pinStopAt['09048'] = Date.now();
     _pinArrivals = { '09048': [{ ServiceNo: '14', NextBus: { EstimatedArrival: '${at(3)}', Type: 'DD', Load: 'LSD' }, NextBus2: { EstimatedArrival: '${at(9)}', Type: 'SD', Load: 'SEA' }, NextBus3: { EstimatedArrival: '' } }] };`);
   const row = () => app.run('pinRowHtml(PINS[0])');
   const before = row();
@@ -133,4 +133,23 @@ test('going out and going home are two lists, and the time of day decides which 
   assert.equal(app.run(`isPinned('09048', '14')`), true);
   app.run(`for (let i = 0; i < 12; i++) { togglePin('1000' + (i % 10), String(100 + i)); togglePin('1000' + (i % 10), String(100 + i), true); }`);
   assert.equal(app.run('PINS.length'), 20);
+});
+
+test('only the list on screen is loaded, the other one when it is opened', async () => {
+  const app = appWith([bus(4)]);
+  app.run(`var asked = []; fetchArrivalsFor = async codes => { asked.push(codes.join()); return Object.fromEntries(codes.map(c => [c, [answers[0]]])); };
+    loadStopTimes = renderMyBuses = savePinTimes = () => {}; ARRIVALS_REFRESH_MS;
+    document.getElementById('my-buses').offsetParent = {}; document.getElementById('my-buses').querySelectorAll = () => [];
+    PINS = [{ stop: '09048', svc: '14' }, { stop: '75009', svc: '14', home: true }]; _pinList = { home: false, at: Date.now() };`);
+  const settle = () => new Promise(r => setImmediate(r));
+  await app.run('pinsTick()');
+  assert.equal(app.run(`asked.join(' ')`), '09048');
+  app.run('choosePinList(true)'); await settle();
+  assert.equal(app.run(`asked.join(' ')`), '09048 75009', 'at once');
+  app.run('choosePinList(false)'); await settle();
+  assert.equal(app.run(`asked.join(' ')`), '09048 75009', 'not again within half a minute');
+  app.setNow(at(1)); await app.run('pinsTick()');
+  assert.equal(app.run(`asked.join(' ')`), '09048 75009 09048');
+  app.setNow(at(6));
+  assert.equal(app.run(`pinTimes(PINS[1])`), null, 'old times that have run out are not shown as "no buses"');
 });
