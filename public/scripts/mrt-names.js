@@ -71,7 +71,7 @@ function mrtPills(name, small = false) {
       const s = small
         ? `display:inline-block;vertical-align:middle;background:${c};color:#fff;font-family:'LTAIdentity',sans-serif;font-weight:700;font-size:11px;letter-spacing:.3px;padding:1px 5px;border-radius:3px;line-height:1.4;flex-shrink:0`
         : `display:inline-block;vertical-align:middle;margin-left:5px;background:${c};color:#fff;font-family:'LTAIdentity',sans-serif;font-weight:700;font-size:14px;letter-spacing:.5px;padding:3px 8px;border-radius:4px;line-height:1.4;flex-shrink:0`;
-      return `<span style="${s}">${stn_code}</span>`;
+      return `<span style="${s}">${escapeHtml(stn_code)}</span>`;
     }).join('');
   }
 
@@ -97,13 +97,13 @@ function mrtPills(name, small = false) {
     const s = small
       ? `display:inline-block;vertical-align:middle;background:${c};color:#fff;font-family:'LTAIdentity',sans-serif;font-weight:700;font-size:11px;letter-spacing:.3px;padding:1px 5px;border-radius:3px;line-height:1.4;flex-shrink:0`
       : `display:inline-block;vertical-align:middle;margin-left:5px;background:${c};color:#fff;font-family:'LTAIdentity',sans-serif;font-weight:700;font-size:14px;letter-spacing:.5px;padding:3px 8px;border-radius:4px;line-height:1.4;flex-shrink:0`;
-    return `<span style="${s}">${stn_code}</span>`;
+    return `<span style="${s}">${escapeHtml(stn_code)}</span>`;
   }).join('');
 }
 
 function stopLabel(name, showPills = false) {
   if (!name) return name;
-  let label = name;
+  let label = escapeHtml(name);
   const pills = mrtPills(name);
   if (/\bInt\b/.test(name)) label += ' <i class="fa-solid fa-bus" style="margin-left:3px;opacity:.85;font-size:11px"></i>';
   else if ((/\bStn\b/.test(name) || /\bLrt\b/.test(name)) && pills) label += ' <i class="fa-solid fa-train-subway" style="margin-left:3px;opacity:.85;font-size:11px"></i>';

@@ -216,7 +216,7 @@ function campusRowCell(m, crowd, err = false) {
 // Route view: one arrival row. `cells` is the joined HTML of campusRowCell()s.
 function campusRowHtml({ svc, code, opClass, route, label, cells }) {
   return `<div class="rs-arrival-row">
-      <div class="rs-svc-col ${opClass}" style="${campusPillStyle(svc)}" onclick="goToService('${svc.ServiceNo}', '${code}')">${route}<div class="rs-dest-label">${label}</div></div>
+      <div class="rs-svc-col ${opClass}" style="${campusPillStyle(svc)}" onclick="goToService('${svc.ServiceNo}', '${code}')">${route}<div class="rs-dest-label">${escapeHtml(label)}</div></div>
       ${cells}
     </div>`;
 }
@@ -278,7 +278,7 @@ function campusLiveMapOpen(svc, opts) {
   const line = pts.map(s => [s.Latitude, s.Longitude]);
   pts.forEach(s => {
     L.circleMarker([s.Latitude, s.Longitude], { radius: 6, color: '#fff', weight: 1.5, fillColor: color, fillOpacity: 1, interactive: true })
-      .bindTooltip(s.Description || s[opts.nameKey]).addTo(map)
+      .bindTooltip(escapeHtml(s.Description || s[opts.nameKey])).addTo(map)
       .on('click', () => opts.popupFn(map, s));
   });
   if (line.length) map.fitBounds(line, { padding: [24, 24] }); else map.setView(opts.defaultCentre, 15);
@@ -347,7 +347,7 @@ const CAMPUS_OP_COLORS = { SBST: '#5B2D8E', SBS: '#5B2D8E', SMRT: '#C0392B', TTS
 // One popup row: badge + next two ETAs, each with a crowd bar. eta2 may be null.
 function campusPopupRow(badge, bg, fg, eta1, lc1, eta2, lc2) {
   return `<div class="campus-popup-row">
-      <div class="campus-popup-badge" style="background:${bg};color:${fg}">${badge}</div>
+      <div class="campus-popup-badge" style="background:${bg};color:${fg}">${escapeHtml(badge)}</div>
       <div class="campus-popup-etas">
         <div class="campus-popup-eta-wrap">
           <span class="campus-popup-eta1">${eta1}</span>
@@ -382,7 +382,7 @@ async function campusStopPopup(map, stop, loadRows, opts = {}) {
 
   const popup = L.popup({ maxWidth: 280, className: 'campus-stop-popup' })
     .setLatLng([stop.Latitude, stop.Longitude])
-    .setContent(`<div class="campus-popup-inner"><div class="campus-popup-title">${desc}</div><div class="campus-popup-loading"><i class="fa-solid fa-spinner fa-spin"></i> Loading…</div></div>`)
+    .setContent(`<div class="campus-popup-inner"><div class="campus-popup-title">${escapeHtml(desc)}</div><div class="campus-popup-loading"><i class="fa-solid fa-spinner fa-spin"></i> Loading…</div></div>`)
     .openOn(map);
 
   const [campus, ltaData] = await Promise.all([
@@ -395,5 +395,5 @@ async function campusStopPopup(map, stop, loadRows, opts = {}) {
   const allRows = opts.publicFirst ? publicRows + campus.rows : campus.rows + publicRows;
   const empty = allRows.trim() ? '' : (campus.error ? '' : '<div class="campus-popup-loading">No arrivals right now.</div>');
   const errNote = campus.error ? `<div class="campus-popup-loading" style="color:#FF9999;margin-top:4px">${campus.error}</div>` : '';
-  popup.setContent(`<div class="campus-popup-inner"><div class="campus-popup-title">${desc}</div>${allRows.trim() ? allRows : empty}${errNote}</div>`);
+  popup.setContent(`<div class="campus-popup-inner"><div class="campus-popup-title">${escapeHtml(desc)}</div>${allRows.trim() ? allRows : empty}${errNote}</div>`);
 }

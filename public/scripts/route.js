@@ -231,7 +231,7 @@ function renderRoute(rd, allStops) {
     <div class="route-sticky-header">
       <div class="route-head">
         <span class="route-plate" style="background:${opBg};color:${(isNusSvc && svcInfo.TextColor) || '#fff'}">${formatSvcNo(rd.svc)}</span>
-        <div class="route-head-text">${[catLabel && titleCase(catLabel), opLabel].filter(Boolean).map(t => `<span>${t}</span>`).join('')}</div>
+        <div class="route-head-text">${[catLabel && titleCase(catLabel), opLabel].filter(Boolean).map(t => `<span>${escapeHtml(t)}</span>`).join('')}</div>
         <button class="icon-btn" onclick="shareView()" title="Share a Link to This Service" aria-label="Share a Link to This Service"><i class="fa-solid fa-share-nodes"></i></button>
         <button class="icon-btn" id="svc-fav-btn-${rd.svc}" onclick="addSvcFavFromRoute('${rd.svc}')" title="Save This Service" aria-label="Save This Service" style="color:${(window._favs||{})['svc_'+favSvcId(rd.svc)]?'var(--yellow)':'var(--muted)'}">${(window._favs||{})['svc_'+favSvcId(rd.svc)]?'<i class="fa-solid fa-star"></i>':'<i class="fa-regular fa-star"></i>'}</button>
       </div>
@@ -255,26 +255,26 @@ function renderRoute(rd, allStops) {
         // Single direction containing both loops — show both loop descs on one button
         const loops = [dualData.dir1, dualData.dir2].filter(Boolean).join(' / ')
           || loopDesc || '';
-        label = '<div class="dir-btn-dest">' + dFirst + ' ↻</div>'
-          + (loops ? '<div class="dir-btn-loop">via ' + loops + '</div>' : '');
+        label = '<div class="dir-btn-dest">' + escapeHtml(dFirst) + ' ↻</div>'
+          + (loops ? '<div class="dir-btn-loop">via ' + escapeHtml(loops) + '</div>' : '');
       } else {
         // Rare case: LTA splits into two directions — show per-direction label
         const dirLoopDesc = (i === 0 ? dualData.dir1 : dualData.dir2)
           || rd.svcMap?.[normalizeServiceNo(rd.svc.toUpperCase()) + '-' + (i + 1)]?.LoopDesc || '';
-        label = '<div class="dir-btn-dest">' + dFirst + ' ↻</div>'
-          + (dirLoopDesc ? '<div class="dir-btn-loop">via ' + dirLoopDesc + '</div>' : '');
+        label = '<div class="dir-btn-dest">' + escapeHtml(dFirst) + ' ↻</div>'
+          + (dirLoopDesc ? '<div class="dir-btn-loop">via ' + escapeHtml(dirLoopDesc) + '</div>' : '');
       }
     } else if (isNtuSvc) {
       // NTU campus shuttles are all loops: loop arrow instead of →
-      label = '<div class="dir-btn-dest">' + dFirst + ' ↻ ' + dLast + '</div>';
+      label = '<div class="dir-btn-dest">' + escapeHtml(dFirst) + ' ↻ ' + escapeHtml(dLast) + '</div>';
     } else if (isNusSvc) {
       // NUS: loops (A1/A2/D1/D2/K/P) get ↻, point-to-point R1/R2 keep →
-      label = '<div class="dir-btn-dest">' + dFirst + (isNusLoop ? ' ↻ ' : ' → ') + dLast + '</div>';
+      label = '<div class="dir-btn-dest">' + escapeHtml(dFirst) + (isNusLoop ? ' ↻ ' : ' → ') + escapeHtml(dLast) + '</div>';
     } else {
-      const loopLine = (isLoop && loopDesc) ? '<div class="dir-btn-loop">via ' + loopDesc + '</div>' : '';
+      const loopLine = (isLoop && loopDesc) ? '<div class="dir-btn-loop">via ' + escapeHtml(loopDesc) + '</div>' : '';
       label = isLoop
-        ? '<div class="dir-btn-dest">' + dFirst + (dFirst === dLast ? ' ↻' : (loopDesc ? ' ↻ ' : ' → ') + dLast) + '</div>' + loopLine
-        : '<div class="dir-btn-dest">To ' + dLast + '</div>';
+        ? '<div class="dir-btn-dest">' + escapeHtml(dFirst) + (dFirst === dLast ? ' ↻' : (loopDesc ? ' ↻ ' : ' → ') + escapeHtml(dLast)) + '</div>' + loopLine
+        : '<div class="dir-btn-dest">To ' + escapeHtml(dLast) + '</div>';
     }
     // One direction only: the same tab, always active, with nothing to switch to
     html += isLoop ? '<div class="dir-btn active">' + label + '</div>'
@@ -323,7 +323,6 @@ function renderRoute(rd, allStops) {
         ${satFirst ? `<div class="rs-timing-day">Saturday</div><div class="rs-timing-val">${fmtTime(satFirst)}</div><div class="rs-timing-val">${fmtTime(satLast)}</div>` : ''}
         ${sunFirst ? `<div class="rs-timing-day">Sunday</div><div class="rs-timing-val">${fmtTime(sunFirst)}</div><div class="rs-timing-val">${fmtTime(sunLast)}</div>` : ''}
       </div>` : '';
-    const esc = t => (t || '').replace(/'/g, '');
     const alerts = alertsForStopName(name);
     html += `
       <div class="route-stop-item">
@@ -331,14 +330,14 @@ function renderRoute(rd, allStops) {
         <div style="flex:1;min-width:0">
           <div class="route-stop-card" onclick="toggleRouteStop('rs-${stopKey}-${i}', '${stopKey}', this)">
             <div class="route-stop-info">
-              <div class="route-stop-name"><span data-stop-name="${name}">${stopLabel(name, true)}</span>${
+              <div class="route-stop-name"><span data-stop-name="${escapeHtml(name)}">${stopLabel(name, true)}</span>${
                 /Changi Airport Ter|Seletar Airport/i.test(name) ? ' <i class="fa-solid fa-plane"></i>' : ''}${
                 /S'pore Zoo/i.test(name) ? ' <i class="fa-solid fa-paw"></i>' : ''}${
                 /Bird Paradise/i.test(name) ? ' <i class="fa-solid fa-dove"></i>' : ''}${
                 /Marina Bay Cruise Ctr/i.test(name) ? ' <i class="fa-solid fa-ship"></i>' : ''}</div>
-              <div class="route-stop-code">${displayCode}${road ? `<span>${road}</span>` : ''}</div>
+              <div class="route-stop-code">${displayCode}${road ? `<span>${escapeHtml(road)}</span>` : ''}</div>
             </div>
-            ${alerts.length ? `<button class="route-warn-btn icon-btn" onclick="event.stopPropagation();openTrainAlertModal()" title="Train Disruption on ${alerts.map(a => a.Line).join(', ')}" style="color:#FF3333"><i class="fa-solid fa-triangle-exclamation"></i></button>` : ''}
+            ${alerts.length ? `<button class="route-warn-btn icon-btn" onclick="event.stopPropagation();openTrainAlertModal()" title="Train Disruption on ${escapeHtml(alerts.map(a => a.Line).join(', '))}" style="color:#FF3333"><i class="fa-solid fa-triangle-exclamation"></i></button>` : ''}
             ${dist ? `<span class="route-dist">${dist}</span>` : ''}
             <i class="rs-chevron fa-solid fa-chevron-down"></i>
           </div>
@@ -346,8 +345,8 @@ function renderRoute(rd, allStops) {
             <div class="rs-expand-inner">
               <div class="action-bar">
                 ${s.BusStopCode ? actionButton('fa-sign-hanging', 'Stop', `quickLoad('${s.BusStopCode}')`)
-                  + actionButton('fa-location-dot', 'Map', `viewStopOnMap('${s.BusStopCode}','${esc(name)}','${esc(road)}','${esc(rd.svc)}')`)
-                  + favActionButton('stop_' + s.BusStopCode, 'Save', `addStopFav('${s.BusStopCode}','${esc(name)}','${esc(road)}')`) : ''}
+                  + actionButton('fa-location-dot', 'Map', `viewStopOnMap('${s.BusStopCode}',${jsArg(name)},${jsArg(road)},${jsArg(rd.svc)})`)
+                  + favActionButton('stop_' + s.BusStopCode, 'Save', `addStopFav('${s.BusStopCode}',${jsArg(name)},${jsArg(road)})`) : ''}
                 ${canAlightAt(dir.stops, stopMap, i) ? actionButton('fa-regular fa-bell', 'Alight Alert', `startAlightAlert(${i})`) : ''}
                 ${timingRows ? actionButton('fa-regular fa-clock', 'First / Last', `toggleRouteTiming('rtp-${stopKey}-${i}', this)`) : ''}
                 ${timingRows || s._pbsStop ? actionButton('fa-rotate-right', 'Refresh', `loadArrivalsInRoute('${stopKey}', '${s.StopSequence}')`) : ''}
@@ -463,9 +462,9 @@ function renderPlanDrop(which, query) {
     const name = info?.Description || s._pbsStop?.Description || s.BusStopCode || '—';
     const road = info?.RoadName    || s._pbsStop?.RoadName    || '';
     const code = s.BusStopCode || '-';
-    return `<div class="plan-drop-item" data-which="${which}" data-idx="${i}" data-name="${name.replace(/"/g, '&quot;')}">
+    return `<div class="plan-drop-item" data-which="${which}" data-idx="${i}" data-name="${escapeHtml(name)}">
       <span class="plan-drop-seq">${s.StopSequence}</span>
-      <div><div class="plan-drop-name">${name}</div><div class="plan-drop-code">${code}${road ? ' · ' + road : ''}</div></div>
+      <div><div class="plan-drop-name">${escapeHtml(name)}</div><div class="plan-drop-code">${code}${road ? ' · ' + escapeHtml(road) : ''}</div></div>
     </div>`;
   }).join('');
 
@@ -610,8 +609,8 @@ function renderPlanTripResult(analysis, sliced, boardIdx, alightIdx) {
       </div>
       <div class="trip-seg-strip">${stripHtml}</div>
       <div class="trip-stops-row">
-        <span><i class="fa-solid fa-circle-dot" style="color:var(--green)"></i> ${boardName}</span>
-        <span><i class="fa-solid fa-circle-dot" style="color:var(--red)"></i> ${alightName}</span>
+        <span><i class="fa-solid fa-circle-dot" style="color:var(--green)"></i> ${escapeHtml(boardName)}</span>
+        <span><i class="fa-solid fa-circle-dot" style="color:var(--red)"></i> ${escapeHtml(alightName)}</span>
       </div>
     </div>`;
 

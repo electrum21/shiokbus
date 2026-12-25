@@ -25,10 +25,10 @@ function renderSettingsAccount() {
     const u = window._currentUser;
     el.innerHTML = `
       <div class="settings-account-row">
-        <img src="${u.photoURL||''}" style="width:42px;height:42px;border-radius:50%;flex-shrink:0" onerror="this.style.display='none'">
+        <img src="${escapeHtml(u.photoURL)}" style="width:42px;height:42px;border-radius:50%;flex-shrink:0" onerror="this.style.display='none'">
         <div>
-          <div style="font-size:14px;font-weight:600;color:var(--white)">${u.displayName||'User'}</div>
-          <div style="font-size:12px;color:var(--muted);margin-top:2px">${u.email||''}</div>
+          <div style="font-size:14px;font-weight:600;color:var(--white)">${escapeHtml(u.displayName||'User')}</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px">${escapeHtml(u.email)}</div>
         </div>
       </div>
       <button class="settings-signout-btn" onclick="settingsSignOut()">Sign Out</button>`;

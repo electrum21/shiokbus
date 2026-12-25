@@ -95,7 +95,7 @@ window.authAction = async () => {
             'auth/popup-closed-by-user': 'Sign-in cancelled.',
             'auth/invalid-api-key': 'Invalid API key — check your Firebase config.',
             'auth/network-request-failed': 'Network error. Check your internet connection.',
-        }[e.code] || `Error: ${e.code || e.message}`;
+        }[e.code] || `Error: ${escapeHtml(e.code || e.message)}`;
         toast('<i class="fa-solid fa-triangle-exclamation"></i> ' + msg, 5000);
         }
     }

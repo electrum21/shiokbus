@@ -67,11 +67,11 @@ async function renderPlanResults(itineraries) {
           const upper = c.toUpperCase();
           const isMrt = /^(NS|EW|CG|NE|CC|CE|DT|TE|BP|SE|SW|PE|PW)\d/.test(upper) || /^(STC|PTC)$/.test(upper);
           if (!isMrt) return '';
-          return `<span class="mrt-line-pill" style="background:${lineColor}">${c}</span>`;
+          return `<span class="mrt-line-pill" style="background:${lineColor}">${escapeHtml(c)}</span>`;
         };
         legHtml += `<div class="plan-leg plan-leg-mrt">
           <div style="display:flex;align-items:center;gap:8px">
-            <i class="fa-solid fa-train-subway"></i> <div class="plan-bus-badge" style="background:${lineColor}">${lineName}</div>
+            <i class="fa-solid fa-train-subway"></i> <div class="plan-bus-badge" style="background:${lineColor}">${escapeHtml(lineName)}</div>
             <span class="plan-leg-meta">${formatMins(legMins)}</span>
           </div>
           <div class="plan-leg-stops" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-left:24px">
@@ -107,7 +107,7 @@ async function renderPlanResults(itineraries) {
       } else if (leg.mode === 'SUBWAY' || leg.mode === 'TRAM') {
         const code = leg.routeShortName || leg.route || '?';
         const { color: lineColor, abbr } = mrtLineName(code);
-        summaryParts.push(`<span class="plan-summary-mrt" style="background:${lineColor}">${abbr || code}</span>`);
+        summaryParts.push(`<span class="plan-summary-mrt" style="background:${lineColor}">${escapeHtml(abbr || code)}</span>`);
       }
     });
     const summaryHtml = summaryParts.join('<span class="plan-summary-arrow">›</span>');
@@ -126,7 +126,7 @@ async function renderPlanResults(itineraries) {
       });
     });
     const itinWarnHtml = itinAlerts.size
-      ? `<button onclick="event.stopPropagation();openTrainAlertModal()" title="Train Disruption: ${[...itinAlerts.keys()].join(', ')}" style="background:none;border:none;color:#FF3333;cursor:pointer;font-size:18px;padding:0;line-height:1;flex-shrink:0"><i class="fa-solid fa-triangle-exclamation"></i></button>`
+      ? `<button onclick="event.stopPropagation();openTrainAlertModal()" title="Train Disruption: ${escapeHtml([...itinAlerts.keys()].join(', '))}" style="background:none;border:none;color:#FF3333;cursor:pointer;font-size:18px;padding:0;line-height:1;flex-shrink:0"><i class="fa-solid fa-triangle-exclamation"></i></button>`
       : '';
 
     html += `

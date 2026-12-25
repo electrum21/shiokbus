@@ -41,7 +41,7 @@ async function findNearby() {
   } catch(e) {
     btn.classList.remove('loading');
     
-    toast('<i class="fa-solid fa-circle-xmark"></i> ' + e.message);
+    toast('<i class="fa-solid fa-circle-xmark"></i> ' + escapeHtml(e.message));
     return;
   }
 
@@ -75,13 +75,13 @@ function renderNearby(stops) {
         <div class="nearby-rank">${i+1}</div>
         <div class="nearby-stop-info">
           <div class="nearby-stop-name">${stopLabel(s.Description)}</div>
-          <div class="nearby-stop-code">${s.BusStopCode} <span>${s.RoadName}</span></div>
+          <div class="nearby-stop-code">${s.BusStopCode} <span>${escapeHtml(s.RoadName)}</span></div>
         </div>
         <div class="nearby-dist">
           <div class="nearby-dist-m">${distLabel}</div>
           <div class="nearby-walk">${walkMins} min Walk</div>
         </div>
-        <button class="fav-btn" data-key="stop_${s.BusStopCode}" onclick="event.stopPropagation();addStopFav('${s.BusStopCode}','${s.Description.replace(/'/g,'')}','${s.RoadName.replace(/'/g,'')}')" style="font-size:18px;flex-shrink:0;color:${(window._favs||{})['stop_'+s.BusStopCode]?'var(--yellow)':'var(--muted)'}">${(window._favs||{})['stop_'+s.BusStopCode]?'<i class="fa-solid fa-star"></i>':'<i class="fa-regular fa-star"></i>'}</button>
+        <button class="fav-btn" data-key="stop_${s.BusStopCode}" onclick="event.stopPropagation();addStopFav('${s.BusStopCode}',${jsArg(s.Description)},${jsArg(s.RoadName)})" style="font-size:18px;flex-shrink:0;color:${(window._favs||{})['stop_'+s.BusStopCode]?'var(--yellow)':'var(--muted)'}">${(window._favs||{})['stop_'+s.BusStopCode]?'<i class="fa-solid fa-star"></i>':'<i class="fa-regular fa-star"></i>'}</button>
       </div>`;
   });
 
@@ -138,7 +138,7 @@ function busCardHtml({ id, attrs = '', svc, stop, dir = null, plate, to = '', fr
   return `
     <div class="bus-card" ${attrs}>
       <div class="card-top">
-        <button class="bus-num-col ${plate.cls}" style="${plate.style || ''}" onclick="goToService('${svc}', '${stop}'${dir ? `, ${dir}` : ''})" title="See the Route" aria-label="Bus ${plate.text}${pillAria(to)}, see the route">${pillText(plate.text, from, to)}</button>
+        <button class="bus-num-col ${plate.cls}" style="${plate.style || ''}" onclick="goToService('${svc}', '${stop}'${dir ? `, ${dir}` : ''})" title="See the Route" aria-label="${escapeHtml(`Bus ${plate.text}${pillAria(to)}`)}, see the route">${pillText(escapeHtml(plate.text), escapeHtml(from), escapeHtml(to))}</button>
         <button class="card-middle" onclick="togglePanel('${id}')" aria-expanded="false" aria-controls="sp${id}">
           <span class="bus-times">${times.length ? times.map(busTimeHtml).join('') : '<span class="bus-time first"><b>—</b></span>'}${note ? `<span class="bus-note">${note}</span>` : ''}</span>
           <i class="fa-solid fa-chevron-down card-chevron"></i>
@@ -162,7 +162,7 @@ function pillText(number, from, to) {
 const pillAria = to => to ? ` to ${to.replace(/[↻→] /g, '').replace('\n', ' and ')}` : '';
 // One time in a row of times. The first one is large.
 function busTimeHtml(t, i) {
-  return `<span class="bus-time${i ? '' : ' first'}"><b>${t.value}</b><small>${t.unit}</small>${t.icon || ''}${t.tag ? `<small>${t.tag}</small>` : ''}</span>`;
+  return `<span class="bus-time${i ? '' : ' first'}"><b>${t.value}</b><small>${t.unit}</small>${t.icon || ''}${t.tag ? `<small>${escapeHtml(t.tag)}</small>` : ''}</span>`;
 }
 // The type of a bus from LTA's live times, in the colour of how full it is
 const LOAD_COLOURS = { SEA: 'var(--green)', SDA: '#FF8C00', LSD: '#FF3333' };
@@ -532,9 +532,9 @@ function render(code, data) {
           <div class="stop-title" id="stop-title-${code}" style="flex:1;min-width:0">${stopLabel(name, true)}</div>
           <button class="icon-btn" title="Share a Link to This Stop" aria-label="Share a Link to This Stop" onclick="shareView()"><i class="fa-solid fa-share-nodes"></i></button>
           <button class="icon-btn" title="Show on Map" aria-label="Show on Map" onclick="viewStopOnMap('${code}')"><i class="fa-solid fa-location-dot"></i></button>
-          <button class="icon-btn fav-btn" data-key="stop_${code}" title="Save This Stop" aria-label="Save This Stop" onclick="addStopFav('${code}','${name.replace(/'/g,'')}','${(road||'').replace(/'/g,'')}')" style="color:${(window._favs||{})['stop_'+code]?'var(--yellow)':'var(--muted)'}">${(window._favs||{})['stop_'+code]?'<i class="fa-solid fa-star"></i>':'<i class="fa-regular fa-star"></i>'}</button>
+          <button class="icon-btn fav-btn" data-key="stop_${code}" title="Save This Stop" aria-label="Save This Stop" onclick="addStopFav('${code}',${jsArg(name)},${jsArg(road)})" style="color:${(window._favs||{})['stop_'+code]?'var(--yellow)':'var(--muted)'}">${(window._favs||{})['stop_'+code]?'<i class="fa-solid fa-star"></i>':'<i class="fa-regular fa-star"></i>'}</button>
         </div>
-        <div class="stop-road-block">${/^\d{5}$/.test(code) ? code : ''}${road ? `<span>${road}</span>` : ''}</div>
+        <div class="stop-road-block">${/^\d{5}$/.test(code) ? code : ''}${road ? `<span>${escapeHtml(road)}</span>` : ''}</div>
         ${(() => { const si = stopByCode(code); const lat = parseFloat(si?.Latitude), lng = parseFloat(si?.Longitude); const fc = getRainForCoords(lat, lng); return rainBadgeHtml(fc); })()}
       </div>
     </div>
@@ -753,7 +753,7 @@ async function toggleStopTiming(i, svcNo, stopCode, dir = null) {
         ${su1 ? `<div class="rs-timing-day">Sunday</div><div class="rs-timing-val">${su1}</div><div class="rs-timing-val">${su2||'—'}</div>` : ''}
       </div>`;
   } catch(e) {
-    inner.innerHTML = `<div class="rs-arrivals-placeholder" style="color:#FF9999"><i class="fa-solid fa-triangle-exclamation"></i> ${e.message}</div>`;
+    inner.innerHTML = `<div class="rs-arrivals-placeholder" style="color:#FF9999"><i class="fa-solid fa-triangle-exclamation"></i> ${escapeHtml(e.message)}</div>`;
   }
 }
 
@@ -988,7 +988,7 @@ async function loadArrivalsInRoute(code, stopSeq) {
       const info1 = ALL_SERVICES?.[normalizeServiceNo(s.ServiceNo.replace(/^0+/,'').toUpperCase()) + '-1'] || null;
       const info2 = ALL_SERVICES?.[normalizeServiceNo(s.ServiceNo.replace(/^0+/,'').toUpperCase()) + '-2'] || null;
       const opCls = opClass(op, !!(info1?._isPrivate||info2?._isPrivate));
-      const destLabel = `<div class="rs-dest-label" data-pill="${s.ServiceNo}|${code}">${busPlaces(s.ServiceNo, code, nb).to}</div>`; // as on the stop's own page
+      const destLabel = `<div class="rs-dest-label" data-pill="${s.ServiceNo}|${code}">${escapeHtml(busPlaces(s.ServiceNo, code, nb).to)}</div>`; // as on the stop's own page
 
       const svcNorm = normalizeServiceNo(s.ServiceNo.replace(/^0+/, '').toUpperCase());
       const isDoubleLoop = svcNorm in DUAL_LOOP_SVCS;
@@ -1025,7 +1025,7 @@ async function loadArrivalsInRoute(code, stopSeq) {
     if (extra) {
       containers.forEach(c => c.innerHTML = extra);
     } else {
-      containers.forEach(c => c.innerHTML = `<div class="rs-arrivals-placeholder" style="color:#FF9999"><i class="fa-solid fa-triangle-exclamation"></i> ${e.message}</div>`);
+      containers.forEach(c => c.innerHTML = `<div class="rs-arrivals-placeholder" style="color:#FF9999"><i class="fa-solid fa-triangle-exclamation"></i> ${escapeHtml(e.message)}</div>`);
     }
   }
 }

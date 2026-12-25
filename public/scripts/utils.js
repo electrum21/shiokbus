@@ -34,6 +34,10 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 }
+// A text as an argument in an inline handler: onclick="open(${jsArg(name)})"
+function jsArg(str) {
+  return escapeHtml(JSON.stringify(String(str ?? '')));
+}
 
 // The time in Singapore, for getHours(), getDay() and so on, whatever time zone the phone is set to.
 // `ms` moves it, e.g. -3600000 for an hour ago. Not for comparing with real times: use Date.now() for that.

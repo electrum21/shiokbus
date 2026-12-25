@@ -11,7 +11,8 @@ test("Near Me buttons work for stops with an apostrophe in the name or road", ()
     renderNearby([{ BusStopCode: '01013', Description: "St. Joseph's Ch", RoadName: "Pearl's Hill Terr", dist: 120 }]);
   `);
   const html = app.run('out.nearbyList.innerHTML');
-  const handlers = [...html.matchAll(/onclick="([^"]*)"/g)].map(m => m[1]);
+  // As a browser reads it: entities in an attribute are decoded before the handler runs
+  const handlers = [...html.matchAll(/onclick="([^"]*)"/g)].map(m => m[1].replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&'));
   assert.equal(handlers.length, 2);
   for (const h of handlers) assert.doesNotThrow(() => new vm.Script(h), h);
 });

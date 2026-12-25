@@ -75,9 +75,9 @@ function onPlanInput(which) {
   }
   if (!matches.length) { document.getElementById(resultsId).style.display = 'none'; return; }
   document.getElementById(resultsId).innerHTML = matches.map((s, i) =>
-    `<div class="unified-item" data-idx="${i}" onmousedown="selectGlobalPlanStop('${which}','${s.BusStopCode}','${s.Description?.replace(/'/g,"\\'")||''}')">
+    `<div class="unified-item" data-idx="${i}" onmousedown="selectGlobalPlanStop('${which}','${s.BusStopCode}',${jsArg(s.Description)})">
       <span class="unified-code">${s.BusStopCode}</span>
-      <div><div class="unified-name">${s.Description || ''}</div><div class="unified-road">${s.RoadName || ''}</div></div>
+      <div><div class="unified-name">${escapeHtml(s.Description)}</div><div class="unified-road">${escapeHtml(s.RoadName)}</div></div>
     </div>`
   ).join('');
   document.getElementById(resultsId).style.display = 'block';
@@ -142,7 +142,7 @@ async function doPlanSearch() {
     renderPlanResults(itineraries);
   } catch(e) {
     if (req !== _planReq) return;
-    resultsEl.innerHTML = `<div class="error-card"><i class="fa-solid fa-triangle-exclamation"></i> ${e.message}</div>`;
+    resultsEl.innerHTML = `<div class="error-card"><i class="fa-solid fa-triangle-exclamation"></i> ${escapeHtml(e.message)}</div>`;
   }
 }
 

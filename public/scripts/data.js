@@ -55,7 +55,7 @@ function renderUnifiedResults() {
       <div class="sn-code">${s._isNtu ? 'NTU' : String(s.BusStopCode).startsWith('NUS-') ? 'NUS' : s.BusStopCode}</div>
       <div class="sn-info">
         <div class="sn-name">${stopLabel(s.Description, true)}</div>
-        <div class="sn-road">${s.RoadName}</div>
+        <div class="sn-road">${escapeHtml(s.RoadName)}</div>
       </div>
     </div>`).join('');
 }
@@ -79,7 +79,7 @@ function selectUnifiedStop(i) {
     updateFavButtons();
   }).catch(e => {
     if (req !== _stopReq) return;
-    document.getElementById('results-stop').innerHTML = `<div class="error-card"><i class="fa-solid fa-triangle-exclamation"></i> ${e.message}</div>`;
+    document.getElementById('results-stop').innerHTML = `<div class="error-card"><i class="fa-solid fa-triangle-exclamation"></i> ${escapeHtml(e.message)}</div>`;
   });
 }
 

@@ -55,14 +55,14 @@ function renderFavourites() {
     const news = newsFavLine(f);
     const info = f.type === 'service' && (ALL_SERVICES?.[normalizeServiceNo(f.id) + '-1'] || ALL_SERVICES?.[normalizeServiceNo(f.id) + '-2']);
     const plate = f.type === 'service' ? `<span class="svc-drop-num ${opClass(info?.Operator || '', !!info?._isPrivate)}" style="${info ? campusPillStyle(info) : ''}">${escapeHtml(formatSvcNo(f.name))}</span>` : '';
-    return `<div class="fav-card" data-key="${key}" draggable="true">
+    return `<div class="fav-card" data-key="${escapeHtml(key)}" draggable="true">
       ${plate}
       <div class="fav-card-text">
         ${plate ? '' : `<div class="fav-card-name">${escapeHtml(f.name)}</div>`}
         ${sub ? `<div class="fav-card-sub">${escapeHtml(sub)}</div>` : ''}
         ${news ? `<div class="fav-card-news">${escapeHtml(news)}</div>` : ''}
       </div>
-      <button class="icon-btn fav-remove" data-remove="${key}" title="Remove" aria-label="Remove ${escapeHtml(f.name)}"><i class="fa-solid fa-xmark"></i></button>
+      <button class="icon-btn fav-remove" data-remove="${escapeHtml(key)}" title="Remove" aria-label="Remove ${escapeHtml(f.name)}"><i class="fa-solid fa-xmark"></i></button>
     </div>`;
   };
 
@@ -403,7 +403,7 @@ function viewStopOnMap(code, _name, _road, svcFilter) {
 
   L.marker([lat, lng], { icon: markerIcon })
     .addTo(window._stopMap)
-    .bindPopup(`<strong>${name}</strong><br>${road}`)
+    .bindPopup(`<strong>${escapeHtml(name)}</strong><br>${escapeHtml(road)}`)
     .openPopup();
 
   // Normal (public) stops also show where the next bus currently is, using the Latitude/Longitude

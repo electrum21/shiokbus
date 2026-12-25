@@ -85,7 +85,7 @@ function rainBadgeHtml(forecast) {
   if (f.includes('fair') || f.includes('partly cloudy') || f.includes('cloudy')) return '';
   if (f.includes('thunder') || f.includes('shower') || f.includes('rain') ||
       f.includes('drizzle') || f.includes('mist') || f.includes('fog')) {
-    return `<div class="rain-badge"><i class="fa-solid fa-cloud-rain"></i> ${forecast}</div>`;
+    return `<div class="rain-badge"><i class="fa-solid fa-cloud-rain"></i> ${escapeHtml(forecast)}</div>`;
   }
   return '';
 }

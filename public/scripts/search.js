@@ -118,10 +118,10 @@ function showRecentServices() {
   dd.innerHTML = `<div class="recent-drop-header">Recently Searched</div>` + recent.map(h => {
     const { opCls = '', pillStyle = '' } = ALL_SERVICES ? buildServiceRowInner(h.id) : {};
     return `
-    <div class="svc-drop-item recent-drop-item" style="display:flex;align-items:center" onclick="selectService('${String(h.id).replace(/'/g, "\\'")}')">
-      <span class="svc-drop-num ${opCls}" ${pillStyle}>${formatSvcNo(h.id)}</span>
+    <div class="svc-drop-item recent-drop-item" style="display:flex;align-items:center" onclick="selectService(${jsArg(h.id)})">
+      <span class="svc-drop-num ${opCls}" ${pillStyle}>${escapeHtml(formatSvcNo(h.id))}</span>
       <span class="svc-drop-cat" style="flex:1">${escapeHtml(h.sub || serviceHistorySub(h.id) || 'Service ' + formatSvcNo(h.id))}</span>
-      <button class="recent-remove-btn" onclick="event.stopPropagation();removeCommuteHistory('${String(h.key).replace(/'/g, "\\'")}');showRecentServices()" title="Remove"><i class="fa-solid fa-xmark"></i></button>
+      <button class="recent-remove-btn" onclick="event.stopPropagation();removeCommuteHistory(${jsArg(h.key)});showRecentServices()" title="Remove"><i class="fa-solid fa-xmark"></i></button>
     </div>`
     }).join('');
   dd.className = 'stop-name-results open';
@@ -135,13 +135,13 @@ function showRecentStops() {
   if (!recent.length) { closeUnified(); return; }
   box.className = 'stop-name-results open';
   box.innerHTML = `<div class="recent-drop-header">Recently Searched</div>` + recent.map(h => `
-  <div class="sn-item recent-drop-item" style="display:flex;align-items:center" onclick="selectRecentStop('${String(h.id).replace(/'/g, "\\'")}','${String(h.name || '').replace(/'/g, "\\'")}')">
+  <div class="sn-item recent-drop-item" style="display:flex;align-items:center" onclick="selectRecentStop(${jsArg(h.id)},${jsArg(h.name || '')})">
     <div class="sn-code">${escapeHtml(h.id || '')}</div>
     <div class="sn-info" style="flex:1">
       <div class="sn-name">${escapeHtml(h.name || 'Bus Stop ' + h.id)}</div>
       ${h.sub ? `<div class="sn-road">${escapeHtml(h.sub)}</div>` : ''}
     </div>
-    <button class="recent-remove-btn" onclick="event.stopPropagation();removeCommuteHistory('${String(h.key).replace(/'/g, "\\'")}');showRecentStops()" title="Remove"><i class="fa-solid fa-xmark"></i></button>
+    <button class="recent-remove-btn" onclick="event.stopPropagation();removeCommuteHistory(${jsArg(h.key)});showRecentStops()" title="Remove"><i class="fa-solid fa-xmark"></i></button>
   </div>`).join('');
 }
 
@@ -273,7 +273,7 @@ function renderServiceBrowseList(filter) {
     const { opCls, route, pillStyle } = buildServiceRowInner(svc);
     return `<div class="svc-browse-item" onclick="selectService('${svc}')">
       <span class="svc-drop-num ${opCls}" ${pillStyle}>${formatSvcNo(svc)}</span>
-      <span class="svc-drop-cat" style="display:flex;align-items:center;gap:0">${route}</span>
+      <span class="svc-drop-cat" style="display:flex;align-items:center;gap:0">${escapeHtml(route)}</span>
     </div>`;
   }).join('');
 }
@@ -344,7 +344,7 @@ async function doSearch() {
     }
   } catch(e) {
     if (req !== _stopReq) return;
-    document.getElementById('results-stop').innerHTML = `<div class="error-card"><i class="fa-solid fa-triangle-exclamation"></i> ${e.message}</div>`;
+    document.getElementById('results-stop').innerHTML = `<div class="error-card"><i class="fa-solid fa-triangle-exclamation"></i> ${escapeHtml(e.message)}</div>`;
   }
 }
 
@@ -442,7 +442,7 @@ async function doServiceSearch() {
     return true;
   } catch(e) {
     if (req !== _svcReq) return false;
-    document.getElementById('results-service').innerHTML = `<div class="error-card"><i class="fa-solid fa-triangle-exclamation"></i> ${e.message}</div>`;
+    document.getElementById('results-service').innerHTML = `<div class="error-card"><i class="fa-solid fa-triangle-exclamation"></i> ${escapeHtml(e.message)}</div>`;
     return false;
   }
 }
