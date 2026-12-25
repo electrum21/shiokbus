@@ -46,7 +46,7 @@ The four pages are at the bottom of the screen on phones and at the top on wider
 - A rain badge appears on a stop when the data.gov.sg 2-hour forecast expects rain nearby
 
 ### My Buses and arrival alerts
-- Two lists, **Going Out** and **Going Home**, each with up to 10 buses at the stops where you take them. Going Out opens until noon and Going Home after it; a tap switches. **Settings > My Buses Opens On** can fix it to one list, or to the one used last on that device. Press and hold a stop, or one of several buses at a stop, to drag it to another place. **Edit** removes a bus or moves it to the other list
+- Two lists, **Going Out** and **Going Home**, each with up to 10 buses at the stops where you take them. A tap switches. It opens on the list used last on that device, or always on the one chosen in **Settings > My Buses Opens On**. Press and hold a stop, or one of several buses at a stop, to drag it to another place. **Edit** removes a bus or moves it to the other list
 - Their live times, bus types and crowd levels are the first thing on the Saved page. No account needed: pins are kept on the device, and synced between devices for people who are signed in
 - **Alert Me** warns you 2, 5 or 10 minutes before a bus arrives, with a sound, vibration and notification where the device allows them. It follows that one bus as its time changes
 - **Alight Alert**, on any stop of a route page, follows your location on the bus and tells you two stops before. The location stays on the phone

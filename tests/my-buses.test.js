@@ -115,18 +115,20 @@ test('the pill of a pinned bus names where it comes from and goes, also without 
   assert.equal(pill('10009', '10009'), 'Bt Merah Int > → Pasir Ris Int', 'never the stop you are at');
 });
 
-test('going out and going home are two lists, and the time of day decides which one opens', () => {
+test('going out and going home are two lists, and the one used last opens', () => {
   const app = appWith([bus(4)]);
   app.run(`showMyBuses = () => {}; PINS = validPins([{ stop: '09048', svc: '14' }, { stop: '75009', svc: '8', home: true, x: 1 }, { stop: '75009', svc: '3', home: 'yes' }])`);
   assert.equal(app.run('JSON.stringify(PINS)'), '[{"stop":"09048","svc":"14"},{"stop":"75009","svc":"8","home":true},{"stop":"75009","svc":"3"}]', 'older pins are for going out');
   const opens = when => { app.setNow(when); return app.run('showsHome()'); };
-  assert.deepEqual(['2026-12-24T07:30:00+08:00', '2026-12-24T18:00:00+08:00', '2026-12-25T00:30:00+08:00'].map(opens), [false, true, true]);
+  assert.deepEqual(['2026-12-24T07:30:00+08:00', '2026-12-24T18:00:00+08:00', '2026-12-25T00:30:00+08:00'].map(opens), [false, false, false], 'at any time of day');
+  app.run(`choosePinList(true)`);
+  assert.equal(opens('2026-12-26T07:30:00+08:00'), true, 'still the one used last, days later');
   app.run(`choosePinList(false)`);
   assert.equal(app.run('showsHome()'), false, 'a tap decides');
-  assert.equal(opens('2026-12-25T18:00:00+08:00'), true, 'but not for the rest of the day');
+  app.run(`choosePinList(true)`);
   app.run(`movePin('75009', '8', true)`);
   assert.deepEqual([app.run(`isPinned('75009', '8', true)`), app.run(`isPinned('75009', '8', false)`)], [false, true]);
-  assert.equal(opens('2026-12-26T18:00:00+08:00'), false, 'an empty list gives way to the other');
+  assert.equal(opens('2026-12-28T18:00:00+08:00'), false, 'an empty list gives way to the other');
   app.run(`togglePin('09048', '14', true)`);
   assert.deepEqual([app.run(`isPinned('09048', '14', false)`), app.run(`isPinned('09048', '14', true)`)], [true, true], 'a bus can be in both');
   app.run(`togglePin('09048', '14', false)`);

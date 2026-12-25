@@ -31,7 +31,7 @@ const GUIDE = [
     { icon: 'fa-thumbtack', title: 'Pin Buses You Take Often', steps: [
       'Open a stop and tap the times of your bus.',
       'Tap <b>My Buses</b>, then choose <b>Going Out</b> or <b>Going Home</b>. You can add up to 10 buses to each.',
-      'Their live times are now at the top of <b>Saved</b>. It opens on Going Out in the morning and Going Home from noon. Tap the other one to switch, or choose the one it always opens on in <b>Settings</b>.',
+      'Their live times are now at the top of <b>Saved</b>. Tap <b>Going Out</b> or <b>Going Home</b> to switch. It opens on the one you used last, or on the one you choose in <b>Settings</b>.',
       'There, tap a stop’s name to open the stop, or a bus number to see its route from that stop.',
       'To change the order, press and hold a stop or a bus, then drag it.',
       'To remove a bus or move it to the other list, tap <b>Edit</b>.',

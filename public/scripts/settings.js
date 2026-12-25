@@ -61,7 +61,7 @@ function renderSettingsDefaultTab() {
 function renderSettingsPinList() {
   const el = document.getElementById('settings-pin-list');
   if (!el) return;
-  const on = _pinsOpenOn in PINS_OPEN_ON ? _pinsOpenOn : 'auto';
+  const on = _pinsOpenOn in PINS_OPEN_ON ? _pinsOpenOn : 'last';
   el.innerHTML = Object.entries(PINS_OPEN_ON).map(([id, label]) =>
     `<button class="settings-tab-opt ${on === id ? 'active' : ''}" aria-pressed="${on === id}" onclick="choosePinsOpenOn('${id}')">${label}</button>`).join('');
 }
