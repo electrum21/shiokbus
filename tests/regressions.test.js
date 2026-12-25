@@ -1,7 +1,9 @@
 // One test per bug that has reached users, so it can't come back.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { loadApp } = require('./load-app');
+const fs = require('node:fs');
+const path = require('node:path');
+const { loadApp, PUBLIC } = require('./load-app');
 
 const seat = (now, args) => { const app = loadApp({ now }); app.run('calcSun()'); return app.run(`seatRec(${args.map(a => JSON.stringify(a) ?? "undefined").join()})`); };
 
@@ -128,4 +130,10 @@ test('typing after a service search brings the list of services back', () => {
   assert.equal(app.run(`out['svc-browse-list'].style.display`), '');
   assert.match(app.run(`out['svc-browse-list'].innerHTML`), /selectService\('14'\)/);
   assert.equal(app.run(`out['results-service'].innerHTML`), '');
+});
+
+test('coming back to the tab while the page is still loading does nothing yet', () => {
+  const core = fs.readFileSync(path.join(PUBLIC, 'scripts/core.js'), 'utf8');
+  assert.doesNotMatch(core, /^document\.addEventListener\('visibilitychange'/m, 'it would use scripts that are not there yet');
+  assert.match(core, /^ +document\.addEventListener\('visibilitychange', onVisibilityChange\)/m);
 });

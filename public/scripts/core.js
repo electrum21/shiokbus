@@ -128,9 +128,10 @@ window.addEventListener('DOMContentLoaded', () => {
   loadNews();
   setInterval(fetchRainForecast, 5 * 60 * 1000);
   calcSun(); window._sunInterval = setInterval(calcSun, 60000);
+  document.addEventListener('visibilitychange', onVisibilityChange); // not earlier: it uses the scripts after this one
 });
 
-document.addEventListener('visibilitychange', () => {
+function onVisibilityChange() {
   if (document.hidden) {
     clearInterval(window._sunInterval);
     window._sunInterval = null;
@@ -143,7 +144,7 @@ document.addEventListener('visibilitychange', () => {
     loadNews(); // no-op unless the last load is over an hour old
     window._sunInterval = setInterval(calcSun, 60000);
   }
-});
+}
 
 // ── SUN POSITION ──
 // getSunAtTime: returns {az, alt} for a given Date at Singapore coords.
