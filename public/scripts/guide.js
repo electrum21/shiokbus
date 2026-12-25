@@ -15,6 +15,7 @@ const GUIDE = [
       'The coloured box is the bus: where it comes from, its number, and where it is going (→). A ↻ means it turns back there and returns.',
       'Next to it are the next three buses, in minutes. <b>Arr</b> means it is arriving now.',
       'The picture under each time shows the type of bus, and its colour shows how full it is.',
+      'If the first bus is crowded and the one just behind it has room, it says <b>Next Bus Has Seats</b>.',
     ], note: 'Times update by themselves every 30 seconds.', button: 'See a Real Stop', go: () => quickLoad('75009') },
     { icon: 'fa-chevron-down', title: 'See More About a Bus', steps: [
       'On a stop page, tap the times of a bus to open it.',
@@ -49,6 +50,11 @@ const GUIDE = [
       'Tap <b>Alert Me</b> and choose 2, 5 or 10 minutes before.',
       'Keep ShiokBus open on your screen. It plays a sound when it is time.',
     ], note: 'Phones pause web pages in the background, so the alert only works while ShiokBus is open. On an iPhone, notifications also need ShiokBus on your home screen.' },
+    { icon: 'fa-person-walking', title: 'See Your Time to Leave', steps: [
+      'Add your bus to <b>My Buses</b>, then open <b>Saved</b>.',
+      'Tap <b>Show Time to Leave</b> and allow your location.',
+      'Under each bus you will see when to set off to catch it. If you can’t reach the first one, it counts down to the one after.',
+    ], note: 'Walking times are estimates, so leave a little early. Your location stays on your phone. Turn it off in <b>Settings</b>.', button: 'Open Saved', go: () => switchTab('favs') },
     { icon: 'fa-person-walking-arrow-right', title: 'Know When to Get Off', steps: [
       'On the bus, tap <b>Buses</b> and type its number.',
       'Check that the direction at the top is right.',
@@ -72,6 +78,7 @@ const GUIDE = [
       'Open a bus from <b>Buses</b> and tap <b>Seating</b>.',
       'Choose where you get on under <b>Board At</b> and off under <b>Alight At</b>.',
       'You will see whether to sit on the left or right, and where the sun is strong along the way.',
+      'Going later? Drag <b>Boarding Time</b> to see how the sun moves. Tap <b>Now</b> to go back.',
     ], note: 'In a hurry? Open a bus on a stop page for the better side over its next stops.', button: 'Open Bus 14', go: () => goToService('14') },
     { icon: 'fa-route', title: 'Plan a Trip', steps: [
       'Tap <b>Plan</b>.',

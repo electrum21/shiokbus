@@ -286,7 +286,7 @@ function pinRowHtml(p) {
         <button class="pin-btn" onclick="togglePin('${p.stop}','${p.svc}',${isHome(p)})" title="Remove" aria-label="Remove bus ${escapeHtml(p.svc)}"><i class="fa-solid fa-xmark"></i></button>`
       : `<button class="pin-btn" onclick="openAlertChoice('${p.stop}','${p.svc}')" title="Alert Me" aria-label="Alert Me Before Bus ${escapeHtml(p.svc)} arrives"><i class="fa-regular fa-bell"></i></button>`}
     ${skip ? `<div class="bus-skip"><i class="fa-solid fa-triangle-exclamation"></i> Skips This Stop: ${escapeHtml(newsWhen(skip))}</div>` : ''}
-    ${times?.length ? lastBusHtml(p.stop, p.svc, dir) : ''}
+    ${times?.length ? lastBusHtml(p.stop, p.svc, dir) + pinHintsHtml(p, times) : ''}
   </div>`;
 }
 
@@ -306,8 +306,9 @@ function renderMyBuses() {
     ${_pinsEditing && pins.length > 1 ? '<p class="page-hint">Press and hold a stop or bus, then drag it to change the order.</p>' : ''}
     ${pins.length ? '' : `<p class="empty-note">No buses for ${pinListName(home)} yet. Open a stop, tap a bus, tap My Buses, then choose ${pinListName(home)}.</p>
       <button class="secondary-btn" onclick="switchTab('stop')">Find a Stop</button>`}
-    ${stops.map(code => `<div class="pin-stop" data-stop="${code}"><button class="pin-stop-name" onclick="quickLoad('${code}')" title="Open Stop">${escapeHtml(stopByCode(code)?.Description || 'Stop ' + code)} <span>${code}</span></button>
-      ${pins.filter(p => p.stop === code).map(pinRowHtml).join('')}</div>`).join('')}`;
+    ${stops.map(code => `<div class="pin-stop" data-stop="${code}"><button class="pin-stop-name" onclick="quickLoad('${code}')" title="Open Stop">${escapeHtml(stopByCode(code)?.Description || 'Stop ' + code)} <span>${code}</span>${walkHtml(code)}</button>
+      ${pins.filter(p => p.stop === code).map(pinRowHtml).join('')}</div>`).join('')}
+    ${pins.length && !_pinsEditing ? leaveOfferHtml() : ''}`;
   updatePinsAge();
 }
 
@@ -420,6 +421,7 @@ async function pinsTick() {
   const stops = shownPinStops();
   if (!stops.length || !box?.offsetParent || document.hidden) return;
   updatePinsAge();
+  findHere();
   if (_pinsBusy || Date.now() - _pinsTried < ARRIVALS_REFRESH_MS) return;
   _pinsBusy = true;
   _pinsTried = Date.now();

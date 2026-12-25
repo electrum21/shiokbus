@@ -134,7 +134,8 @@ function renderInterchanges() {
 //   id       unique on the page        attrs   extra attributes for the card        dir   direction (1 or 2), if known
 //   plate    { cls, style, text }      times   [{ mins, icon, tag }], mins as shown by arrivalText()
 //   from, to origin and destination in the pill    note   small line next to the times      actions, details   HTML for the open panel
-function busCardHtml({ id, attrs = '', svc, stop, dir = null, plate, to = '', from = '', times = [], note = '', actions = '', details = '' }) {
+//   hint     HTML for a line below the times
+function busCardHtml({ id, attrs = '', svc, stop, dir = null, plate, to = '', from = '', times = [], note = '', hint = '', actions = '', details = '' }) {
   return `
     <div class="bus-card" ${attrs}>
       <div class="card-top">
@@ -146,6 +147,7 @@ function busCardHtml({ id, attrs = '', svc, stop, dir = null, plate, to = '', fr
       </div>
       <div data-news-skip="${stop}|${svc}"></div>
       <div data-last-bus="${stop}|${svc}|${dir || ''}"></div>
+      ${hint}
       <div class="sun-panel" id="sp${id}"><div class="sun-inner">
         <div class="action-bar">
           ${actionButton('fa-route', 'Route', `goToService('${svc}', '${stop}'${dir ? `, ${dir}` : ''})`)}
@@ -565,6 +567,7 @@ function render(code, data) {
     html += busCardHtml({
       id: i, attrs: `data-stop-code="${code}" data-svc="${s.ServiceNo}"`, svc: s.ServiceNo, stop: code, dir,
       plate: { cls: opCls, text: formatSvcNo(s.ServiceNo) }, to, from, times,
+      hint: m2 === null ? '' : seatsHintHtml([{ mins: m1, bus: nb }, { mins: m2, bus: nb2 }]),
       actions: actionButton('fa-regular fa-bell', 'Alert Me', `openAlertChoice('${code}','${s.ServiceNo}')`)
         + actionButton('fa-thumbtack', 'My Buses', `openPinChoice('${code}','${s.ServiceNo}')`, `data-pin="${code}|${s.ServiceNo}"`)
         + actionButton('fa-regular fa-clock', 'First / Last', `toggleStopTiming(${i},'${s.ServiceNo}','${code}',${dir})`),

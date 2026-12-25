@@ -42,12 +42,14 @@ The four pages are at the bottom of the screen on phones and at the top on wider
 - One row per bus: a pill in the operator's colour with where it comes from, its number and where it is going, then the next three times. The icon under each time shows the bus type (single deck, double deck, bendy) and its colour shows the crowd (green for seats, orange for standing, red for limited standing)
 - Times refresh every 30 seconds, with their age shown. Anything you have opened stays open
 - Tap a row for its actions: **Route**, **Alert Me**, **My Buses**, **First / Last** and **Save**, plus which side to sit on
+- When the first bus is standing room only and one with seats is close behind, a line says **Next Bus Has Seats** and how many minutes later it comes
 - In the last hour a row says when the **Last Bus** is. Buses that are not running are listed under **Not Running Now**, with their next first bus. On days when a notice changes the hours, it says so instead of giving the usual time
 - A rain badge appears on a stop when the data.gov.sg 2-hour forecast expects rain nearby
 
 ### My Buses and arrival alerts
 - Two lists, **Going Out** and **Going Home**, each with up to 10 buses at the stops where you take them. A tap switches. It opens on the list used last on that device, or always on the one chosen in **Settings > My Buses Opens On**. Press and hold a stop, or one of several buses at a stop, to drag it to another place. **Edit** removes a bus or moves it to the other list
 - Their live times, bus types and crowd levels are the first thing on the Saved page. No account needed: pins are kept on the device, and synced between devices for people who are signed in
+- **Time to Leave** (off until you turn it on) counts down to when you have to set off for the first bus you can still catch, from the walk to its stop. The location stays on the phone
 - **Alert Me** warns you 2, 5 or 10 minutes before a bus arrives, with a sound, vibration and notification where the device allows them. It follows that one bus as its time changes
 - **Alight Alert**, on any stop of a route page, follows your location on the bus and tells you two stops before. The location stays on the phone
 - For both alerts ShiokBus must stay open, because phones pause web pages in the background
@@ -97,7 +99,7 @@ The reason this project exists. Two modes:
 
 **On a stop page** — works out which side faces the sun over the next 10 stops of each bus's route and recommends left or right (so it also works for buses still waiting at an interchange), with a seat map under *Show Seats*. Takes into account bus type (upper deck of a double-decker gets a separate recommendation).
 
-**Seating (whole trip)** — choose where you board and alight on a route page. The app scores every road segment along your journey by `perpendicular_sun_component × altitude_factor × segment_distance`, then recommends the shadier side for the full trip. The trip map is coloured by sun intensity, from none to strong. A live sun marker and direction ray are drawn on the map.
+**Seating (whole trip)** — choose where you board and alight on a route page. The app scores every road segment along your journey by `perpendicular_sun_component × altitude_factor × segment_distance`, then recommends the shadier side for the full trip. The trip map is coloured by sun intensity, from none to strong. A live sun marker and direction ray are drawn on the map. Drag **Boarding Time** from sunrise to sunset to see the sun move, the route change colour and the better side switch.
 
 For night rides or when the sun is below 3° altitude the app returns "any seat is fine."
 
@@ -144,7 +146,7 @@ The full MRT and LRT map, with pinch and scroll to zoom. Tap a station to see it
 A guide inside the app with steps for every feature and buttons that open the real thing. It is in Settings and at the bottom of every page, and first-time visitors are invited to it once. **When a feature or a button name changes, update `public/scripts/guide.js` too.**
 
 ### Settings
-- Start page (Buses, Stops, Plan or Saved), dark or light theme, and train alerts on or off
+- Start page (Buses, Stops, Plan or Saved), the list My Buses opens on, Time to Leave, dark or light theme, and train alerts on or off
 - Google sign-in
 
 ---
@@ -416,6 +418,7 @@ shiokbus/
 │       ├── favourites.js       # Favourites, stop location map
 │       ├── news.js             # News page and change notices on services, stops and favourites
 │       ├── my-buses.js         # Pinned buses panel, arrival alerts, installing the site
+│       ├── bus-hints.js        # Hints under a bus: seats on the next one, time to leave
 │       ├── mrt-names.js        # Stop names and MRT pills
 │       ├── planner.js          # Journey planner search
 │       ├── plan-results.js     # Journey planner results

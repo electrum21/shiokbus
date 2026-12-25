@@ -368,6 +368,7 @@ function renderRoute(rd, allStops) {
   planSunAnalysis = routeSunAnalysis;
   planCircular = isNtuSvc || isNusLoop;
   planBoardIdx = -1; planAlightIdx = -1;
+  _boardMins = null;
 
   const tabsHtml = `
     <div id="journey-details-wrap" style="display:none">
@@ -543,36 +544,93 @@ function runPlanTrip() {
     return;
   }
   const sliced = planTripStops(planBoardIdx, planAlightIdx);
+  renderPlanTripResult(tripSeating(sliced), sliced, planBoardIdx, planAlightIdx);
+}
+
+// ── BOARDING TIME ──
+// The slider under the trip map, to see the seat advice for another time of the day.
+const SUN_FROM = 7 * 60, SUN_TO = 19 * 60; // about sunrise to sunset, all year round
+let _boardMins = null; // minutes after midnight in Singapore, or null for now
+function boardingTime() {
+  if (_boardMins === null) return new Date();
+  const d = sgNow();
+  return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), 0, _boardMins - 480));
+}
+
+// The seat advice for a trip, and the sun on each part of it in planLastSegResults
+function tripSeating(sliced) {
+  if (_boardMins !== null) {
+    const analysis = computeRouteSeatingSlice(sliced, planStopMap, 0, boardingTime().getTime());
+    planLastSegResults = analysis?.segResults || [];
+    return analysis;
+  }
   const boardElapsed = planSunAnalysis?.segResults?.slice(0, planBoardIdx).reduce((a, s) => a + s.segTime, 0) || 0;
   const analysis = computeRouteSeatingSlice(sliced, planStopMap, boardElapsed);
-  renderPlanTripResult(analysis, sliced, planBoardIdx, planAlightIdx);
+  planLastSegResults = planCircular ? (analysis?.segResults || []) : (planSunAnalysis?.segResults?.slice(planBoardIdx, planAlightIdx) || []);
+  return analysis;
+}
+
+// From the slider (minutes after midnight) or its Now button (null). Changes the card in place, so the slider can be dragged
+function setBoardingTime(mins) {
+  _boardMins = mins;
+  const sliced = planTripStops(planBoardIdx, planAlightIdx), analysis = tripSeating(sliced);
+  if (!analysis) return;
+  document.querySelector('.trip-result-card').classList.toggle('sunny', analysis.avoidPct > 40);
+  document.getElementById('trip-advice').innerHTML = tripAdviceHtml(analysis, sliced);
+  updateBoardingTime();
+  tripMap?._segLines?.forEach(({ line, i }) => line.setStyle({ color: tripSegColor(i) }));
+  updateSunDirectionOnTripMap();
+}
+function updateBoardingTime() {
+  const range = document.getElementById('board-time'), now = sgNow();
+  const text = _boardMins === null ? 'Now' : clockText(_boardMins);
+  if (_boardMins === null) range.value = now.getHours() * 60 + now.getMinutes();
+  range.setAttribute('aria-valuetext', text);
+  document.getElementById('board-time-text').textContent = text;
+  document.getElementById('board-now').hidden = _boardMins === null;
+}
+
+const mixHex = (a, b, t) => '#' + [1, 3, 5].map(i => {
+  const from = parseInt(a.slice(i, i + 2), 16), to = parseInt(b.slice(i, i + 2), 16);
+  return Math.round(from + (to - from) * t).toString(16).padStart(2, '0');
+}).join('');
+// How strong the sun is on a part of the trip (0 to 1) as a colour: mild #FFD000, moderate #FF8800, strong #FF3333
+const sunColor = score => score < 0.5 ? mixHex('#FFD000', '#FF8800', score / 0.5) : mixHex('#FF8800', '#FF3333', (score - 0.5) / 0.5);
+const segScore = seg => !seg || seg.exposure === 'none' || seg.side === 'any' ? 0 : seg.score || 0;
+// Of a line on the trip map: halfway between this part and the next
+function tripSegColor(i) {
+  const segs = planLastSegResults;
+  const score = (segScore(segs[i]) + segScore(segs[Math.min(i + 1, segs.length - 1)])) / 2;
+  return score > 0 ? sunColor(score) : document.body.classList.contains('light') ? '#4A6090' : '#8899BB';
+}
+
+// Which side to sit on, and the strip with the sun along the way
+function tripAdviceHtml({ recSide, sunSide, avoidPct, totalMins }, sliced) {
+  const noSun = avoidPct < 10, boardingSun = getSunAtTime(boardingTime()).alt >= 3;
+  const emoji = noSun ? '<i class="fa-solid fa-glasses"></i>' : recSide === 'left' ? '<i class="fa-solid fa-arrow-left"></i>' : '<i class="fa-solid fa-arrow-right"></i>';
+  const intensity = avoidPct > 60 ? 'strongly' : avoidPct > 30 ? 'moderately' : 'slightly';
+  const isSunny = avoidPct > 40;
+  const stripHtml = planLastSegResults.map(seg => !seg || seg.exposure === 'none' || seg.side === 'any'
+    ? `<div class="trip-seg" style="flex:${Math.round(seg?.dist||1)};background:#FFFFFF10"></div>`
+    : `<div class="trip-seg" style="flex:${Math.round(seg.dist)};background:${sunColor(seg.score || 0)}80"></div>`).join('');
+  return `
+      <div class="trip-rec-row">
+        <div class="trip-rec-emoji">${emoji}</div>
+        <div>
+          <div class="trip-rec-side${isSunny?' sunny':''}">${noSun ? 'Any Seat Is Fine' : `Sit on the <strong>${recSide.toUpperCase()} Side</strong>`}</div>
+          <div class="trip-rec-detail">
+            ${noSun ? (boardingSun ? 'Hardly any sun on either side' : 'No direct sun expected') + ' — sit anywhere you like.' : `Sun hits the ${sunSide} windows ${intensity}`}<br>
+            ~${totalMins} min · ${sliced.length - 1} Stops
+          </div>
+        </div>
+      </div>
+      <div class="trip-seg-strip">${stripHtml}</div>`;
 }
 
 function renderPlanTripResult(analysis, sliced, boardIdx, alightIdx) {
   const container = document.getElementById('plan-trip-result');
   if (!analysis) { container.innerHTML = '<div class="rs-arrivals-placeholder">Not enough location data for this segment.</div>'; return; }
-
-  const { recSide, sunSide, avoidPct, totalMins } = analysis;
-  const noSun = avoidPct < 10;
-  const emoji = noSun ? '<i class="fa-solid fa-glasses"></i>' : recSide === 'left' ? '<i class="fa-solid fa-arrow-left"></i>' : '<i class="fa-solid fa-arrow-right"></i>';
-  const intensity = avoidPct > 60 ? 'strongly' : avoidPct > 30 ? 'moderately' : 'slightly';
-  const isSunny = avoidPct > 40;
-
-  const segResults = planCircular ? (analysis.segResults || []) : (planSunAnalysis?.segResults?.slice(boardIdx, alightIdx) || []);
-  planLastSegResults = segResults;
-  const stripHtml = segResults.map((seg, i) => {
-    if (!seg || seg.exposure === 'none' || seg.side === 'any')
-      return `<div class="trip-seg" style="flex:${Math.round(seg?.dist||1)};background:#FFFFFF10"></div>`;
-    const score = seg.score || 0;
-    const lerpHex = (a, b, t) => {
-      const c = (hex) => [parseInt(hex.slice(1,3),16), parseInt(hex.slice(3,5),16), parseInt(hex.slice(5,7),16)];
-      const [ar,ag,ab] = c(a), [br,bg,bb] = c(b);
-      const r = Math.round(ar+(br-ar)*t), g = Math.round(ag+(bg-ag)*t), bv = Math.round(ab+(bb-ab)*t);
-      return '#' + [r,g,bv].map(v=>v.toString(16).padStart(2,'0')).join('');
-    };
-    const baseColor = score < 0.5 ? lerpHex('#FFD000','#FF8800', score/0.5) : lerpHex('#FF8800','#FF3333',(score-0.5)/0.5);
-    return `<div class="trip-seg" style="flex:${Math.round(seg.dist)};background:${baseColor}80"></div>`;
-  }).join('');
+  const isSunny = analysis.avoidPct > 40;
 
   const boardStop = planStops[boardIdx];
   const alightStop = planStops[alightIdx];
@@ -597,28 +655,27 @@ function renderPlanTripResult(analysis, sliced, boardIdx, alightIdx) {
           </div>
         </div>
       </div>
-      <div class="trip-rec-row">
-        <div class="trip-rec-emoji">${emoji}</div>
-        <div>
-          <div class="trip-rec-side${isSunny?' sunny':''}">${noSun ? 'Any Seat Is Fine' : `Sit on the <strong>${recSide.toUpperCase()} Side</strong>`}</div>
-          <div class="trip-rec-detail">
-            ${noSun ? 'No direct sun expected — sit anywhere you like.' : `Sun hits the ${sunSide} windows ${intensity}`}<br>
-            ~${totalMins} min · ${sliced.length - 1} Stops
-          </div>
-        </div>
+      <div class="board-time">
+        <div class="board-time-head"><label for="board-time">Boarding Time</label><b id="board-time-text"></b>
+          <button id="board-now" onclick="setBoardingTime(null)">Now</button></div>
+        <input type="range" id="board-time" min="${SUN_FROM}" max="${SUN_TO}" step="15" oninput="setBoardingTime(+this.value)">
+        <div class="board-time-ends"><span>${clockText(SUN_FROM)}</span><span>${clockText(SUN_TO)}</span></div>
       </div>
-      <div class="trip-seg-strip">${stripHtml}</div>
+      <div id="trip-advice" aria-live="polite">${tripAdviceHtml(analysis, sliced)}</div>
       <div class="trip-stops-row">
         <span><i class="fa-solid fa-circle-dot" style="color:var(--green)"></i> ${escapeHtml(boardName)}</span>
         <span><i class="fa-solid fa-circle-dot" style="color:var(--red)"></i> ${escapeHtml(alightName)}</span>
       </div>
     </div>`;
 
+  updateBoardingTime();
+
   // Init trip map
-  setTimeout(() => initTripMap(sliced, boardIdx, alightIdx, planCircular ? segResults : undefined), 50);
+  setTimeout(() => initTripMap(sliced), 50);
 }
 
-function initTripMap(sliced, boardIdx, alightIdx, segOverride) {
+// Coloured by planLastSegResults
+function initTripMap(sliced) {
   if (tripMap) { tripMap.remove(); tripMap = null; }
   function stopLatLng(s) {
     const info = s.BusStopCode ? planStopMap[s.BusStopCode] : null;
@@ -636,35 +693,6 @@ function initTripMap(sliced, boardIdx, alightIdx, segOverride) {
   addMapCredits(tripMap, ONEMAP_CREDIT, ROADS_CREDIT);
   L.tileLayer(document.body.classList.contains('light') ? 'https://www.onemap.gov.sg/maps/tiles/Default/{z}/{x}/{y}.png' : 'https://www.onemap.gov.sg/maps/tiles/Night/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(tripMap);
 
-  const segResults = segOverride || planSunAnalysis?.segResults?.slice(boardIdx, alightIdx) || [];
-  const isLight = document.body.classList.contains('light');
-
-  // Map a segment's raw score (0–1) to a hex color by lerping through
-  // the intensity ramp: no-sun → mild (#FFD000) → moderate (#FF8800) → strong (#FF3333)
-  function scoreToColor(score) {
-    if (score <= 0) return isLight ? '#4A6090' : '#8899BB';
-    const lerpHex = (a, b, t) => {
-      const c = (hex) => [parseInt(hex.slice(1,3),16), parseInt(hex.slice(3,5),16), parseInt(hex.slice(5,7),16)];
-      const [ar,ag,ab] = c(a), [br,bg,bb] = c(b);
-      const r = Math.round(ar + (br-ar)*t), g = Math.round(ag + (bg-ag)*t), bv = Math.round(ab + (bb-ab)*t);
-      return '#' + [r,g,bv].map(v=>v.toString(16).padStart(2,'0')).join('');
-    };
-    if (score < 0.5) return lerpHex('#FFD000', '#FF8800', score / 0.5);
-    return lerpHex('#FF8800', '#FF3333', (score - 0.5) / 0.5);
-  }
-
-  function segScore(i) {
-    const seg = segResults[i];
-    if (!seg || seg.exposure === 'none' || seg.side === 'any') return 0;
-    return seg.score || 0;
-  }
-
-  // Returns a smoothly interpolated color at the midpoint between seg i and i+1
-  function segColor(i) {
-    const s0 = segScore(i);
-    const s1 = segScore(Math.min(i + 1, segResults.length - 1));
-    return scoreToColor((s0 + s1) / 2);
-  }
   // Draw stop markers immediately
   sliced.forEach((s, i) => {
     const coords = stopLatLng(s);
@@ -684,6 +712,8 @@ function initTripMap(sliced, boardIdx, alightIdx, segOverride) {
 
   // Fetch road-snapped geometry from OSRM in chunks of 25 waypoints
   const map = tripMap;
+  map._segLines = []; // recoloured when the boarding time changes
+  const addLine = (i, coords, style) => map._segLines.push({ i, line: L.polyline(coords, { color: tripSegColor(i), weight: 5, ...style }).addTo(map) });
   (async () => {
     const pairs = stopCoords.map((c, i) => ({ c, i })).filter(x => x.c);
     const CHUNK = 25;
@@ -698,24 +728,18 @@ function initTripMap(sliced, boardIdx, alightIdx, segOverride) {
         if (tripMap !== map) return; // another trip was opened meanwhile
         if (data.code !== 'Ok' || !data.routes?.[0]?.legs) throw new Error('no route');
         data.routes[0].legs.forEach((leg, j) => {
-          const color = segColor(chunk[j].i);
           const legCoords = leg.steps.flatMap(step =>
             step.geometry.coordinates.map(([lng, lat]) => [lat, lng])
           );
           if (legCoords.length >= 2) {
-            L.polyline(legCoords, { color, weight: 5, opacity: 0.9 }).addTo(map);
+            addLine(chunk[j].i, legCoords, { opacity: 0.9 });
           } else {
-            const a = chunk[j].c, b = chunk[j + 1].c;
-            L.polyline([a, b], { color, weight: 5, opacity: 0.7, dashArray: '6 4' }).addTo(map);
+            addLine(chunk[j].i, [chunk[j].c, chunk[j + 1].c], { opacity: 0.7, dashArray: '6 4' });
           }
         });
       } catch {
         if (tripMap !== map) return;
-        chunk.slice(0, -1).forEach((a, j) => {
-          const b = chunk[j + 1];
-          const color = segColor(a.i);
-          L.polyline([a.c, b.c], { color, weight: 5, opacity: 0.7, dashArray: '6 4' }).addTo(map);
-        });
+        chunk.slice(0, -1).forEach((a, j) => addLine(a.i, [a.c, chunk[j + 1].c], { opacity: 0.7, dashArray: '6 4' }));
       }
     }
   })();
@@ -733,13 +757,13 @@ function toggleMapLegend() {
 // Draws a live sun position indicator on the trip map — a circular marker
 // at the edge of the map bounds showing where the sun currently is, with a
 // dashed ray pointing toward the route centre. Updates in real time as the
-// sun moves (called on a 60-second interval while the map is open).
+// sun moves (called on a 60-second interval while the map is open), and follows the boarding time that is chosen.
 function updateSunDirectionOnTripMap() {
   if (!tripMap) return;
   if (tripMap._sunMarker) { tripMap.removeLayer(tripMap._sunMarker); delete tripMap._sunMarker; }
   if (tripMap._sunRay) { tripMap.removeLayer(tripMap._sunRay); delete tripMap._sunRay; }
 
-  const sun = getSunAtTime(new Date());
+  const sun = getSunAtTime(boardingTime());
   if (sun.alt < 3) return;
 
   // Sun azimuth: direction sun is coming FROM (opposite of where it shines TO)
@@ -783,7 +807,7 @@ function updateSunDirectionOnTripMap() {
   tripMap._sunRay = ray;
 }
 
-function computeRouteSeatingSlice(stops, stopMap, startElapsed) {
+function computeRouteSeatingSlice(stops, stopMap, startElapsed, from = Date.now()) {
   const segments = [];
   let elapsed = startElapsed;
   for (let i = 0; i < stops.length - 1; i++) {
@@ -795,7 +819,7 @@ function computeRouteSeatingSlice(stops, stopMap, startElapsed) {
     const dist = distMetres(lat1,lng1,lat2,lng2);
     const bear = bearingBetween(lat1,lng1,lat2,lng2);
     const segTime = dist / AVG_SPEED_MPS;
-    const t = new Date(Date.now() + (elapsed + segTime/2)*1000);
+    const t = new Date(from + (elapsed + segTime/2)*1000);
     const sun = getSunAtTime(t);
     segments.push({ bear, dist, sun, segTime });
     elapsed += segTime;

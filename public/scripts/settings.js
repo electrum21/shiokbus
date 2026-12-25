@@ -4,6 +4,7 @@ function openSettings() {
   renderSettingsAccount();
   renderSettingsDefaultTab();
   renderSettingsPinList();
+  renderSettingsLeave();
   renderSettingsTheme();
   renderSettingsAlerts();
   document.getElementById('settings-overlay').style.display = 'block';
@@ -216,6 +217,6 @@ function updateMapTiles() {
   // Redraw polylines so no-sun color updates immediately
   if (tripMap && planBoardIdx >= 0 && planAlightIdx >= 0) {
     const sliced = planTripStops(planBoardIdx, planAlightIdx);
-    initTripMap(sliced, planBoardIdx, planAlightIdx, planCircular ? planLastSegResults : undefined);
+    initTripMap(sliced);
   }
 }

@@ -31,3 +31,21 @@ test('no sun exposure at night', () => {
 test('distance: one degree of latitude is about 111 km', () => {
   assert.ok(Math.abs(app.run('distMetres(1, 103.8, 2, 103.8)') - 111195) < 10);
 });
+
+// A trip north, on the seat slider
+test('the boarding time decides which side is shaded', () => {
+  const app = loadApp({ now: '2026-12-28T22:00:00+08:00' });
+  app.run(`planStops = [{ BusStopCode: '00001' }, { BusStopCode: '00002' }];
+    planStopMap = { '00001': { Latitude: 1.30, Longitude: 103.85 }, '00002': { Latitude: 1.32, Longitude: 103.85 } };
+    planBoardIdx = 0; planAlightIdx = 1; planCircular = false; planSunAnalysis = computeRouteSeating(planStops, planStopMap);`);
+  const at = mins => app.run(`_boardMins = ${mins}; tripSeating(planStops)`);
+  assert.equal(at(null).avoidPct, 0, 'now, at night');
+  assert.equal(at(9 * 60).recSide, 'left');
+  assert.equal(app.run('planLastSegResults[0].side'), 'right', 'the map shows the sun of that time');
+  assert.equal(at(17 * 60).recSide, 'right');
+  assert.equal(app.run('boardingTime().toISOString()'), '2026-12-28T09:00:00.000Z', '17:00 in Singapore, today');
+});
+
+test('sun colours go from yellow to red', () => {
+  assert.equal(app.run('[0, .5, 1].map(sunColor).join()'), '#ffd000,#ff8800,#ff3333');
+});
