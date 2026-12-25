@@ -2,7 +2,7 @@
 
 > **Ride comfortable, every time.**
 
-A mobile-first Singapore bus app with real-time arrivals, full route exploration, private bus services, and a unique **sun seat recommendation** — so you always know which side of the bus to sit on to stay in the shade.
+A mobile-first Singapore bus app with real-time arrivals, full route exploration, private bus services, and a **sun seat recommendation** — so you always know which side of the bus to sit on to stay in the shade.
 
 **Live at → [shiokbus.web.app](https://shiokbus.web.app)**
 
@@ -93,7 +93,7 @@ The eight NUS campus routes (A1, A2, D1, D2, K, P, R1, R2) are integrated the sa
 - **NUS styling** — pills use each route's official colour with a matching text colour (dark text on the yellow A2 and grey P)
 
 ### Sun Seat Recommendation
-The unique proposition of this project. Two modes:
+The reason this project exists. Two modes:
 
 **On a stop page** — works out which side faces the sun over the next 10 stops of each bus's route and recommends left or right (so it also works for buses still waiting at an interchange), with a seat map under *Show Seats*. Takes into account bus type (upper deck of a double-decker gets a separate recommendation).
 

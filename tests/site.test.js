@@ -27,3 +27,9 @@ test('JSON data files are valid', () => {
     assert.doesNotThrow(() => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')), f);
   }
 });
+
+test('a shared link has a card, with a picture that exists', () => {
+  const og = Object.fromEntries([...html.matchAll(/<meta property="og:([^"]+)" content="([^"]+)"/g)].map(m => [m[1], m[2]]));
+  assert.ok(og.title && og.description && og['image:alt']);
+  assert.ok(fs.existsSync(path.join(PUBLIC, new URL(og.image).pathname)));
+});
