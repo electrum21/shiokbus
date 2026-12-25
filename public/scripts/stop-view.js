@@ -159,7 +159,7 @@ function busCardHtml({ id, attrs = '', svc, stop, dir = null, plate, to = '', fr
 function pillText(number, from, to) {
   return `<span class="bus-num-from">${from}</span><span class="bus-num${number.length > 6 ? ' long' : ''}">${number}</span><span class="bus-num-to">${to}</span>`;
 }
-const pillAria = to => to ? ` to ${to.replace(/↻ /g, '').replace('\n', ' and ')}` : '';
+const pillAria = to => to ? ` to ${to.replace(/[↻→] /g, '').replace('\n', ' and ')}` : '';
 // One time in a row of times. The first one is large.
 function busTimeHtml(t, i) {
   return `<span class="bus-time${i ? '' : ' first'}"><b>${t.value}</b><small>${t.unit}</small>${t.icon || ''}${t.tag ? `<small>${t.tag}</small>` : ''}</span>`;
@@ -374,7 +374,7 @@ function buildPrivateStopCard(privateSvc, dir, arrivals, stopCode, cardIndex) {
   const loopDesc = privateSvc.LoopDesc || dir.LoopDesc || '';
   // Top label: origin name; bottom label: loopDesc (for loops) or destination name
   const originName = dir.OriginDesc || '';
-  const bottomName = isLoop ? turnTo(loopDesc) : (dir.DestinationDesc || '');
+  const bottomName = isLoop ? turnTo(loopDesc) : headTo(dir.DestinationDesc);
   return busCardHtml({
     id: 'p' + cardIndex, svc: svcNo, stop: stopCode, plate: { cls: opCls, text: formatSvcNo(svcNo) },
     to: bottomName, from: originName, note: 'Estimated from Schedule', times: arrivals.map(a => arrivalText(a.diff)),
@@ -503,7 +503,7 @@ function busPlaces(serviceNo, code, nb = {}) {
       destName   = stopName(nb.DestinationCode);
     }
   }
-  return { from: originName || '', to: destName || '', dir };
+  return { from: originName || '', to: headTo(destName), dir };
 }
 
 const serviceCount = n => `${n} ${n === 1 ? 'Service' : 'Services'}`;
@@ -856,7 +856,7 @@ function buildSinglePrivateRow(code, stopEntry) {
     ).join('');
 
     const destLabel = destDesc
-      ? `<div class="rs-dest-label">${destDesc}</div>`
+      ? `<div class="rs-dest-label">${headTo(destDesc)}</div>`
       : '';
 
     return `<div class="rs-arrival-row">
@@ -912,7 +912,7 @@ function buildSinglePrivateRow(code, stopEntry) {
   ).join('');
 
   const destLabel = destDesc
-    ? `<div class="rs-dest-label">${destDesc}</div>`
+    ? `<div class="rs-dest-label">${headTo(destDesc)}</div>`
     : '';
 
   return `<div class="rs-arrival-row">
@@ -988,18 +988,7 @@ async function loadArrivalsInRoute(code, stopSeq) {
       const info1 = ALL_SERVICES?.[normalizeServiceNo(s.ServiceNo.replace(/^0+/,'').toUpperCase()) + '-1'] || null;
       const info2 = ALL_SERVICES?.[normalizeServiceNo(s.ServiceNo.replace(/^0+/,'').toUpperCase()) + '-2'] || null;
       const opCls = opClass(op, !!(info1?._isPrivate||info2?._isPrivate));
-      const liveDestCode = nb.DestinationCode;
-      let destName = stopName(liveDestCode);
-      if (!destName && (info1 || info2)) {
-        if (info2 && info2.OriginCode && info2.OriginCode === liveDestCode) {
-          destName = stopName(info2.DestinationCode);
-        } else if (info1 && info1.OriginCode && info1.OriginCode === liveDestCode) {
-          destName = stopName(info1.DestinationCode);
-        } else {
-          destName = stopName(info1?.DestinationCode) || stopName(info2?.DestinationCode);
-        }
-      }
-      const destLabel = destName ? `<div class="rs-dest-label">${destName}</div>` : '';
+      const destLabel = `<div class="rs-dest-label" data-pill="${s.ServiceNo}|${code}">${busPlaces(s.ServiceNo, code, nb).to}</div>`; // as on the stop's own page
 
       const svcNorm = normalizeServiceNo(s.ServiceNo.replace(/^0+/, '').toUpperCase());
       const isDoubleLoop = svcNorm in DUAL_LOOP_SVCS;

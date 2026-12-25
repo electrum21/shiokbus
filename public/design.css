@@ -260,7 +260,8 @@ body.light #alert-bar { background: #F5B82E; }
 .rs-expand.open { max-height: none; overflow: visible; margin-bottom: 12px; }
 .rs-expand-inner { margin-top: 8px; padding: 4px 12px 8px; border-radius: 14px; background: var(--card-bg); }
 .rs-svc-col { border-radius: 8px; }
-.rs-dest-label { font: 500 10px/1.2 var(--body); letter-spacing: 0; text-transform: none; }
+.rs-dest-label { font: 500 10px/1.2 var(--body); letter-spacing: 0; text-transform: none; white-space: pre-line; }
+.rs-dest-label:empty { display: none; }
 
 /* ── Trip and seat panel ── */
 #journey-details-wrap { margin: 12px 0 0; border: 0; }

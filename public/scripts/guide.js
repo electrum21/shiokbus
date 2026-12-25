@@ -12,7 +12,7 @@ const GUIDE = [
       'Not sure of the name? Tap <b>Near Me</b> and allow your location to see the 10 closest stops, or pick a bus interchange or terminal from the lists below it.',
     ], button: 'Find a Stop', go: () => { clearStopSearch(); switchTab('stop'); } },
     { icon: 'fa-clock', title: 'Read the Bus Times', sample: true, steps: [
-      'The coloured box is the bus: where it comes from, its number, and where it is going.',
+      'The coloured box is the bus: where it comes from, its number, and where it is going (→). A ↻ means it turns back there and returns.',
       'Next to it are the next three buses, in minutes. <b>Arr</b> means it is arriving now.',
       'The picture under each time shows the type of bus, and its colour shows how full it is.',
     ], note: 'Times update by themselves every 30 seconds.', button: 'See a Real Stop', go: () => quickLoad('75009') },
@@ -118,7 +118,7 @@ const GUIDE = [
 // An example of a bus row, drawn by the same code as the real ones
 function guideSampleHtml() {
   const colours = { full: 'var(--green)', some: '#FF8C00', none: '#FF3333' };
-  const row = busCardHtml({ id: 'guide', svc: '14', stop: '', plate: { cls: 'op-sbs', text: '14' }, from: 'Bedok Int', to: 'Clementi Int',
+  const row = busCardHtml({ id: 'guide', svc: '14', stop: '', plate: { cls: 'op-sbs', text: '14' }, from: 'Bedok Int', to: headTo('Clementi Int'),
     times: [[3, 'DD', 'full'], [11, 'SD', 'some'], [20, 'BD', 'none']].map(([m, type, load]) => ({ ...arrivalText(m), icon: busTypeIcon(type, true, colours[load]) })) });
   const legend = [[busTypeIcon('SD', true, 'var(--muted)'), 'Single deck'], [busTypeIcon('DD', true, 'var(--muted)'), 'Double deck'],
     [busTypeIcon('BD', true, 'var(--muted)'), 'Long bus with a bend in the middle'], [busTypeIcon('SD', true, colours.full), 'Green: seats available'],

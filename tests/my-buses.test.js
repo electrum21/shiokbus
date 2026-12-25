@@ -109,8 +109,8 @@ test('the pill of a pinned bus names where it comes from and goes, also without 
     app.run(`_pinArrivals = ${JSON.stringify(dest === undefined ? {} : { [stop]: [{ ServiceNo: '5', NextBus: { EstimatedArrival: at(3), DestinationCode: dest } }] })}`);
     return app.run(`pinRowHtml({ stop: '${stop}', svc: '5' })`).match(/bus-num-from">(.*?)<.*bus-num-to">(.*?)</).slice(1).join(' > ');
   };
-  assert.equal(pill('20001', '10009'), 'Pasir Ris Int > Bt Merah Int');
-  assert.equal(pill('20001', '77009'), 'Bt Merah Int > Pasir Ris Int');
-  assert.equal(pill('10009'), 'Bt Merah Int > Pasir Ris Int', 'no live times: at an interchange buses set off');
-  assert.equal(pill('10009', '10009'), 'Bt Merah Int > Pasir Ris Int', 'never the stop you are at');
+  assert.equal(pill('20001', '10009'), 'Pasir Ris Int > → Bt Merah Int');
+  assert.equal(pill('20001', '77009'), 'Bt Merah Int > → Pasir Ris Int');
+  assert.equal(pill('10009'), 'Bt Merah Int > → Pasir Ris Int', 'no live times: at an interchange buses set off');
+  assert.equal(pill('10009', '10009'), 'Bt Merah Int > → Pasir Ris Int', 'never the stop you are at');
 });

@@ -244,6 +244,15 @@ const _loopSeqCache = {};
 // guess in the meantime — the DOM is patched once the fetch resolves.
 // A loop's turnaround as a destination: the bus goes there and comes back
 function turnTo(place) { return place ? `↻ ${place}` : ''; }
+// "→ Clementi Int": where a pill says the bus is going. Places where a loop turns round keep their ↻.
+function headTo(place) { return place && !place.startsWith('↻') ? `→ ${place}` : place || ''; }
+// Pills in the route view of a loop service, once it is known which half of the loop their stop is on
+function refreshRoutePills(serviceNo) {
+  document.querySelectorAll('[data-pill]').forEach(el => {
+    const [svc, code] = el.dataset.pill.split('|');
+    if (normalizeServiceNo(svc) === serviceNo) el.textContent = busPlaces(svc, code).to;
+  });
+}
 
 // The direction 2 entry of a service, or null. LTA has entries without any stops (307), which do not count.
 function secondDirection(serviceNo) {
@@ -352,8 +361,9 @@ function getLoopDestLabel(serviceNo, currentStopCode) {
         const fromEl = col.querySelector('.bus-num-from');
         const toEl   = col.querySelector('.bus-num-to');
         if (fromEl) fromEl.textContent = labels.from || '';
-        if (toEl)   toEl.textContent   = labels.to   || '';
+        if (toEl)   toEl.textContent   = headTo(labels.to);
       });
+      refreshRoutePills(serviceNo);
       if (PINS.some(p => normalizeServiceNo(p.svc) === serviceNo)) renderMyBuses();
     }).catch(() => { delete _loopSeqCache[serviceNo + '_pending']; });
   }
@@ -482,8 +492,9 @@ function getDualLoopDestLabel(serviceNo, currentStopCode) {
         const fromEl = col.querySelector('.bus-num-from');
         const toEl   = col.querySelector('.bus-num-to');
         if (fromEl) fromEl.textContent = labels.from || '';
-        if (toEl)   toEl.textContent   = labels.to   || '';
+        if (toEl)   toEl.textContent   = headTo(labels.to);
       });
+      refreshRoutePills(serviceNo);
       if (PINS.some(p => normalizeServiceNo(p.svc) === serviceNo)) renderMyBuses();
     }).catch(() => { delete _loopSeqCache[cacheKey + '_pending']; });
   }
