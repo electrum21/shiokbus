@@ -6,9 +6,10 @@ const path = require('node:path');
 const { loadApp, html, scriptPaths, PUBLIC } = require('./load-app');
 const read = p => fs.readFileSync(path.join(PUBLIC, p), 'utf8');
 
-test('the footer credits the data and links to its licence and the privacy page', () => {
-  const footer = html.match(/<footer[\s\S]*<\/footer>/)[0];
-  for (const text of ['LTA DataMall', 'OneMap', 'data.gov.sg', 'SingaporeOpenDataLicence.html', 'OSRM', 'openstreetmap.org/copyright', 'openstreetmap.org/fixthemap', 'Not an official app', '/privacy.html']) assert.ok(footer.includes(text), text);
+test('the footer credits the data, and the credits page has the rest', () => {
+  const footer = html.match(/<footer[\s\S]*<\/footer>/)[0], page = read('credits.html');
+  for (const text of ['Unofficial', 'LTA DataMall', 'OneMap', 'data.gov.sg', 'SingaporeOpenDataLicence.html', '/privacy.html', '/credits.html']) assert.ok(footer.includes(text), text);
+  for (const text of ['LTA DataMall', 'OneMap', 'data.gov.sg', 'SingaporeOpenDataLicence.html', 'OSRM', 'openstreetmap.org/copyright', 'openstreetmap.org/fixthemap', 'not an official app']) assert.ok(page.includes(text), text);
 });
 
 test('every map credits OneMap', () => {

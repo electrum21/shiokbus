@@ -363,7 +363,6 @@ body.light #alert-bar { background: #F5B82E; }
 .guide-invite-open i { font-size: 18px; color: var(--green); }
 .settings-guide-btn { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0; border: 0; background: none; color: var(--white); font: 500 14px var(--body); text-align: left; cursor: pointer; }
 .settings-guide-btn i { color: var(--green); font-size: 16px; }
-.footer-link { min-height: 32px; padding: 0 4px; border: 0; background: none; color: var(--muted); font: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 .guide h1 { margin: 4px 0 6px; font-size: 24px; line-height: 1.2; color: var(--white); }
 .guide > p { margin: 0 0 8px; font: 400 15px/1.5 var(--body); color: var(--muted); }
 .guide-topic { border-bottom: 1px solid var(--card-border); }
@@ -400,3 +399,11 @@ a.settings-row i { color: var(--muted); font-size: 12px; }
 #delete-error { margin: -8px 0 16px; font: 500 14px/1.45 var(--body); color: #FF7B7B; }
 #delete-error:empty { display: none; }
 body.light #delete-error { color: #B3261E; }
+
+/* ── Footer ── */
+.app-footer { max-width: 340px; margin: 0 auto; padding: 24px 20px 40px; text-align: center; color: var(--muted); }
+.app-footer nav { display: flex; justify-content: center; gap: 8px; }
+.app-footer nav > * { display: flex; align-items: center; min-height: 44px; padding: 0 10px; border: 0; background: none; color: var(--white); font: 500 14px var(--body); text-decoration: none; cursor: pointer; }
+.app-footer nav > *:hover { text-decoration: underline; text-underline-offset: 3px; }
+.app-footer p { margin: 4px 0 0; font: 400 12px/1.6 var(--body); color: var(--muted); }
+body .app-footer p a, body.light .app-footer p a { color: inherit; text-underline-offset: 2px; }
