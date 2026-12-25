@@ -203,7 +203,8 @@ function newsStopHere(n, code) {
 // ── POSTERS ──
 // "Show Poster" on a news card draws LTA's PDF on the page. Phones cannot show a PDF inside a page by themselves, so
 // PDF.js does it; it is large, so it is only loaded when someone opens a poster.
-const POSTER_PAGES = 4;
+const POSTER_WIDTH = 1600; // pixels: sharp enough to zoom into, small enough for the memory of a phone
+const POSTER_ZOOMS = [1, 1.5, 2, 3];
 let _pdfJs = null;
 function loadPdfJs() {
   return _pdfJs ||= import(new URL('scripts/pdf/pdf.min.js', document.baseURI)).then(lib => {
@@ -216,7 +217,12 @@ function newsPosterHtml(n) {
   const file = posterFile(n);
   return file ? `<details class="news-poster-box" data-poster="${escapeHtml(file)}" data-title="${escapeHtml(n.title)}" ontoggle="showPoster(this)">
       <summary>Show Poster</summary>
-      <div class="news-poster-pages" aria-live="polite"></div>
+      <div class="poster-tools" hidden>
+        <span class="poster-page" aria-live="polite"></span>
+        <button class="icon-btn" onclick="zoomPoster(this, -1)" aria-label="Zoom Out" disabled><i class="fa-solid fa-magnifying-glass-minus"></i></button>
+        <button class="icon-btn" onclick="zoomPoster(this, 1)" aria-label="Zoom In"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+      </div>
+      <div class="news-poster-pages" tabindex="0" role="region" aria-label="LTA poster"></div>
       <a class="news-poster" href="${escapeHtml(n.url)}" target="_blank" rel="noopener">Open on LTA’s Website</a>
     </details>` : '';
 }
@@ -233,28 +239,69 @@ async function showPoster(box) {
     const res = await fetch(`${PROXY_URL}?endpoint=Poster&file=${encodeURIComponent(box.dataset.poster)}`, { headers });
     if (!res.ok) throw new Error('poster ' + res.status);
     pdf = await lib.getDocument({ data: await res.arrayBuffer(), isEvalSupported: false }).promise;
-    const drawn = [];
-    for (let i = 1; i <= Math.min(pdf.numPages, POSTER_PAGES); i++) {
-      const page = await pdf.getPage(i), canvas = document.createElement('canvas');
-      // Sharp enough to zoom into, small enough for the memory of a phone
-      const viewport = page.getViewport({ scale: 1600 / page.getViewport({ scale: 1 }).width });
-      canvas.width = viewport.width;
-      canvas.height = viewport.height;
-      canvas.setAttribute('role', 'img');
-      canvas.setAttribute('aria-label', `LTA poster: ${box.dataset.title}${pdf.numPages > 1 ? `, page ${i}` : ''}`);
-      await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
-      drawn.push(canvas);
-    }
-    pages.replaceChildren(...drawn);
-    if (pdf.numPages > POSTER_PAGES) pages.insertAdjacentHTML('beforeend', '<p>The rest of the poster is on LTA’s website.</p>');
+    const sizes = [];
+    for (let i = 1; i <= pdf.numPages; i++) sizes.push((await pdf.getPage(i)).getViewport({ scale: 1 }));
+    pages.innerHTML = `<div class="poster-sheet">${sizes.map((v, i) => `<div class="poster-leaf" data-page="${i + 1}" style="aspect-ratio:${v.width}/${v.height}"></div>`).join('')}</div>`;
+    box.querySelector('.poster-tools').hidden = false;
     box.dataset.state = 'shown';
+    watchPosterPages(box, pages, pdf);
   } catch(e) {
     logError('showing a poster', e);
+    pdf?.destroy();
     pages.innerHTML = '<p>The poster could not be loaded. You can still open it on LTA’s website.</p>';
     delete box.dataset.state; // closing and opening it tries again
-  } finally {
-    pdf?.destroy();
   }
+}
+
+// Draws the pages in and near view, and drops the others again: a phone has no memory for a long poster all at once
+function watchPosterPages(box, pages, pdf) {
+  const label = box.querySelector('.poster-page');
+  const showPage = () => {
+    const middle = pages.scrollTop + pages.clientHeight / 2, leaves = [...pages.querySelectorAll('.poster-leaf')];
+    const at = leaves.filter(l => l.offsetTop <= middle).length || 1, text = `Page ${at} of ${leaves.length}`;
+    if (label.textContent !== text) label.textContent = text;
+  };
+  const watcher = new IntersectionObserver(entries => {
+    if (!box.isConnected) { watcher.disconnect(); pdf.destroy(); return; }
+    for (const { target, isIntersecting } of entries) {
+      if (isIntersecting) drawPosterPage(target, pdf, box.dataset.title); else target.replaceChildren();
+    }
+  }, { root: pages, rootMargin: '60%' });
+  pages.querySelectorAll('.poster-leaf').forEach(l => watcher.observe(l));
+  pages.addEventListener('scroll', showPage, { passive: true });
+  showPage();
+}
+
+async function drawPosterPage(leaf, pdf, title) {
+  if (leaf.firstChild) return;
+  const canvas = document.createElement('canvas');
+  leaf.append(canvas);
+  try {
+    const page = await pdf.getPage(+leaf.dataset.page);
+    const viewport = page.getViewport({ scale: POSTER_WIDTH / page.getViewport({ scale: 1 }).width });
+    canvas.width = viewport.width;
+    canvas.height = viewport.height;
+    canvas.setAttribute('role', 'img');
+    canvas.setAttribute('aria-label', `LTA poster: ${title}, page ${leaf.dataset.page} of ${pdf.numPages}`);
+    await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+  } catch(e) {
+    canvas.remove();
+    if (leaf.isConnected) logError('drawing a poster page', e);
+  }
+}
+
+// Zooms around the middle of what is in view
+function zoomPoster(btn, step) {
+  const tools = btn.closest('.poster-tools'), pages = tools.nextElementSibling, sheet = pages.firstElementChild;
+  const i = Math.max(0, Math.min(POSTER_ZOOMS.length - 1, POSTER_ZOOMS.indexOf(+(sheet.dataset.zoom || 1)) + step));
+  const x = (pages.scrollLeft + pages.clientWidth / 2) / pages.scrollWidth, y = (pages.scrollTop + pages.clientHeight / 2) / pages.scrollHeight;
+  sheet.dataset.zoom = POSTER_ZOOMS[i];
+  sheet.style.width = POSTER_ZOOMS[i] * 100 + '%';
+  pages.scrollLeft = x * pages.scrollWidth - pages.clientWidth / 2;
+  pages.scrollTop = y * pages.scrollHeight - pages.clientHeight / 2;
+  const [out, into] = tools.querySelectorAll('button');
+  out.disabled = i === 0;
+  into.disabled = i === POSTER_ZOOMS.length - 1;
 }
 
 function newsPosterLink(n) {

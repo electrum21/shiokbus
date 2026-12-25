@@ -313,7 +313,17 @@ body.light #alert-bar { background: #F5B82E; }
 .news-chip { min-height: 36px; }
 .news-poster-box { margin-top: 6px; }
 .news-card .news-poster-box summary { min-height: 44px; display: flex; align-items: center; color: var(--green); font: 600 14px var(--body); cursor: pointer; }
-.news-poster-pages canvas { display: block; width: 100%; height: auto; margin-bottom: 8px; border-radius: 8px; background: #fff; }
+.poster-tools { display: flex; align-items: center; min-height: 44px; }
+.poster-tools[hidden] { display: none; }
+.poster-page { flex: 1; font: 400 13px var(--body); color: var(--muted); }
+.poster-tools .icon-btn { width: 44px; height: 44px; color: var(--white); }
+.poster-tools .icon-btn:disabled { opacity: .35; cursor: default; }
+/* Not as tall as the screen, so there is always room beside it to scroll the page itself */
+.news-poster-pages { position: relative; max-height: min(65vh, 640px); overflow: auto; border-radius: 10px; }
+.news-poster-pages:has(.poster-sheet) { border: 1px solid var(--card-border); background: var(--bg); }
+.poster-leaf { background: #fff; }
+.poster-leaf + .poster-leaf { margin-top: 8px; }
+.poster-leaf canvas { display: block; width: 100%; height: 100%; }
 .news-poster-box .news-poster { display: inline-flex; align-items: center; min-height: 44px; }
 #news-list .fav-header { color: var(--white); }
 
