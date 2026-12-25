@@ -427,7 +427,7 @@ shiokbus/
 │       └── leaflet.js          # Leaflet (self-hosted)
 ├── docs/screenshots/           # Images in this README
 ├── tests/                      # Automated tests (npm test); also run on GitHub on every push
-├── firestore.rules             # Suggested Firestore rules (not deployed automatically)
+├── firestore.rules             # Firestore rules (deploy with --only firestore:rules)
 ├── worker/                     # Cloudflare Worker (proxy + cron R2 sync)  *
 └── helper_scripts/             # Data tooling: LTA fetch, NTU and NUS asset builds   *
     ├── ntu/                    #   NTU build scripts and data (see its README)
@@ -514,7 +514,7 @@ Four triggers are required for the bus data, and a fifth keeps bus news up to da
 ## Firebase setup
 
 1. Create a Firebase project and enable **Google Sign-In** under Authentication
-2. Enable **Firestore** — favourites stored at `users/{uid}/favourites/{key}`, preferences and order at `users/{uid}/preferences/{ui|favOrder}`. Suggested security rules are in `firestore.rules`
+2. Enable **Firestore** — favourites stored at `users/{uid}/favourites/{key}`, preferences and order at `users/{uid}/preferences/{ui|favOrder}`. The security rules are in `firestore.rules`: publish them with `firebase deploy --only firestore:rules`
 3. Add your deployment domain to Firebase Authentication → Authorised Domains
 
 ---
