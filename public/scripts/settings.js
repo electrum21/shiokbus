@@ -31,10 +31,11 @@ function renderSettingsAccount() {
           <div style="font-size:12px;color:var(--muted);margin-top:2px">${escapeHtml(u.email)}</div>
         </div>
       </div>
-      <button class="settings-signout-btn" onclick="settingsSignOut()">Sign Out</button>`;
+      <button class="settings-signout-btn" onclick="settingsSignOut()">Sign Out</button>
+      <button class="settings-delete-btn" onclick="openDeleteData()">Delete My Data</button>`;
   } else {
     el.innerHTML = `
-      <div style="font-size:13px;color:var(--muted);margin-bottom:12px;padding-top:4px">Sign in to save favourites and routes across devices.</div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:12px;padding-top:4px">Sign in to save favourites and routes across devices. <a href="/privacy.html" class="settings-link">Privacy</a></div>
       <button class="settings-signin-btn" onclick="settingsSignIn()"><i class="fa-solid fa-user"></i> Sign In with Google</button>`;
   }
 }
@@ -145,16 +146,53 @@ async function settingsSignOut() {
   document.getElementById('signout-modal').style.display = 'flex';
 }
 
+// ── DELETE MY DATA ──
+let _deleting = false;
+function showDeleteStep(step, error = '') {
+  document.querySelectorAll('#delete-modal [data-step]').forEach(el => { el.hidden = el.dataset.step !== step; });
+  document.getElementById('delete-error').textContent = error;
+  document.getElementById('delete-modal').style.display = 'flex';
+}
+function openDeleteData() {
+  closeSettings();
+  showDeleteStep('ask');
+}
+function closeDeleteData() {
+  if (!_deleting) document.getElementById('delete-modal').style.display = 'none';
+}
+async function confirmDeleteData() {
+  if (_deleting) return;
+  _deleting = true;
+  showDeleteStep('busy');
+  try {
+    await window.deleteAccount();
+    try { Object.keys(localStorage).filter(k => k.startsWith('shiokbus_')).forEach(k => localStorage.removeItem(k)); }
+    catch(e) { logError('clearing this device', e); }
+    showDeleteStep('done');
+  } catch(e) {
+    logError('deleting data', e);
+    _deleting = false;
+    showDeleteStep('ask', !e.nothingDeleted ? 'Not everything could be deleted. Please try again.' : {
+      'auth/popup-closed-by-user': 'Nothing was deleted, because the Google window was closed.',
+      'auth/cancelled-popup-request': 'Nothing was deleted, because the Google window was closed.',
+      'auth/popup-blocked': 'Nothing was deleted. Please allow pop-ups for this site, then try again.',
+      'auth/user-mismatch': 'Nothing was deleted, because that is a different Google account.',
+      'auth/network-request-failed': 'Nothing was deleted, because there is no connection.',
+    }[e.code] || 'Nothing was deleted, because Google could not confirm that it is you. Please try again.');
+  }
+}
+// Starts afresh, as on a first visit
+function finishDeleteData() { location.replace('/'); }
+
 function updateMapTiles() {
   const isLight = document.body.classList.contains('light');
   const tileUrl = isLight
     ? 'https://www.onemap.gov.sg/maps/tiles/Default/{z}/{x}/{y}.png'
     : 'https://www.onemap.gov.sg/maps/tiles/Night/{z}/{x}/{y}.png';
-  const attribution = '&copy; <a href="https://www.onemap.gov.sg" target="_blank">OneMap</a> &copy; Singapore Land Authority';
   [tripMap].forEach(map => {
     if (!map) return;
     map.eachLayer(l => { if (l._url) map.removeLayer(l); });
-    L.tileLayer(tileUrl, { maxZoom: 19, attribution }).addTo(map);
+    L.tileLayer(tileUrl, { maxZoom: 19 }).addTo(map);
   });
   // Redraw polylines so no-sun color updates immediately
   if (tripMap && planBoardIdx >= 0 && planAlightIdx >= 0) {

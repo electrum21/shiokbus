@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Privacy · ShiokBus</title>
+<meta name="description" content="What ShiokBus stores about you, why, and how to delete it.">
+<link rel="icon" href="/assets/icon-192.png">
+<style>
+:root { color-scheme: dark light; --bg: #0B1420; --text: #F1F5F9; --muted: #B4C4D8; --line: #26374C; --link: #35C27B; }
+@media (prefers-color-scheme: light) { :root { --bg: #FFFFFF; --text: #0F1A28; --muted: #43536A; --line: #D8E0EA; --link: #0B7A45; } }
+body { max-width: 680px; margin: 0 auto; padding: 24px 20px 64px; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, sans-serif; }
+h1 { margin: 24px 0 4px; font-size: 30px; line-height: 1.2; }
+h2 { margin: 36px 0 8px; font-size: 20px; }
+p, ul { margin: 0 0 14px; }
+ul { padding-left: 22px; }
+li { margin-bottom: 8px; }
+a { color: var(--link); }
+.muted { color: var(--muted); }
+footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<a href="/">← Back to ShiokBus</a>
+<h1>Privacy</h1>
+<p class="muted">Last updated 25 December 2026</p>
+<p>ShiokBus is a personal project by Javier. You can check bus times without an account. There are no ads and no advertising or analytics trackers, and your data is never sold.</p>
+
+<h2>If You Do Not Sign In</h2>
+<ul>
+<li><b>On your device:</b> your settings, recent searches, My Buses and the last bus times are kept in your browser. They are not sent to us. Clearing the site's data in your browser removes them.</li>
+<li><b>Your location:</b> used only if you allow it, for Near Me and Alight Alert. The nearest stops are worked out on your device, and your exact location is not sent to our server. The bus stops you look up are, so that we can fetch their times.</li>
+</ul>
+
+<h2>If You Sign In with Google</h2>
+<p>Signing in is optional. It keeps your saved items the same on all your devices. We store:</p>
+<ul>
+<li>your Google name, email address, profile photo link and an account number, to sign you in and show who is signed in</li>
+<li>your favourites, My Buses, start page, theme and the order of your favourites</li>
+</ul>
+<p>We do not see your Google password, and we do not ask for access to your Gmail, contacts, calendar or files. We use this information only to run ShiokBus for you, and do not share it with anyone else. Only you can read your saved items through the app. As the owner, Javier can also reach them in the database, but only does so to fix a problem.</p>
+
+<h2>Technical Records</h2>
+<p>Our server uses your IP address for about two minutes to limit very heavy use. Our hosts, Google Firebase and Cloudflare, also keep technical logs of requests for a limited time, to keep the service safe and working.</p>
+
+<h2>Other Services</h2>
+<p>Your sign-in and saved items are kept by Google Firebase, and bus times pass through Cloudflare. Both may process data outside Singapore. Your browser also loads some things directly, and these services can see your IP address, as with any website:</p>
+<ul>
+<li>OneMap (Singapore Land Authority), for maps</li>
+<li>data.gov.sg, for the rain forecast</li>
+<li>OSRM (FOSSGIS), for road lines on trip maps. It receives the stops of that trip.</li>
+<li>Google Fonts and cdnjs, for fonts and icons</li>
+</ul>
+<p>When you plan a trip, our server sends the two stops you chose to OneMap, without anything about you.</p>
+
+<h2>Deleting Your Data</h2>
+<p>Your saved items are kept until you delete them. To delete everything at once, open ShiokBus, go to <b>Settings</b>, then <b>Delete My Data</b>. This removes your account, favourites, My Buses and settings from our database straight away. Google may keep backup copies for a limited time.</p>
+<p>You can also withdraw access under <a href="https://myaccount.google.com/connections" rel="noopener">your Google Account's connections</a>. That stops future sign-ins but does not delete what you saved, so use Delete My Data first.</p>
+
+<h2>Questions</h2>
+<p>To ask about your data, correct it or report a problem, contact Javier through the <a href="https://github.com/electrum21/shiokbus/issues" rel="noopener">ShiokBus page on GitHub</a>. Messages there are public, so please leave out personal details.</p>
+<p>If ShiokBus starts to store or share something new, this page and the date at the top will be updated.</p>
+
+<footer>ShiokBus is not an official app of, or endorsed by, the Land Transport Authority, any bus operator, NTU or NUS.</footer>
+</body>
+</html>

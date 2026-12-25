@@ -269,6 +269,7 @@ function campusLiveMapOpen(svc, opts) {
   const isLight = document.body.classList.contains('light');
   const map = L.map('stop-map-container', { zoomControl: true, attributionControl: false });
   window._stopMap = map;
+  addMapCredits(map, ONEMAP_CREDIT, ROADS_CREDIT);
   L.tileLayer(`https://www.onemap.gov.sg/maps/tiles/${isLight ? 'Default' : 'Night'}/{z}/{x}/{y}.png`, { maxZoom: 19 }).addTo(map);
   const box = map.getContainer();
   map.on('zoomstart', () => box.classList.add('campus-zooming'));   // no glide while zooming

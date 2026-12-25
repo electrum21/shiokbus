@@ -39,6 +39,16 @@ function jsArg(str) {
   return escapeHtml(JSON.stringify(String(str ?? '')));
 }
 
+// ── MAP CREDITS ──
+// OneMap's terms ask for its logo and this text on every map, OSRM's for a credit wherever its road lines are drawn
+const ONEMAP_CREDIT = '<img src="https://www.onemap.gov.sg/web-assets/images/logo/om_logo.png" alt=""> <a href="https://www.onemap.gov.sg/" target="_blank" rel="noopener">OneMap</a> © contributors | <a href="https://www.sla.gov.sg/" target="_blank" rel="noopener">Singapore Land Authority</a>';
+const ROADS_CREDIT = 'Roads: <a href="https://project-osrm.org/" target="_blank" rel="noopener">OSRM</a>, © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>';
+// Shows the credits of a map that was made with attributionControl: false
+function addMapCredits(map, ...credits) {
+  const control = L.control.attribution({ prefix: false }).addTo(map);
+  credits.forEach(c => control.addAttribution(c));
+}
+
 // The time in Singapore, for getHours(), getDay() and so on, whatever time zone the phone is set to.
 // `ms` moves it, e.g. -3600000 for an hour ago. Not for comparing with real times: use Date.now() for that.
 function sgNow(ms = 0) {

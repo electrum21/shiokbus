@@ -537,6 +537,14 @@ Four triggers are required for the bus data, and a fifth keeps bus news up to da
 
 ---
 
+## Privacy
+
+What the app stores, why and how to delete it is in [`public/privacy.html`](https://shiokbus.web.app/privacy.html). Signed-in users can remove their account and everything saved with it under **Settings > Delete My Data**. Update that page, and its date, whenever the app starts to store or send something new.
+
+ShiokBus is not an official app of, or endorsed by, LTA, any bus operator, NTU or NUS.
+
+---
+
 ## Acknowledgements
 
 - [LTA DataMall](https://datamall.lta.gov.sg) for Singapore public bus data

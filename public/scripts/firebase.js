@@ -1,6 +1,6 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
-import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
-import { getFirestore, doc, getDoc, setDoc, deleteDoc, onSnapshot, collection } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+import { getAuth, GoogleAuthProvider, signInWithPopup, reauthenticateWithPopup, deleteUser, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+import { getFirestore, doc, getDoc, getDocs, setDoc, deleteDoc, onSnapshot, collection } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 
 // ── FIREBASE CONFIG ──
 const firebaseConfig = {
@@ -99,6 +99,20 @@ window.authAction = async () => {
         toast('<i class="fa-solid fa-triangle-exclamation"></i> ' + msg, 5000);
         }
     }
+};
+
+// Deletes everything kept for the signed-in user, then the account itself. Google is asked first: it refuses to delete
+// an account that signed in long ago, and it makes sure that this is the owner.
+window.deleteAccount = async () => {
+    const user = auth.currentUser;
+    await reauthenticateWithPopup(user, provider).catch(e => { throw { code: e.code, message: e.message, nothingDeleted: true }; });
+    if (unsubFavs) { unsubFavs(); unsubFavs = null; }
+    forgetPins(); // or this device would send them back
+    const [favs, prefs] = await Promise.all(['favourites', 'preferences'].map(c => getDocs(collection(db, 'users', user.uid, c))));
+    // Other devices that are open take over an empty list first, for the same reason
+    if (prefs.docs.some(d => d.id === 'ui')) await setDoc(doc(db, 'users', user.uid, 'preferences', 'ui'), { pins: [] });
+    await Promise.all([...favs.docs, ...prefs.docs].map(d => deleteDoc(d.ref)));
+    await deleteUser(user);
 };
 
 window.toggleFav = async (key, data) => {

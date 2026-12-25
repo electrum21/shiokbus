@@ -393,6 +393,7 @@ function viewStopOnMap(code, _name, _road, svcFilter) {
 
   window._stopMap = L.map('stop-map-container', { zoomControl: true, attributionControl: false });
   L.tileLayer(tileUrl, { maxZoom: 19 }).addTo(window._stopMap);
+  addMapCredits(window._stopMap, ONEMAP_CREDIT);
   window._stopMap.setView([lat, lng], 17);
 
   const markerIcon = L.divIcon({

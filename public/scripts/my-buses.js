@@ -166,7 +166,7 @@ function startPinSync(uid) {
     if (owner === uid) {
       if (stored && JSON.stringify(theirs) === JSON.stringify(PINS)) pinFlag(PINS_UNSENT_KEY, null); // it has arrived
       else if (sync.sending) return; // about to be replaced by the change on its way
-      else if (pinFlag(PINS_UNSENT_KEY) || !stored) pushPins();
+      else if (pinFlag(PINS_UNSENT_KEY) || (!stored && PINS.length)) pushPins();
       else setPins(theirs);
       return;
     }
@@ -183,6 +183,13 @@ function startPinSync(uid) {
 function stopPinSync() {
   _pinSync?.stop?.();
   _pinSync = null;
+}
+
+// The account is being deleted, and its pins with it
+function forgetPins() {
+  stopPinSync();
+  pinFlag(PINS_UNSENT_KEY, null);
+  setPins([]);
 }
 
 // Nobody is signed in: pins that belong to an account leave with it, unless they never got there

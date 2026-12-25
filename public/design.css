@@ -386,3 +386,17 @@ body.light #alert-bar { background: #F5B82E; }
 .guide-legend dt svg { display: block; }
 .guide-legend dd { margin: 0; }
 @media (max-width: 420px) { .guide-body { padding-left: 0; } }
+
+/* ── Credits, privacy and deleting data ── */
+.leaflet-container .leaflet-control-attribution { max-width: 100%; padding: 2px 6px; background: color-mix(in srgb, var(--card-bg) 88%, transparent); color: var(--muted); font: 400 10px/1.5 var(--body); opacity: 1; }
+.leaflet-container .leaflet-control-attribution a { color: inherit; text-decoration: underline; }
+.leaflet-container .leaflet-control-attribution img { width: 14px; height: 14px; vertical-align: -3px; }
+a.settings-row { text-decoration: none; min-height: 44px; box-sizing: border-box; }
+a.settings-row i { color: var(--muted); font-size: 12px; }
+.settings-note { margin: 12px 0 16px; font: 400 12px/1.5 var(--body); color: var(--muted); }
+.settings-link { color: inherit; text-underline-offset: 2px; }
+.settings-delete-btn { width: 100%; min-height: 44px; margin: 4px 0 8px; border: 0; background: none; color: var(--muted); font: 400 13px var(--body); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+#delete-modal .modal-btn.confirm { background: #C62828; color: #fff; }
+#delete-error { margin: -8px 0 16px; font: 500 14px/1.45 var(--body); color: #FF7B7B; }
+#delete-error:empty { display: none; }
+body.light #delete-error { color: #B3261E; }

@@ -633,7 +633,8 @@ function initTripMap(sliced, boardIdx, alightIdx, segOverride) {
   if (validCoords.length < 2) return;
 
   tripMap = L.map('trip-map', { zoomControl: false, attributionControl: false });
-  L.tileLayer(document.body.classList.contains('light') ? 'https://www.onemap.gov.sg/maps/tiles/Default/{z}/{x}/{y}.png' : 'https://www.onemap.gov.sg/maps/tiles/Night/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.onemap.gov.sg" target="_blank">OneMap</a> &copy; Singapore Land Authority' }).addTo(tripMap);
+  addMapCredits(tripMap, ONEMAP_CREDIT, ROADS_CREDIT);
+  L.tileLayer(document.body.classList.contains('light') ? 'https://www.onemap.gov.sg/maps/tiles/Default/{z}/{x}/{y}.png' : 'https://www.onemap.gov.sg/maps/tiles/Night/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(tripMap);
 
   const segResults = segOverride || planSunAnalysis?.segResults?.slice(boardIdx, alightIdx) || [];
   const isLight = document.body.classList.contains('light');
