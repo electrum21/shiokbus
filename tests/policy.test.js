@@ -6,7 +6,9 @@ const path = require('node:path');
 const { html, scriptPaths, PUBLIC } = require('./load-app');
 
 const root = path.join(__dirname, '..');
-const policy = Object.fromEntries(html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)[1]
+const rule = JSON.parse(fs.readFileSync(path.join(root, 'firebase.json'), 'utf8')).hosting.headers
+  .find(h => h.headers.some(x => x.key === 'Content-Security-Policy'));
+const policy = Object.fromEntries(rule.headers[0].value
   .split(';').map(d => d.trim().split(/\s+/)).map(([name, ...sources]) => [name, sources]));
 const allows = (directive, url) => policy[directive].some(s => {
   if (!s.startsWith('https://')) return false;
@@ -31,7 +33,15 @@ test('the policy keeps out scripts from anywhere else', () => {
   assert.ok(!policy['script-src'].some(s => ["'unsafe-inline'", "'unsafe-eval'", 'https:', '*'].includes(s)));
   assert.deepEqual(policy['object-src'], ["'none'"]);
   assert.doesNotMatch(html, /<script(?![^>]*\bsrc=)/, 'a script written in the page would not run');
-  assert.ok(html.indexOf('Content-Security-Policy') < html.indexOf('<link'), 'it only covers what comes after it');
+});
+
+test('the policy is sent with the app, and only with the app', () => {
+  const covers = p => new RegExp(rule.regex).test(p);
+  ['/', '/index.html', '/anything', '/a/b'].forEach(p => assert.ok(covers(p), p));
+  // Google sign-in, the offline page (it has a script of its own) and files the app loads
+  ['/__/auth/handler', '/__/auth/iframe', '/offline.html', '/sw.js', '/scripts/pdf/pdf.worker.min.js'].forEach(p => assert.ok(!covers(p), p));
+  // In a <meta> tag it makes Chrome download the scripts one after another: 2.3 s instead of 0.6 s
+  assert.doesNotMatch(html, /<meta[^>]+Content-Security-Policy/i);
 });
 
 test('people can only reach their own data in the database', () => {
