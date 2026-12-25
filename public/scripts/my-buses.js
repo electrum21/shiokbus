@@ -243,18 +243,24 @@ function pinStatus(p) {
   return t ? notRunningText(t) : 'No Times Now';
 }
 
+// Where a pin's buses go by the timetable, for when none is on its way to tell. Undefined if that is not known.
+function pinTimetabled(p) {
+  const t = stopTimesOf(p.stop, p.svc);
+  return (t && ALL_SERVICES?.[`${normalizeServiceNo(p.svc)}-${t.d}`]) || undefined;
+}
+
 function pinRowHtml(p) {
   const times = pinTimes(p), skip = newsSkipHere(p.svc, p.stop);
   const info = ALL_SERVICES?.[normalizeServiceNo(p.svc) + '-1'] || ALL_SERVICES?.[normalizeServiceNo(p.svc) + '-2'];
-  const { from, to, dir } = busPlaces(p.svc, p.stop, times?.[0]?.bus), twoLoops = normalizeServiceNo(p.svc) in DUAL_LOOP_SVCS;
+  const { from, to, dir } = busPlaces(p.svc, p.stop, times?.[0]?.bus || pinTimetabled(p)), twoLoops = normalizeServiceNo(p.svc) in DUAL_LOOP_SVCS;
   const times_ = !times ? '<span class="pin-none">…</span>' : !times.length ? `<span class="pin-none">${pinStatus(p)}</span>`
     : `<span class="bus-times">${times.map(({ mins, bus }, i) => busTimeHtml({ ...arrivalText(mins), icon: busIcon(bus), tag: twoLoops ? dualLoopVisitLabel(p.svc, bus.VisitNumber) : '' }, i)).join('')}</span>`;
   const next = times?.[0], nextText = next ? `, ${[next.mins ? `in ${next.mins} min` : 'arriving', TYPE_TEXT[next.bus.Type], LOAD_TEXT[next.bus.Load]].filter(Boolean).join(', ')}` : '';
   return `<div class="pin-row${_pinsEditing ? ' editing' : ''}" data-svc="${escapeHtml(p.svc)}">
-    <button class="pin-main" onclick="quickLoad('${p.stop}')" aria-label="Bus ${escapeHtml(p.svc)}${escapeHtml(pillAria(to))}${nextText}, open stop">
-      <span class="bus-num-col ${opClass(info?.Operator || '', false)}">${pillText(escapeHtml(formatSvcNo(normalizeServiceNo(p.svc))), escapeHtml(from), escapeHtml(to))}</span>
-      ${_pinsEditing ? '' : `<span class="pin-times">${times_}</span>`}
-    </button>
+    <div class="pin-main">
+      <button class="bus-num-col ${opClass(info?.Operator || '', false)}" onclick="goToService(${jsArg(p.svc)}, '${p.stop}'${dir ? `, ${dir}` : ''})" title="See the Route" aria-label="Bus ${escapeHtml(p.svc)}${escapeHtml(pillAria(to))}, see the route">${pillText(escapeHtml(formatSvcNo(normalizeServiceNo(p.svc))), escapeHtml(from), escapeHtml(to))}</button>
+      ${_pinsEditing ? '' : `<button class="pin-times" onclick="quickLoad('${p.stop}')" aria-label="Bus ${escapeHtml(p.svc)}${nextText}, open stop">${times_}</button>`}
+    </div>
     ${_pinsEditing
       ? `<button class="secondary-btn pin-move" onclick="movePin('${p.stop}','${p.svc}',${isHome(p)})" aria-label="Move bus ${escapeHtml(p.svc)} to ${pinListName(!isHome(p))}"><i class="fa-solid ${isHome(p) ? 'fa-person-walking' : 'fa-house'}"></i> Move to ${pinListName(!isHome(p))}</button>
         <button class="pin-btn" onclick="togglePin('${p.stop}','${p.svc}',${isHome(p)})" title="Remove" aria-label="Remove bus ${escapeHtml(p.svc)}"><i class="fa-solid fa-xmark"></i></button>`
@@ -280,7 +286,7 @@ function renderMyBuses() {
     ${_pinsEditing && pins.length > 1 ? '<p class="page-hint">Press and hold a stop or bus, then drag it to change the order.</p>' : ''}
     ${pins.length ? '' : `<p class="empty-note">No buses for ${pinListName(home)} yet. Open a stop, tap a bus, tap My Buses, then choose ${pinListName(home)}.</p>
       <button class="secondary-btn" onclick="switchTab('stop')">Find a Stop</button>`}
-    ${stops.map(code => `<div class="pin-stop" data-stop="${code}"><div class="pin-stop-name">${escapeHtml(stopByCode(code)?.Description || 'Stop ' + code)} <span>${code}</span></div>
+    ${stops.map(code => `<div class="pin-stop" data-stop="${code}"><button class="pin-stop-name" onclick="quickLoad('${code}')" title="Open Stop">${escapeHtml(stopByCode(code)?.Description || 'Stop ' + code)} <span>${code}</span></button>
       ${pins.filter(p => p.stop === code).map(pinRowHtml).join('')}</div>`).join('')}`;
   updatePinsAge();
 }
