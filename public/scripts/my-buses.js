@@ -234,7 +234,7 @@ function pinRowHtml(p) {
   const times_ = !times ? '<span class="pin-none">…</span>' : !times.length ? `<span class="pin-none">${pinStatus(p)}</span>`
     : `<span class="bus-times">${times.map(({ mins, bus }, i) => busTimeHtml({ ...arrivalText(mins), icon: busIcon(bus), tag: twoLoops ? dualLoopVisitLabel(p.svc, bus.VisitNumber) : '' }, i)).join('')}</span>`;
   const next = times?.[0], nextText = next ? `, ${[next.mins ? `in ${next.mins} min` : 'arriving', TYPE_TEXT[next.bus.Type], LOAD_TEXT[next.bus.Load]].filter(Boolean).join(', ')}` : '';
-  return `<div class="pin-row${_pinsEditing ? ' editing' : ''}">
+  return `<div class="pin-row${_pinsEditing ? ' editing' : ''}" data-svc="${escapeHtml(p.svc)}">
     <button class="pin-main" onclick="quickLoad('${p.stop}')" aria-label="Bus ${escapeHtml(p.svc)}${escapeHtml(pillAria(to))}${nextText}, open stop">
       <span class="bus-num-col ${opClass(info?.Operator || '', false)}">${pillText(escapeHtml(formatSvcNo(normalizeServiceNo(p.svc))), escapeHtml(from), escapeHtml(to))}</span>
       ${_pinsEditing ? '' : `<span class="pin-times">${times_}</span>`}
@@ -250,7 +250,7 @@ function pinRowHtml(p) {
 
 function renderMyBuses() {
   const box = document.getElementById('my-buses');
-  if (!box) return;
+  if (!box || _pinDrag?.on) return; // drawn again when it is dropped
   if (!PINS.length) {
     box.innerHTML = `<h2>My Buses</h2><p class="empty-note">Live times for the buses you take most. Open a stop, tap a bus, then tap My Buses. Keep one list for Going Out and one for Going Home.</p>
       <button class="secondary-btn" onclick="switchTab('stop')">Find a Stop</button>`;
@@ -261,11 +261,101 @@ function renderMyBuses() {
       <span id="pins-age"></span>
       ${pins.length ? `<button class="pins-edit" onclick="_pinsEditing=!_pinsEditing;renderMyBuses()">${_pinsEditing ? 'Done' : 'Edit'}</button>` : ''}</div>
     <div class="dir-toggle pin-lists">${[false, true].map(h => `<button class="dir-btn${h === home ? ' active' : ''}" aria-pressed="${h === home}" onclick="choosePinList(${h})">${pinListName(h)}</button>`).join('')}</div>
+    ${_pinsEditing && pins.length > 1 ? '<p class="page-hint">Press and hold a stop or bus, then drag it to change the order.</p>' : ''}
     ${pins.length ? '' : `<p class="empty-note">No buses for ${pinListName(home)} yet. Open a stop, tap a bus, tap My Buses, then choose ${pinListName(home)}.</p>
       <button class="secondary-btn" onclick="switchTab('stop')">Find a Stop</button>`}
-    ${stops.map(code => `<div class="pin-stop"><div class="pin-stop-name">${escapeHtml(stopByCode(code)?.Description || 'Stop ' + code)} <span>${code}</span></div>
+    ${stops.map(code => `<div class="pin-stop" data-stop="${code}"><div class="pin-stop-name">${escapeHtml(stopByCode(code)?.Description || 'Stop ' + code)} <span>${code}</span></div>
       ${pins.filter(p => p.stop === code).map(pinRowHtml).join('')}</div>`).join('')}`;
   updatePinsAge();
+}
+
+// ── CHANGING THE ORDER ──
+// Press and hold, then drag: a stop with its buses, or one bus among several at the same stop. Moving before the hold is
+// over is scrolling, and letting go before it is a tap.
+const PIN_HOLD_MS = 400, PIN_HOLD_SLOP = 8, PIN_EDGE = 90;
+let _pinDrag = null; // { el, items, x, y, pageY, timer, on }
+let _pinDropAt = 0;
+
+function pinDragStart(e) {
+  if (_pinDrag || e.button > 0 || e.isPrimary === false || e.target.closest('.pin-btn, .pin-move')) return;
+  const card = e.target.closest('.pin-stop'), row = e.target.closest('.pin-row');
+  if (!card) return;
+  const el = row && card.querySelectorAll('.pin-row').length > 1 ? row : card;
+  if (el === card && document.querySelectorAll('#my-buses .pin-stop').length < 2) return;
+  _pinDrag = { el, items: el === row ? '.pin-row' : '.pin-stop', x: e.clientX, y: e.clientY, timer: setTimeout(pinLift, PIN_HOLD_MS) };
+}
+function pinLift() {
+  const d = _pinDrag;
+  if (!d?.el.isConnected) { _pinDrag = null; return; } // drawn again meanwhile
+  d.on = true;
+  d.pageY = d.y + window.scrollY;
+  d.el.classList.add('lifted');
+  try { navigator.vibrate?.(15); } catch(e) { logError('vibrating', e); }
+  requestAnimationFrame(pinDragFrame);
+}
+function pinDragMove(e) {
+  const d = _pinDrag;
+  if (!d || e.isPrimary === false) return;
+  if (!d.on && Math.hypot(e.clientX - d.x, e.clientY - d.y) > PIN_HOLD_SLOP) { pinDragEnd(); return; }
+  d.y = e.clientY;
+  if (d.on) pinPlace();
+}
+// Keeps the lifted item under the finger, and moves its neighbours out of the way. The lifted element itself never
+// changes place in the document, as that would end the touch.
+function pinPlace() {
+  const d = _pinDrag, y = () => d.y + window.scrollY - d.pageY;
+  const swap = (other, before) => {
+    const top = d.el.offsetTop;
+    if (before) d.el.after(other); else d.el.before(other);
+    d.pageY += d.el.offsetTop - top;
+  };
+  const beside = way => { let n = d.el; do n = n[way]; while (n && !n.matches(d.items)); return n; };
+  for (let n; (n = beside('previousElementSibling')) && y() < -(n.offsetHeight / 2);) swap(n, true);
+  for (let n; (n = beside('nextElementSibling')) && y() > n.offsetHeight / 2;) swap(n, false);
+  d.el.style.transform = `translateY(${y()}px)`;
+}
+// Scrolls the page while the item is held near its top or bottom
+function pinDragFrame() {
+  const d = _pinDrag;
+  if (!d?.on) return;
+  const low = window.innerHeight - PIN_EDGE - 60; // above the bar with the tabs
+  const by = d.y < PIN_EDGE ? d.y - PIN_EDGE : d.y > low ? d.y - low : 0;
+  if (by) { window.scrollBy(0, Math.max(-12, Math.min(12, by / 5))); pinPlace(); }
+  requestAnimationFrame(pinDragFrame);
+}
+function pinDragEnd() {
+  const d = _pinDrag;
+  if (!d) return;
+  clearTimeout(d.timer);
+  _pinDrag = null;
+  if (!d.on) return;
+  _pinDropAt = Date.now();
+  const home = showsHome();
+  const order = [...document.querySelectorAll('#my-buses .pin-stop')].flatMap(card =>
+    [...card.querySelectorAll('.pin-row')].map(row => newPin(card.dataset.stop, row.dataset.svc, home)));
+  const next = PINS.filter(p => isHome(p) !== home).concat(order);
+  // Only a new order of the same buses is saved: the account may have changed them meanwhile
+  const same = next.length === PINS.length && next.every(p => PINS.some(q => samePin(p, q)));
+  const before = PINS.filter(p => isHome(p) === home);
+  if (same && JSON.stringify(order) !== JSON.stringify(before)) {
+    PINS = next;
+    try { localStorage.setItem(PINS_KEY, JSON.stringify(PINS)); } catch(e) { logError('saving pins', e); }
+    pushPins();
+  }
+  renderMyBuses();
+}
+function startPinDragging() {
+  const box = document.getElementById('my-buses');
+  if (!box) return;
+  box.addEventListener('pointerdown', pinDragStart);
+  window.addEventListener('pointermove', pinDragMove);
+  window.addEventListener('pointerup', pinDragEnd);
+  window.addEventListener('pointercancel', pinDragEnd); // the browser took the touch for scrolling
+  box.addEventListener('touchmove', e => { if (_pinDrag?.on) e.preventDefault(); }, { passive: false }); // no scrolling
+  box.addEventListener('contextmenu', e => { if (_pinDrag) e.preventDefault(); });
+  box.addEventListener('click', e => { // letting go after a hold is not a tap
+    if (_pinDrag?.on || Date.now() - _pinDropAt < 400) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
 }
 
 function updatePinsAge() {
@@ -448,6 +538,7 @@ async function installApp() {
 
 function startMyBuses() {
   restorePinTimes();
+  startPinDragging();
   setInterval(pinsTick, 5000);
   setInterval(alertTick, 5000);
   renderInstallRow();

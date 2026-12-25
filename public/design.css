@@ -283,6 +283,9 @@ body.light #alert-bar { background: #F5B82E; }
 .pin-stop-name { margin-bottom: 6px; font-size: 16px; }
 .pin-stop-name span { margin-left: 4px; font: 400 13px var(--body); }
 .pin-main { flex: 1 1 0; min-width: 0; min-height: 64px; gap: 14px; }
+.pin-stop { position: relative; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.pin-stop.lifted, .pin-row.lifted { position: relative; z-index: 5; border-radius: 14px; background: var(--card-bg); box-shadow: 0 0 0 2px var(--green), 0 10px 24px rgba(0, 0, 0, .35); }
+#my-buses .page-hint { margin: 0 0 10px; }
 .pin-lists { margin: 4px 0 12px; }
 .pin-row.editing .pin-main { flex: none; }
 .pin-row.editing { flex-wrap: nowrap; }

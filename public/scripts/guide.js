@@ -32,6 +32,7 @@ const GUIDE = [
       'Open a stop and tap the times of your bus.',
       'Tap <b>My Buses</b>, then choose <b>Going Out</b> or <b>Going Home</b>. You can add up to 10 buses to each.',
       'Their live times are now at the top of <b>Saved</b>. It opens on Going Out in the morning and Going Home from noon. Tap the other one to switch.',
+      'To change the order, press and hold a stop or a bus, then drag it.',
       'To remove a bus or move it to the other list, tap <b>Edit</b>.',
     ], note: 'You don’t need an account. If you sign in, your pins follow you to your other devices.', button: 'Open Saved', go: () => switchTab('favs') },
     { icon: 'fa-star', title: 'Save Stops, Buses and Trips', steps: [
