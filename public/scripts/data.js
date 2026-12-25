@@ -213,7 +213,7 @@ function serviceDirection(serviceNo, stopCode, nb) {
   const d1 = ALL_SERVICES?.[key + '-1'], d2 = ALL_SERVICES?.[key + '-2'];
   if (!d1 || !d2) return d1 ? 1 : d2 ? 2 : null;
   const only = (code, field) => !code || d1[field] === d2[field] ? null : d1[field] === code ? 1 : d2[field] === code ? 2 : null;
-  const known = only(nb?.DestinationCode, 'DestinationCode') || only(stopCode, 'OriginCode') || only(nb?.OriginCode, 'OriginCode');
+  const known = (nb?.DestinationCode !== stopCode && only(nb?.DestinationCode, 'DestinationCode')) || only(stopCode, 'OriginCode') || only(nb?.OriginCode, 'OriginCode');
   if (known) return known;
   // Otherwise the direction that ends closer to where the bus is going
   const at = code => { const s = stopByCode(code); return s && [parseFloat(s.Latitude), parseFloat(s.Longitude)]; };
@@ -354,6 +354,7 @@ function getLoopDestLabel(serviceNo, currentStopCode) {
         if (fromEl) fromEl.textContent = labels.from || '';
         if (toEl)   toEl.textContent   = labels.to   || '';
       });
+      if (PINS.some(p => normalizeServiceNo(p.svc) === serviceNo)) renderMyBuses();
     }).catch(() => { delete _loopSeqCache[serviceNo + '_pending']; });
   }
 
@@ -483,6 +484,7 @@ function getDualLoopDestLabel(serviceNo, currentStopCode) {
         if (fromEl) fromEl.textContent = labels.from || '';
         if (toEl)   toEl.textContent   = labels.to   || '';
       });
+      if (PINS.some(p => normalizeServiceNo(p.svc) === serviceNo)) renderMyBuses();
     }).catch(() => { delete _loopSeqCache[cacheKey + '_pending']; });
   }
 

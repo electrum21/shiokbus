@@ -138,7 +138,7 @@ function busCardHtml({ id, attrs = '', svc, stop, dir = null, plate, to = '', fr
   return `
     <div class="bus-card" ${attrs}>
       <div class="card-top">
-        <button class="bus-num-col ${plate.cls}" style="${plate.style || ''}" onclick="goToService('${svc}', '${stop}'${dir ? `, ${dir}` : ''})" title="See the Route" aria-label="Bus ${plate.text}${to ? ` to ${to.replace(/↻ /g, '').replace('\n', ' and ')}` : ''}, see the route"><span class="bus-num-from">${from}</span><span class="bus-num${plate.text.length > 6 ? ' long' : ''}">${plate.text}</span><span class="bus-num-to">${to}</span></button>
+        <button class="bus-num-col ${plate.cls}" style="${plate.style || ''}" onclick="goToService('${svc}', '${stop}'${dir ? `, ${dir}` : ''})" title="See the Route" aria-label="Bus ${plate.text}${pillAria(to)}, see the route">${pillText(plate.text, from, to)}</button>
         <button class="card-middle" onclick="togglePanel('${id}')" aria-expanded="false" aria-controls="sp${id}">
           <span class="bus-times">${times.length ? times.map(busTimeHtml).join('') : '<span class="bus-time first"><b>—</b></span>'}${note ? `<span class="bus-note">${note}</span>` : ''}</span>
           <i class="fa-solid fa-chevron-down card-chevron"></i>
@@ -156,6 +156,10 @@ function busCardHtml({ id, attrs = '', svc, stop, dir = null, plate, to = '', fr
       </div></div>
     </div>`;
 }
+function pillText(number, from, to) {
+  return `<span class="bus-num-from">${from}</span><span class="bus-num${number.length > 6 ? ' long' : ''}">${number}</span><span class="bus-num-to">${to}</span>`;
+}
+const pillAria = to => to ? ` to ${to.replace(/↻ /g, '').replace('\n', ' and ')}` : '';
 // One time in a row of times. The first one is large.
 function busTimeHtml(t, i) {
   return `<span class="bus-time${i ? '' : ' first'}"><b>${t.value}</b><small>${t.unit}</small>${t.icon || ''}${t.tag ? `<small>${t.tag}</small>` : ''}</span>`;
@@ -459,6 +463,49 @@ async function refreshArrivals(btn) {
   }
 }
 
+// Where a bus at a stop comes from and is going, for its pill: { from, to, dir }. `nb` is the bus from LTA's live times,
+// or {} when there is none. Loop services get the place where they turn round (getLoopDestLabel).
+function busPlaces(serviceNo, code, nb = {}) {
+  const svcNormKey = normalizeServiceNo(serviceNo.replace(/^0+/, '').toUpperCase());
+  const isDualLoopSvc = svcNormKey in DUAL_LOOP_SVCS;
+  const isLoopSvc  = !isDualLoopSvc && !!loopInfo(svcNormKey);
+  let originName, destName, dir = null;
+  if (isDualLoopSvc) {
+    const loopLabels = getDualLoopDestLabel(svcNormKey, code);
+    originName = loopLabels.from;
+    destName   = loopLabels.to;
+  } else if (isLoopSvc) {
+    const loopLabels = getLoopDestLabel(svcNormKey, code);
+    originName = loopLabels.from;
+    destName   = loopLabels.to;
+  } else {
+    // Use scheduled terminals from ALL_SERVICES to avoid confusing short-working origins
+    const svcD1 = ALL_SERVICES?.[svcNormKey + '-1'];
+    const svcD2 = ALL_SERVICES?.[svcNormKey + '-2'];
+    let svcInfo;
+    if (svcD1 && svcD2) {
+      dir = serviceDirection(serviceNo, code, nb);
+      svcInfo = dir === 1 ? svcD1 : svcD2;
+    } else if (svcD1 && svcD1.OriginCode === svcD1.DestinationCode) {
+      // Starts and ends at the same place, and LTA names no turnaround — just show terminal on both
+      originName = stopName(svcD1.OriginCode);
+      destName   = stopName(svcD1.DestinationCode);
+    } else {
+      svcInfo = svcD1 || svcD2;
+    }
+    if (svcInfo) {
+      originName = stopName(svcInfo.OriginCode);
+      // Some buses run on past the last stop in LTA's timetable, so never name the stop the user is at
+      const runsOn = nb.DestinationCode in UNLISTED_STOPS || (svcInfo.DestinationCode === code && nb.DestinationCode !== code);
+      destName   = (runsOn && stopName(nb.DestinationCode)) || stopName(svcInfo.DestinationCode);
+    } else if (!originName) {
+      originName = stopName(nb.OriginCode);
+      destName   = stopName(nb.DestinationCode);
+    }
+  }
+  return { from: originName || '', to: destName || '', dir };
+}
+
 const serviceCount = n => `${n} ${n === 1 ? 'Service' : 'Services'}`;
 
 function render(code, data) {
@@ -514,49 +561,10 @@ function render(code, data) {
     const info1 = ALL_SERVICES?.[svcKey1] || null;
     const info2 = ALL_SERVICES?.[svcKey2] || null;
     const opCls = opClass(op, !!(info1?._isPrivate||info2?._isPrivate));
-    // Use origin/destination directly from the live arrival data (per-bus, correct direction)
-    // For loop services, getLoopDestLabel returns { from, to } labels.
-    // For normal services, use live arrival origin/destination.
-    const svcNormKey = normalizeServiceNo(s.ServiceNo.replace(/^0+/, '').toUpperCase());
-    const isDualLoopSvc = svcNormKey in DUAL_LOOP_SVCS;
-    const isLoopSvc  = !isDualLoopSvc && !!loopInfo(svcNormKey);
-    let originName, destName, dir = null;
-    if (isDualLoopSvc) {
-      const loopLabels = getDualLoopDestLabel(svcNormKey, code);
-      originName = loopLabels.from;
-      destName   = loopLabels.to;
-    } else if (isLoopSvc) {
-      const loopLabels = getLoopDestLabel(svcNormKey, code);
-      originName = loopLabels.from;
-      destName   = loopLabels.to;
-    } else {
-      // Use scheduled terminals from ALL_SERVICES to avoid confusing short-working origins
-      const svcD1 = ALL_SERVICES?.[svcNormKey + '-1'];
-      const svcD2 = ALL_SERVICES?.[svcNormKey + '-2'];
-      let svcInfo;
-      if (svcD1 && svcD2) {
-        dir = serviceDirection(s.ServiceNo, code, nb);
-        svcInfo = dir === 1 ? svcD1 : svcD2;
-      } else if (svcD1 && svcD1.OriginCode === svcD1.DestinationCode) {
-        // Starts and ends at the same place, and LTA names no turnaround — just show terminal on both
-        originName = stopName(svcD1.OriginCode);
-        destName   = stopName(svcD1.DestinationCode);
-      } else {
-        svcInfo = svcD1 || svcD2;
-      }
-      if (svcInfo) {
-        originName = stopName(svcInfo.OriginCode);
-        // Some buses run on past the last stop in LTA's timetable, so never name the stop the user is at
-        const runsOn = nb.DestinationCode in UNLISTED_STOPS || (svcInfo.DestinationCode === code && nb.DestinationCode !== code);
-        destName   = (runsOn && stopName(nb.DestinationCode)) || stopName(svcInfo.DestinationCode);
-      } else if (!originName) {
-        originName = stopName(nb.OriginCode);
-        destName   = stopName(nb.DestinationCode);
-      }
-    }
+    const { from, to, dir } = busPlaces(s.ServiceNo, code, nb);
     html += busCardHtml({
       id: i, attrs: `data-stop-code="${code}" data-svc="${s.ServiceNo}"`, svc: s.ServiceNo, stop: code, dir,
-      plate: { cls: opCls, text: formatSvcNo(s.ServiceNo) }, to: destName || '', from: originName || '', times,
+      plate: { cls: opCls, text: formatSvcNo(s.ServiceNo) }, to, from, times,
       actions: actionButton('fa-regular fa-bell', 'Alert Me', `openAlertChoice('${code}','${s.ServiceNo}')`)
         + actionButton('fa-thumbtack', 'My Buses', `togglePin('${code}','${s.ServiceNo}')`, `data-pin="${code}|${s.ServiceNo}"`)
         + actionButton('fa-regular fa-clock', 'First / Last', `toggleStopTiming(${i},'${s.ServiceNo}','${code}',${dir})`),

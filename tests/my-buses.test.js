@@ -99,3 +99,18 @@ test('pinned buses show their type and how full they are, also when restored fro
   app.run('savePinTimes(); _pinArrivals = {}; restorePinTimes()');
   assert.equal(row(), before);
 });
+
+test('the pill of a pinned bus names where it comes from and goes, also without live times', () => {
+  const app = loadApp({ now: NOW });
+  app.run(`
+    ALL_STOPS = [['10009', 'Bt Merah Int'], ['77009', 'Pasir Ris Int'], ['20001', 'Midway']].map(([BusStopCode, Description]) => ({ BusStopCode, Description }));
+    ALL_SERVICES = indexServices([1, 2].map(Direction => ({ ServiceNo: '5', Direction, Operator: 'SBST', OriginCode: Direction === 1 ? '77009' : '10009', DestinationCode: Direction === 1 ? '10009' : '77009' })));`);
+  const pill = (stop, dest) => {
+    app.run(`_pinArrivals = ${JSON.stringify(dest === undefined ? {} : { [stop]: [{ ServiceNo: '5', NextBus: { EstimatedArrival: at(3), DestinationCode: dest } }] })}`);
+    return app.run(`pinRowHtml({ stop: '${stop}', svc: '5' })`).match(/bus-num-from">(.*?)<.*bus-num-to">(.*?)</).slice(1).join(' > ');
+  };
+  assert.equal(pill('20001', '10009'), 'Pasir Ris Int > Bt Merah Int');
+  assert.equal(pill('20001', '77009'), 'Bt Merah Int > Pasir Ris Int');
+  assert.equal(pill('10009'), 'Bt Merah Int > Pasir Ris Int', 'no live times: at an interchange buses set off');
+  assert.equal(pill('10009', '10009'), 'Bt Merah Int > Pasir Ris Int', 'never the stop you are at');
+});

@@ -280,8 +280,13 @@ body.light #alert-bar { background: #F5B82E; }
 .pin-stop { margin-bottom: 10px; padding: 12px 4px 4px 14px; border: 0; border-radius: 14px; }
 .pin-stop-name { margin-bottom: 2px; font-size: 16px; }
 .pin-stop-name span { margin-left: 4px; font: 400 13px var(--body); }
-.pin-main { min-height: 64px; gap: 14px; }
-.pin-main .svc-drop-num { min-width: 58px; font-size: 18px; padding: 8px; }
+.pin-main { flex: 1 1 0; min-width: 0; min-height: 64px; gap: 14px; }
+.pin-main .bus-num-col { box-sizing: border-box; }
+@media (max-width: 400px) {
+  .pin-main { gap: 8px; }
+  .pin-main .bus-num-col { width: 92px !important; min-width: 92px !important; }
+}
+@media (max-width: 359px) { .pin-main .bus-time svg { width: 32px; } .pin-main .bus-time svg[viewBox^="0 0 52"] { width: 42px; } .pin-main .bus-time.first b { font-size: 24px; } }
 .pin-times { flex: 1; min-width: 0; }
 .pin-times .pin-none { font: 400 14px var(--body); }
 .pin-row .bus-skip, .pin-row .bus-last { width: 100%; margin: 0 0 10px; }

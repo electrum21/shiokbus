@@ -12,7 +12,7 @@ let _pinArrivals = {}; // stop code → its Services, from the last successful r
 let _pinsAt = 0, _pinsTried = 0, _pinsBusy = false, _pinsEditing = false, _pinsFailed = false;
 
 // The last times are kept on the device, for when the site is opened again with a weak signal and for offline.html,
-// which reads this too: { at, stops: { code: { name, buses: { svc: [time, …] }, kinds: { svc: [[type, load], …] } } } }
+// which reads this too: { at, stops: { code: { name, buses: { svc: [time, …] }, kinds: { svc: [[type, load, origin, destination, visit], …] } } } }
 const PIN_TIMES_KEY = 'shiokbus_pin_times', PIN_TIMES_KEEP_MS = 60 * 60000;
 function savePinTimes() {
   const stops = {};
@@ -21,7 +21,7 @@ function savePinTimes() {
     if (!s) continue;
     stops[stop] ||= { name: stopName(stop) || 'Stop ' + stop, buses: {}, kinds: {} };
     stops[stop].buses[svc] = busEtas(s);
-    stops[stop].kinds[svc] = nextBuses(s).map(b => [b.Type, b.Load]);
+    stops[stop].kinds[svc] = nextBuses(s).map(b => [b.Type, b.Load, b.OriginCode, b.DestinationCode, b.VisitNumber]);
   }
   try { localStorage.setItem(PIN_TIMES_KEY, JSON.stringify({ at: _pinsAt, stops })); } catch(e) { logError('saving times', e); }
 }
@@ -31,7 +31,10 @@ function restorePinTimes() {
     if (!saved || !(Date.now() - saved.at < PIN_TIMES_KEEP_MS)) return;
     for (const [code, { buses, kinds }] of Object.entries(saved.stops)) {
       _pinArrivals[code] = Object.entries(buses).map(([ServiceNo, times]) => {
-        const [NextBus, NextBus2, NextBus3] = times.map((EstimatedArrival, i) => ({ EstimatedArrival, Type: kinds?.[ServiceNo]?.[i]?.[0], Load: kinds?.[ServiceNo]?.[i]?.[1] }));
+        const [NextBus, NextBus2, NextBus3] = times.map((EstimatedArrival, i) => {
+          const [Type, Load, OriginCode, DestinationCode, VisitNumber] = kinds?.[ServiceNo]?.[i] || [];
+          return { EstimatedArrival, Type, Load, OriginCode, DestinationCode, VisitNumber };
+        });
         return { ServiceNo, NextBus, NextBus2, NextBus3 };
       });
     }
@@ -174,19 +177,20 @@ function pinStatus(p) {
 function pinRowHtml(p) {
   const times = pinTimes(p), skip = newsSkipHere(p.svc, p.stop);
   const info = ALL_SERVICES?.[normalizeServiceNo(p.svc) + '-1'] || ALL_SERVICES?.[normalizeServiceNo(p.svc) + '-2'];
+  const { from, to, dir } = busPlaces(p.svc, p.stop, times?.[0]?.bus), twoLoops = normalizeServiceNo(p.svc) in DUAL_LOOP_SVCS;
   const times_ = !times ? '<span class="pin-none">…</span>' : !times.length ? `<span class="pin-none">${pinStatus(p)}</span>`
-    : `<span class="bus-times">${times.map(({ mins, bus }, i) => busTimeHtml({ ...arrivalText(mins), icon: busIcon(bus) }, i)).join('')}</span>`;
+    : `<span class="bus-times">${times.map(({ mins, bus }, i) => busTimeHtml({ ...arrivalText(mins), icon: busIcon(bus), tag: twoLoops ? dualLoopVisitLabel(p.svc, bus.VisitNumber) : '' }, i)).join('')}</span>`;
   const next = times?.[0], nextText = next ? `, ${[next.mins ? `in ${next.mins} min` : 'arriving', TYPE_TEXT[next.bus.Type], LOAD_TEXT[next.bus.Load]].filter(Boolean).join(', ')}` : '';
   return `<div class="pin-row">
-    <button class="pin-main" onclick="quickLoad('${p.stop}')" aria-label="Bus ${escapeHtml(p.svc)}${nextText}, open stop">
-      <span class="svc-drop-num ${opClass(info?.Operator || '', false)}">${escapeHtml(formatSvcNo(normalizeServiceNo(p.svc)))}</span>
+    <button class="pin-main" onclick="quickLoad('${p.stop}')" aria-label="Bus ${escapeHtml(p.svc)}${escapeHtml(pillAria(to))}${nextText}, open stop">
+      <span class="bus-num-col ${opClass(info?.Operator || '', false)}">${pillText(escapeHtml(formatSvcNo(normalizeServiceNo(p.svc))), escapeHtml(from), escapeHtml(to))}</span>
       <span class="pin-times">${times_}</span>
     </button>
     ${_pinsEditing
       ? `<button class="pin-btn" onclick="togglePin('${p.stop}','${p.svc}')" title="Remove" aria-label="Remove bus ${escapeHtml(p.svc)}"><i class="fa-solid fa-xmark"></i></button>`
       : `<button class="pin-btn" onclick="openAlertChoice('${p.stop}','${p.svc}')" title="Alert Me" aria-label="Alert Me Before Bus ${escapeHtml(p.svc)} arrives"><i class="fa-regular fa-bell"></i></button>`}
     ${skip ? `<div class="bus-skip"><i class="fa-solid fa-triangle-exclamation"></i> Skips This Stop: ${escapeHtml(newsWhen(skip))}</div>` : ''}
-    ${times?.length ? lastBusHtml(p.stop, p.svc) : ''}
+    ${times?.length ? lastBusHtml(p.stop, p.svc, dir) : ''}
   </div>`;
 }
 
