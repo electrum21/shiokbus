@@ -53,13 +53,28 @@ function restorePinTimes() {
 const isPinned = (stop, svc, home) => PINS.some(p => p.stop === stop && p.svc === svc && (home === undefined || isHome(p) === home));
 const pinListName = home => home ? 'Going Home' : 'Going Out';
 
-// The list on screen: the one chosen in the last hour, else Going Out until noon and Going Home after it (buses after
-// midnight are still on the way home). A list without buses gives way to the other one.
+// The list My Buses opens on, chosen in Settings. Automatic: Going Out until noon and Going Home after it (buses after
+// midnight are still on the way home).
+const PINS_OPEN_KEY = 'shiokbus_pins_open', PINS_LAST_KEY = 'shiokbus_pins_last';
+const PINS_OPEN_ON = { auto: 'Automatic', last: 'Last Used', out: 'Going Out', home: 'Going Home' };
+const storedPinSetting = key => { try { return localStorage.getItem(key); } catch(e) { logError('reading the My Buses setting', e); return null; } };
+const storePinSetting = (key, value) => { try { localStorage.setItem(key, value); } catch(e) { logError('saving the My Buses setting', e); } };
+let _pinsOpenOn = storedPinSetting(PINS_OPEN_KEY); // a key of PINS_OPEN_ON; anything else is Automatic
+let _pinsLast = storedPinSetting(PINS_LAST_KEY);   // 'out' or 'home': the list chosen last on this device
+function pinsOpenHome() {
+  const on = _pinsOpenOn === 'last' ? _pinsLast : _pinsOpenOn;
+  if (on === 'out' || on === 'home') return on === 'home';
+  const hour = sgNow().getHours();
+  return hour >= 12 || hour < 4;
+}
+
+// The list on screen: the one chosen in the last hour, else the one it opens on. A list without buses gives way to the
+// other one.
 const PIN_LIST_KEEP_MS = 3600000;
 let _pinList = null; // { home, at }
 function showsHome() {
   if (_pinList && Date.now() - _pinList.at < PIN_LIST_KEEP_MS) return _pinList.home;
-  const hour = sgNow().getHours(), home = hour >= 12 || hour < 4;
+  const home = pinsOpenHome();
   return PINS.some(p => isHome(p) === home) || !PINS.length ? home : !home;
 }
 // The stops of the list on screen. Only these are loaded; the other list is loaded when it is opened.
@@ -67,10 +82,21 @@ const shownPinStops = (home = showsHome()) => [...new Set(PINS.filter(p => isHom
 const shownPinsAt = () => { const stops = shownPinStops(); return stops.length ? Math.min(...stops.map(code => _pinStopAt[code] || 0)) : 0; };
 function choosePinList(home) {
   _pinList = { home, at: Date.now() };
+  _pinsLast = home ? 'home' : 'out';
+  storePinSetting(PINS_LAST_KEY, _pinsLast);
   _pinsEditing = false;
+  showPinList();
+}
+function showPinList() {
   _pinsTried = shownPinsAt(); // load them now, unless they were loaded less than half a minute ago
   renderMyBuses();
   pinsTick();
+}
+// From Settings, or from the account when signing in
+function setPinsOpenOn(on) {
+  _pinsOpenOn = on;
+  storePinSetting(PINS_OPEN_KEY, on);
+  showPinList();
 }
 
 function openPinChoice(stop, svc) {

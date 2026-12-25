@@ -3,6 +3,7 @@
 function openSettings() {
   renderSettingsAccount();
   renderSettingsDefaultTab();
+  renderSettingsPinList();
   renderSettingsTheme();
   renderSettingsAlerts();
   document.getElementById('settings-overlay').style.display = 'block';
@@ -55,6 +56,21 @@ function renderSettingsDefaultTab() {
       <span>${t.label}</span>
       <span class="check"><i class="fa-solid fa-check"></i></span>
     </div>`).join('');
+}
+
+function renderSettingsPinList() {
+  const el = document.getElementById('settings-pin-list');
+  if (!el) return;
+  const on = _pinsOpenOn in PINS_OPEN_ON ? _pinsOpenOn : 'auto';
+  el.innerHTML = Object.entries(PINS_OPEN_ON).map(([id, label]) =>
+    `<button class="settings-tab-opt ${on === id ? 'active' : ''}" aria-pressed="${on === id}" onclick="choosePinsOpenOn('${id}')">${label}</button>`).join('');
+}
+function choosePinsOpenOn(on) {
+  _pinList = null; // a list that was opened by hand gives way to the new choice
+  setPinsOpenOn(on);
+  saveUiPreferences({ pinsOpenOn: on });
+  renderSettingsPinList();
+  toast('<i class="fa-solid fa-check"></i> My Buses Setting Saved');
 }
 
 function renderSettingsTheme() {
@@ -123,6 +139,8 @@ async function loadUiPreferences() {
       setTheme(data.theme, { saveRemote: false, showToast: false });
     }
 
+    if (typeof data.pinsOpenOn === 'string' && Object.hasOwn(PINS_OPEN_ON, data.pinsOpenOn) && data.pinsOpenOn !== _pinsOpenOn) setPinsOpenOn(data.pinsOpenOn);
+
     const allowedTabs = new Set(window._currentUser ? ['service', 'stop', 'plan', 'favs'] : ['service', 'stop', 'plan']);
     if (typeof data.defaultTab === 'string' && allowedTabs.has(data.defaultTab)) {
       try { localStorage.setItem('shiokbus_default_tab', data.defaultTab); } catch(e) { logError('saving default tab', e); }
@@ -131,6 +149,7 @@ async function loadUiPreferences() {
     }
 
     renderSettingsDefaultTab();
+    renderSettingsPinList();
   } catch(e) { logError('loading preferences', e); }
 }
 

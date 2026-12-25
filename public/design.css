@@ -414,3 +414,6 @@ body { overflow-x: clip; } /* hidden, as in styles.css, would keep the title fro
 .page-head { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; background: var(--bg); }
 .page-head h1, .guide .page-head h1 { margin: 0; font: 700 24px/1.2 'LTAIdentity', sans-serif; color: var(--white); }
 .page-head .icon-btn, #mrt-map-panel .icon-btn { flex-shrink: 0; margin-right: -8px; }
+
+.segmented.two-rows { display: grid; grid-template-columns: 1fr 1fr; }
+.segmented.two-rows .settings-tab-opt { width: 100%; }

@@ -58,3 +58,30 @@ test('My Buses: with no bus on its way, the pill shows the direction in the time
   assert.match(app.run('row'), /→ Bedok Int/);
   assert.match(app.run('other'), /→ Clementi Int/, 'as before while the timetable is not known');
 });
+
+test('My Buses opens on the list chosen in Settings', () => {
+  const app = loadApp();
+  app.run(`
+    var store = {}, hour = 9, sent = [];
+    localStorage.setItem = (k, v) => { store[k] = v; }; document.getElementById = () => null; toast = () => {};
+    sgNow = () => ({ getHours: () => hour }); saveUiPreferences = p => sent.push(p);
+    PINS = [newPin('01012', '14', false), newPin('09048', '14', true)];
+  `);
+  const at = h => app.run(`hour = ${h}; showsHome() ? 'home' : 'out'`);
+  assert.deepEqual([3, 4, 11, 12, 23].map(at), ['home', 'out', 'out', 'home', 'home'], 'Automatic, as nobody chose');
+  app.run(`choosePinsOpenOn('out')`);
+  assert.deepEqual([9, 20].map(at), ['out', 'out']);
+  app.run(`choosePinsOpenOn('home')`);
+  assert.deepEqual([9, 20].map(at), ['home', 'home']);
+  app.run('choosePinList(false)');
+  assert.equal(at(20), 'out', 'the other list can still be opened');
+  app.run(`choosePinsOpenOn('last')`);
+  assert.deepEqual([9, 20].map(at), ['out', 'out'], 'the list opened last');
+  app.run('choosePinList(true); _pinList = null;');
+  assert.deepEqual([9, 20].map(at), ['home', 'home']);
+  app.run(`PINS = [newPin('01012', '14', false)];`);
+  assert.equal(at(9), 'out', 'never an empty list');
+  assert.equal(app.run('JSON.stringify([store.shiokbus_pins_open, store.shiokbus_pins_last, sent.map(p => p.pinsOpenOn)])'), '["last","home",["out","home","last"]]');
+  app.run(`PINS.push(newPin('09048', '14', true)); _pinsOpenOn = 'nonsense';`);
+  assert.deepEqual([9, 20].map(at), ['out', 'home']);
+});
