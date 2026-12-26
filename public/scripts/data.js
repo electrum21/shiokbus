@@ -279,6 +279,8 @@ function loopInfo(serviceNo) {
 function serviceRouteText(svc) {
   const info1 = ALL_SERVICES?.[svc + '-1'];
   if (!info1) return '';
+  if (info1._isNtu) return ntuLoopLabel(info1); // "Hall 11 Blk 55 ↻ Hall 11"
+  if (info1._isNus) return nusLoopLabel(info1);
   const name = code => stopName(code) || code || '';
   const from = name(info1.OriginCode), to = name(info1.DestinationCode), dual = DUAL_LOOP_SVCS[svc];
   const two = secondDirection(svc), place = loopInfo(svc)?.place || (!two && info1.LoopDesc); // private loops name theirs

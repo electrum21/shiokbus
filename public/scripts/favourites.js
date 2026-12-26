@@ -328,8 +328,9 @@ function addSvcFavFromRoute(svc) {
   const first0 = firstName(dirs[0]?.stops[0]?.BusStopCode);
   const last0  = firstName(dirs[0]?.stops[dirs[0].stops.length - 1]?.BusStopCode);
   const isActualLoop = isLoop || first0 === last0;
-  let sub = '';
-  if (isActualLoop) {
+  let sub = serviceRouteText(normalizeServiceNo(svc));
+  if (sub) { // as in the list of buses
+  } else if (isActualLoop) {
     sub = loopDesc ? first0 + ' ↻ via ' + loopDesc : first0 + ' ↻';
   } else if (dirs.length >= 2) {
     sub = first0 + ' ↔ ' + last0;

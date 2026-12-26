@@ -109,3 +109,20 @@ test('the turnaround follows the route when stops are added', () => {
   assert.equal(app.run(`loopMidSeq(${JSON.stringify(stops)}, { stop: '95129', road: 'x', seq: 30 })`), 5);
   assert.equal(app.run(`loopMidSeq(${JSON.stringify(stops)}, { stop: 'gone', road: 'x', seq: 30 })`), 4);
 });
+
+test('campus shuttles say where they go wherever their route is named', () => {
+  const app = loadApp();
+  app.run(`
+    var svc = (ServiceNo, flags, ...names) => ({ ServiceNo, Operator: 'X', ...flags, Directions: { 1: { OriginCode: 'a', DestinationCode: 'a', OriginDesc: names[0], Stops: names.map((Description, i) => ({ BusStopCode: 'S' + i, Description })) } } });
+    PRIVATE_SERVICES = { r: svc('NTU RED', { _isNtu: true }, 'Hall 11 Blk 55', 'LWN Library', 'Hall 11'), n: svc('NUS R1', { _isNus: true, _isLoop: false }, 'Kent Ridge', 'UTown') };
+    ALL_STOPS = [{ BusStopCode: 'a', Description: 'Hall 11 Blk 55' }]; ALL_SERVICES = {};
+    for (const s of Object.values(PRIVATE_SERVICES)) ALL_SERVICES[normalizeServiceNo(s.ServiceNo) + '-1'] = { ...s, OriginCode: 'a', DestinationCode: 'a' };
+    var saved; toggleFav = (key, f) => { saved = f.sub; };
+    var stop = n => ({ BusStopCode: n }), stopMap = { x: { Description: 'Hall 11 Blk 55' }, y: { Description: 'Hall 11' } };
+    _currentRouteData = { rd: { directions: [{ stops: [stop('x'), stop('y')] }] }, stopMap, isLoop: true, loopDesc: null };
+  `);
+  assert.equal(app.run(`serviceRouteText(normalizeServiceNo('NTU RED'))`), 'Hall 11 Blk 55 ↻ Hall 11');
+  assert.equal(app.run(`serviceRouteText(normalizeServiceNo('NUS R1'))`), 'Kent Ridge → UTown');
+  assert.equal(app.run(`addSvcFavFromRoute('NTU RED'); saved`), 'Hall 11 Blk 55 ↻ Hall 11', 'the star on the route page');
+  assert.equal(app.run(`addSvcFavSmart('NTU RED'); saved`), 'Hall 11 Blk 55 ↻ Hall 11', 'Save on a stop page');
+});
