@@ -368,18 +368,23 @@ function synthesisePrivateArrivals(privateSvc, dir, stop = {}) {
   return upcoming.length ? upcoming.slice(0, 3) : null;
 }
 
+// Where a private bus comes from and is going at one of its stops, for its pill: { from, to }. A loop is on its way to
+// the stop where it turns round, and from there on its way back, as public loops are (getLoopDestLabel).
+function privatePlaces(privateSvc, dir, stopCode) {
+  const from = dir.OriginDesc || '', back = headTo(dir.DestinationDesc);
+  if (!dir.OriginCode || dir.OriginCode !== dir.DestinationCode) return { from, to: back };
+  const loopDesc = privateSvc.LoopDesc || dir.LoopDesc || '';
+  const turn = dir.Stops.findIndex(s => s.Description === loopDesc);
+  const at = dir.Stops.findIndex(s => String(s.BusStopCode) === String(stopCode));
+  return turn >= 0 && at >= turn ? { from: loopDesc, to: back } : { from, to: turnTo(loopDesc) };
+}
+
 function buildPrivateStopCard(privateSvc, dir, arrivals, stopCode, cardIndex) {
   const svcNo = privateSvc.ServiceNo;
   const opCls = opClass(privateSvc.Operator, false);
-  // Detect loop: origin === destination
-  const isLoop = dir.OriginCode && dir.OriginCode === dir.DestinationCode;
-  const loopDesc = privateSvc.LoopDesc || dir.LoopDesc || '';
-  // Top label: origin name; bottom label: loopDesc (for loops) or destination name
-  const originName = dir.OriginDesc || '';
-  const bottomName = isLoop ? turnTo(loopDesc) : headTo(dir.DestinationDesc);
   return busCardHtml({
     id: 'p' + cardIndex, svc: svcNo, stop: stopCode, plate: { cls: opCls, text: formatSvcNo(svcNo) },
-    to: bottomName, from: originName, note: 'Estimated from Schedule', times: arrivals.map(a => arrivalText(a.diff)),
+    ...privatePlaces(privateSvc, dir, stopCode), note: 'Estimated from Schedule', times: arrivals.map(a => arrivalText(a.diff)),
   });
 }
 
@@ -846,11 +851,7 @@ function buildSinglePrivateRow(code, stopEntry) {
     if (!upcoming) return '';
 
     const svcNo = stopEntry.ServiceNo;
-    const destDesc = (() => {
-      if (!pbsKey) return '';
-      const dirKey = String(stopEntry.Direction || 1);
-      return PRIVATE_SERVICES[pbsKey]?.Directions?.[dirKey]?.DestinationDesc || '';
-    })();
+    const to = privatePlaces(pbsSvcMeta, dirMeta, code).to || headTo(dirMeta.DestinationDesc);
 
     const cells = [0, 1, 2].map(i =>
       upcoming[i]
@@ -858,8 +859,8 @@ function buildSinglePrivateRow(code, stopEntry) {
         : '<div class="rs-time-cell"><span class="rs-time-next">—</span></div>'
     ).join('');
 
-    const destLabel = destDesc
-      ? `<div class="rs-dest-label">${headTo(destDesc)}</div>`
+    const destLabel = to
+      ? `<div class="rs-dest-label">${escapeHtml(to)}</div>`
       : '';
 
     return `<div class="rs-arrival-row">

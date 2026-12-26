@@ -378,6 +378,7 @@
   },
   "RWS8": {
     "ServiceNo": "RWS8",
+    "LoopDesc": "Opp HarbourFront Int",
     "Operator": "Tong Tar Transport",
     "Category": "SHUTTLE",
     "Fare": "$1.00 inbound (card only); free outbound",

@@ -35,6 +35,16 @@ test('Bus B skips W Hotel after 10pm', () => {
   assert.equal(times('Sentosa Bus B', 'W Hotel', '2026-12-28T22:10:00'), '');
 });
 
+test('a loop is on its way to where it turns round, then back', () => {
+  const app = loadApp();
+  const pill = (key, code) => app.run(`(() => { const s = ${data}[${JSON.stringify(key)}], p = privatePlaces(s, s.Directions['1'], '${code}'); return p.from + ' ' + p.to; })()`);
+  for (const code of ['14519', '14141']) assert.equal(pill('RWS8', code), 'Resorts World Sentosa ↻ Opp HarbourFront Int');
+  for (const code of ['14121', '14139']) assert.equal(pill('RWS8', code), 'Opp HarbourFront Int → Resorts World Sentosa');
+  for (const s of Object.values(JSON.parse(data))) {
+    if (s.LoopDesc) assert.ok(s.Directions['1'].Stops.some(x => x.Description === s.LoopDesc), `${s.ServiceNo} calls at ${s.LoopDesc}`);
+  }
+});
+
 test('RWS8 runs 5.30am to midnight, and to 1am on Christmas Eve and New Year\'s Eve', () => {
   assert.equal(times('RWS8', 'Resorts World', '2026-12-28T05:20:00'), '05:30 05:38 05:46');
   assert.equal(times('RWS8', 'Resorts World', '2026-12-28T04:40:00'), '');
