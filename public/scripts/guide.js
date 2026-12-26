@@ -97,11 +97,11 @@ const GUIDE = [
       'Look for the yellow notice on a bus or stop page. Tap it for the details.',
       'If a bus skips your stop today, its row says <b>Skips This Stop</b>.',
       'Sign in and tap the newspaper at the top for all bus news, with your saved buses first.',
-      'There, tap <b>Show Poster</b> to see LTA’s own poster. Scroll inside it to see every page, and zoom in for the small print.',
+      'There, tap <b>See Poster on LTA’s Website</b> for the full details.',
     ], button: 'Open News', go: () => switchTab('news') },
     { icon: 'fa-train-subway', title: 'Train Delays and the MRT Map', steps: [
       'When a train line has a problem, a banner shows at the top. Tap it for the affected stations and free buses.',
-      'Tap the train at the top to open the MRT map. Pinch to zoom, and tap a station to see its bus stops.',
+      'Tap the train at the top to open the MRT map. Pinch to zoom in for the names, and tap a station to see its bus stops.',
     ], button: 'Open the MRT Map', go: () => { switchTab('service'); openMrtMap(); } },
   ] },
   { title: 'Make It Yours', topics: [

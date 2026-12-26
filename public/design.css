@@ -343,20 +343,8 @@ body.light #alert-bar { background: #F5B82E; }
 .news-card p { font: 400 15px/1.5 var(--body); }
 .news-fav, .news-source, .news-card summary, .page-hint { font-family: var(--body); font-size: 13px; }
 .news-chip { min-height: 36px; }
-.news-poster-box { margin-top: 6px; }
-.news-card .news-poster-box summary { min-height: 44px; display: flex; align-items: center; color: var(--green); font: 600 14px var(--body); cursor: pointer; }
-.poster-tools { display: flex; align-items: center; min-height: 44px; }
-.poster-tools[hidden] { display: none; }
-.poster-page { flex: 1; font: 400 13px var(--body); color: var(--muted); }
-.poster-tools .icon-btn { width: 44px; height: 44px; color: var(--white); }
-.poster-tools .icon-btn:disabled { opacity: .35; cursor: default; }
-/* Not as tall as the screen, so there is always room beside it to scroll the page itself */
-.news-poster-pages { position: relative; max-height: min(65vh, 640px); overflow: auto; border-radius: 10px; }
-.news-poster-pages:has(.poster-sheet) { border: 1px solid var(--card-border); background: var(--bg); }
-.poster-leaf { background: #fff; }
-.poster-leaf + .poster-leaf { margin-top: 8px; }
-.poster-leaf canvas { display: block; width: 100%; height: 100%; }
-.news-poster-box .news-poster { display: inline-flex; align-items: center; min-height: 44px; }
+.news-poster-open { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 14px !important; }
+.news-poster-open i { font-size: 11px; }
 #news-list .fav-header { color: var(--white); }
 
 /* ── Settings and dialogs ── */
@@ -374,7 +362,25 @@ body.light #alert-bar { background: #F5B82E; }
   .auth-btn { padding: 0 !important; }
 }
 
-#mrt-map-panel > div { border-bottom: 0 !important; }
+#mrt-map-panel { margin-bottom: 16px; padding: 12px 14px; border-radius: 14px; background: var(--card-bg); }
+.mrt-head { display: flex; justify-content: space-between; gap: 8px; }
+.mrt-head h2 { margin: 0; }
+.mrt-head p { margin: 2px 0 10px; font-size: 13px; }
+#mrt-map { height: min(90vw, 60vh, 480px); border-radius: 12px; overflow: hidden; background: var(--bg); isolation: isolate; }
+#mrt-map > .empty-note { padding: 14px; }
+body:not(.light) .mrt-tiles { filter: invert(1); }
+.mrt-official { display: inline-flex; align-items: center; min-height: 44px; color: var(--green); font: 600 14px var(--body); }
+.mrt-stn { display: grid; place-items: center; }
+.mrt-stn i { box-sizing: border-box; width: 9px; height: 9px; border: 2px solid; border-radius: 50%; background: #fff; }
+.mrt-stn i.change { width: 13px; height: 13px; border: 3px solid #1A2430 !important; }
+.mrt-stn span { display: none; position: absolute; left: 18px; top: 50%; transform: translateY(-50%); font: 600 12px/1.15 var(--body); white-space: nowrap; color: #F1F5F9; text-shadow: 0 0 3px #0B1420, 0 0 3px #0B1420, 0 0 3px #0B1420; }
+body.light .mrt-stn span { color: #0F1A28; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff; }
+#mrt-map.overview .mrt-stn i { width: 5px; height: 5px; border-width: 1px; }
+#mrt-map.overview .mrt-stn i.change { width: 8px; height: 8px; border-width: 2px !important; }
+#mrt-map.names .mrt-stn span { display: block; }
+.mrt-stn:hover, .mrt-stn:focus-visible { z-index: 9999 !important; }
+.mrt-stn:hover span, .mrt-stn:focus-visible span { display: block; }
+.mrt-stn:focus-visible { outline: 2px solid var(--green); border-radius: 50%; }
 
 /* ── Guide (How to Use ShiokBus) ── */
 #guide-invite { display: flex; align-items: center; gap: 4px; margin: 0 0 12px; border-radius: 12px; background: color-mix(in srgb, var(--green) 14%, transparent); }

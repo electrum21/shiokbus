@@ -131,12 +131,12 @@ test('an announcement whose poster could not be read refers to the poster', () =
   assert.equal(app.run('newsMissing(NEWS.find(n => n.id.includes("early-trips")))'), '', 'written notices are left as they are');
 });
 
-test('news cards offer the poster only for PDFs of LTA', () => {
+test('news cards link to posters on LTA’s website, and only there', () => {
   const app = loadApp({ now: '2026-12-24T12:00:00+08:00' });
   const card = url => app.run(`newsCardHtml(${JSON.stringify({ id: 'x', kind: 'route', title: 'A "quoted" <title>', from: '2026-12-27', services: ['5'], source: 'LTA', url })})`);
   const html = card('https://www.lta.gov.sg/content/dam/x/five%26six.pdf');
-  assert.match(html, /data-poster="five%26six\.pdf"/);
-  assert.match(html, /Show Poster/);
+  assert.match(html, /href="https:\/\/www\.lta\.gov\.sg\/content\/dam\/x\/five%26six\.pdf" target="_blank"/);
+  assert.match(html, /See Poster on LTA’s Website/);
   assert.doesNotMatch(html, /<title>/);
-  for (const url of [undefined, 'https://evil.test/a.pdf', 'https://www.lta.gov.sg/content/dam/x/page.html']) assert.doesNotMatch(card(url), /Show Poster/);
+  for (const url of [undefined, 'https://evil.test/a.pdf', 'https://www.lta.gov.sg/content/dam/x/page.html']) assert.doesNotMatch(card(url), /See Poster/);
 });

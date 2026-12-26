@@ -122,7 +122,7 @@ For night rides or when the sun is below 3° altitude the app returns "any seat 
 - Stops near an MRT or LRT station carry its line and number
 
 ### MRT map
-The full MRT and LRT map, with pinch and scroll to zoom. Tap a station to see its bus stops.
+All MRT and LRT stations and lines, drawn on OneMap. Pinch or scroll to zoom, and tap a station to see its bus stops. A link opens LTA's official map. Station positions are in `public/assets/mrt-positions.json`: the middle of the exits in [LTA MRT Station Exit](https://data.gov.sg/datasets/d_b39d3a0871985372d7e1637193335da5/view) (Singapore Open Data Licence), so a new station needs a line there.
 
 ### Journey planner
 - Point-to-point routing via OneMap API with multiple itinerary options
@@ -234,7 +234,6 @@ Browser (index.html served from Firebase Hosting)
 | Arrivals | `BusArrival` | Live pass-through to LTA DataMall BusArrival v3 |
 | Batch arrivals | `BusArrivals` | Arrivals for up to 25 stops in one request (`stops=54009,54011`); a stop that fails comes back as `null`. Used by the Live map and My Buses |
 | First and last buses | `StopTimes` | First and last bus of every service at a stop (`BusStopCode=54009`), from the nightly timetable; used for **Last Bus** and **Not Running Now** |
-| LTA posters | `Poster` | The PDF of an announcement that is in `lta-news.json` now (`file=NAME.pdf`), for **Show Poster** on the News page; drawn with PDF.js (`public/scripts/pdf/`, Apache License 2.0), which is only loaded when a poster is opened |
 | Route lines | `RouteLine` | Road-following line for a public service, built with OSRM and stored in R2; drawn on the Live map |
 | Journey | `onemap` | Proxies OneMap routing API with cached auth token |
 | Alerts | `TrainServiceAlerts` | Live pass-through to LTA DataMall train alerts |
@@ -401,14 +400,14 @@ shiokbus/
 │   │   ├── dual-loops.json         # Dual-loop service metadata (265, 291, 293, 358, 359, 811, 812, 911–913)
 │   │   ├── news.json               # Upcoming bus changes (hand-written, see below)
 │   │   ├── leaflet.css
-│   │   ├── mrt-map.png             # MRT network map image
+│   │   ├── mrt-positions.json      # Where the MRT and LRT stations are
 │   │   └── logo-*.svg, favicon.svg, icon-*.png, share-card.jpg
 │   └── scripts/
 │       ├── utils.js            # Shared helpers (error logging, distance, time, escaping); loads first
 │       ├── campus.js           # Shared NTU/NUS shuttle helpers (cards, live map, stop popup, crowd)
 │       ├── ntu.js              # NTU shuttle upstream: ETAs and bus positions
 │       ├── nus.js              # NUS shuttle upstream: ETAs and bus positions
-│       ├── mrt-map.js          # MRT network map overlay
+│       ├── mrt-map.js          # MRT map, matching stops to stations
 │       ├── nav.js              # Addresses (?stop=, ?service=, ?tab=), Back button, share links
 │       ├── core.js             # App state, startup, sun position
 │       ├── search.js           # Tabs, search history, service list and search

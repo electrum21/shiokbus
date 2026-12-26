@@ -39,7 +39,7 @@ test('the policy is sent with the app, and only with the app', () => {
   const covers = p => new RegExp(rule.regex).test(p);
   ['/', '/index.html', '/anything', '/a/b'].forEach(p => assert.ok(covers(p), p));
   // Google sign-in, the offline page (it has a script of its own) and files the app loads
-  ['/__/auth/handler', '/__/auth/iframe', '/offline.html', '/sw.js', '/scripts/pdf/pdf.worker.min.js'].forEach(p => assert.ok(!covers(p), p));
+  ['/__/auth/handler', '/__/auth/iframe', '/offline.html', '/sw.js'].forEach(p => assert.ok(!covers(p), p));
   // In a <meta> tag it makes Chrome download the scripts one after another: 2.3 s instead of 0.6 s
   assert.doesNotMatch(html, /<meta[^>]+Content-Security-Policy/i);
 });
