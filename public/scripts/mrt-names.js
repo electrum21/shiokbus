@@ -69,8 +69,8 @@ function mrtPills(name, small = false) {
     return matches.map(({ stn_code, mrt_line }) => {
       const c = mrtLineColor(mrt_line);
       const s = small
-        ? `display:inline-block;vertical-align:middle;background:${c};color:#fff;font-family:'LTAIdentity',sans-serif;font-weight:700;font-size:11px;letter-spacing:.3px;padding:1px 5px;border-radius:3px;line-height:1.4;flex-shrink:0`
-        : `display:inline-block;vertical-align:middle;margin-left:5px;background:${c};color:#fff;font-family:'LTAIdentity',sans-serif;font-weight:700;font-size:14px;letter-spacing:.5px;padding:3px 8px;border-radius:4px;line-height:1.4;flex-shrink:0`;
+        ? `display:inline-block;vertical-align:middle;background:${c};color:#fff;font-family:'Encode Sans Semi Condensed',sans-serif;font-weight:700;font-size:11px;letter-spacing:.3px;padding:1px 5px;border-radius:3px;line-height:1.4;flex-shrink:0`
+        : `display:inline-block;vertical-align:middle;margin-left:5px;background:${c};color:#fff;font-family:'Encode Sans Semi Condensed',sans-serif;font-weight:700;font-size:14px;letter-spacing:.5px;padding:3px 8px;border-radius:4px;line-height:1.4;flex-shrink:0`;
       return `<span style="${s}">${escapeHtml(stn_code)}</span>`;
     }).join('');
   }
@@ -84,8 +84,8 @@ function mrtPills(name, small = false) {
     const lrtLine = lrtMap[core];
     if (lrtLine) {
       const s = small
-        ? `display:inline-block;vertical-align:middle;background:${lrtLine.color};color:#fff;font-family:'LTAIdentity',sans-serif;font-weight:700;font-size:11px;letter-spacing:.3px;padding:1px 5px;border-radius:3px;line-height:1.4;flex-shrink:0`
-        : `display:inline-block;vertical-align:middle;margin-left:5px;background:${lrtLine.color};color:#fff;font-family:'LTAIdentity',sans-serif;font-weight:700;font-size:14px;letter-spacing:.5px;padding:3px 8px;border-radius:4px;line-height:1.4;flex-shrink:0`;
+        ? `display:inline-block;vertical-align:middle;background:${lrtLine.color};color:#fff;font-family:'Encode Sans Semi Condensed',sans-serif;font-weight:700;font-size:11px;letter-spacing:.3px;padding:1px 5px;border-radius:3px;line-height:1.4;flex-shrink:0`
+        : `display:inline-block;vertical-align:middle;margin-left:5px;background:${lrtLine.color};color:#fff;font-family:'Encode Sans Semi Condensed',sans-serif;font-weight:700;font-size:14px;letter-spacing:.5px;padding:3px 8px;border-radius:4px;line-height:1.4;flex-shrink:0`;
       return `<span style="${s}">${lrtLine.abbr}</span>`;
     }
   }
@@ -95,8 +95,8 @@ function mrtPills(name, small = false) {
   return MRT_LOOKUP[fuzzyKey].map(({ stn_code, mrt_line }) => {
     const c = mrtLineColor(mrt_line);
     const s = small
-      ? `display:inline-block;vertical-align:middle;background:${c};color:#fff;font-family:'LTAIdentity',sans-serif;font-weight:700;font-size:11px;letter-spacing:.3px;padding:1px 5px;border-radius:3px;line-height:1.4;flex-shrink:0`
-      : `display:inline-block;vertical-align:middle;margin-left:5px;background:${c};color:#fff;font-family:'LTAIdentity',sans-serif;font-weight:700;font-size:14px;letter-spacing:.5px;padding:3px 8px;border-radius:4px;line-height:1.4;flex-shrink:0`;
+      ? `display:inline-block;vertical-align:middle;background:${c};color:#fff;font-family:'Encode Sans Semi Condensed',sans-serif;font-weight:700;font-size:11px;letter-spacing:.3px;padding:1px 5px;border-radius:3px;line-height:1.4;flex-shrink:0`
+      : `display:inline-block;vertical-align:middle;margin-left:5px;background:${c};color:#fff;font-family:'Encode Sans Semi Condensed',sans-serif;font-weight:700;font-size:14px;letter-spacing:.5px;padding:3px 8px;border-radius:4px;line-height:1.4;flex-shrink:0`;
     return `<span style="${s}">${escapeHtml(stn_code)}</span>`;
   }).join('');
 }

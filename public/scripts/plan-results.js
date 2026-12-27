@@ -26,7 +26,7 @@ async function renderPlanResults(itineraries) {
   const isSaved = !!(window._favs && window._favs[planFavKey]);
   let html = `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px">
     <div class="results-label" style="flex-shrink:0">${itineraries.length} Route${itineraries.length>1?'s':''} Found</div>
-    <button onclick="addPlanFav()" id="plan-fav-btn" style="background:none;border:1.5px solid var(--card-border);border-radius:20px;padding:4px 12px;font-size:12px;cursor:pointer;color:${isSaved?'var(--yellow)':'var(--muted)'};font-family:'LTAIdentity',sans-serif;font-weight:700;letter-spacing:.5px;transition:all .2s;white-space:nowrap;flex-shrink:0">
+    <button onclick="addPlanFav()" id="plan-fav-btn" style="background:none;border:1.5px solid var(--card-border);border-radius:20px;padding:4px 12px;font-size:12px;cursor:pointer;color:${isSaved?'var(--yellow)':'var(--muted)'};font-family:'Encode Sans Semi Condensed',sans-serif;font-weight:700;letter-spacing:.5px;transition:all .2s;white-space:nowrap;flex-shrink:0">
       ${isSaved ? '<i class="fa-solid fa-star"></i> Saved' : '<i class="fa-regular fa-star"></i> Save Route'}
     </button>
   </div>`;
@@ -178,7 +178,7 @@ async function renderPlanResults(itineraries) {
             const unit = m <= 0 ? '' : 'min';
             const col = loadColor[nb.Load] || 'var(--muted)';
             return `<div style="display:flex;align-items:center;gap:4px;min-width:40px">
-              <div style="font-family:'LTAIdentity',sans-serif;font-weight:700;font-size:13px;line-height:1;color:var(--muted)">${label}<span style="font-size:10px;font-weight:500;margin-left:1px">${unit}</span></div>
+              <div style="font-family:'Encode Sans Semi Condensed',sans-serif;font-weight:700;font-size:13px;line-height:1;color:var(--muted)">${label}<span style="font-size:10px;font-weight:500;margin-left:1px">${unit}</span></div>
               ${busTypeIcon(nb.Type, true, col)}
             </div>`;
           }

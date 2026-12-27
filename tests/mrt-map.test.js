@@ -30,8 +30,9 @@ test('every position is in Singapore', () => {
   for (const [name, [lat, lng]] of Object.entries(positions)) assert.ok(lat > 1.24 && lat < 1.47 && lng > 103.6 && lng < 104.05, name);
 });
 
-test('nothing of LTA is copied into the site: no system map, no posters', () => {
+test('nothing of LTA is copied into the site: no system map, no posters, no font', () => {
   assert.ok(!fs.existsSync(path.join(PUBLIC, 'assets/mrt-map.png')));
   assert.ok(!fs.existsSync(path.join(PUBLIC, 'scripts/pdf')));
+  assert.ok(!fs.existsSync(path.join(PUBLIC, 'assets/LTAIdentity.ttf')));
   assert.doesNotMatch(fs.readFileSync(path.join(PUBLIC, 'scripts/news.js'), 'utf8'), /endpoint=Poster/);
 });

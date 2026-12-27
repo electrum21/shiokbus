@@ -156,7 +156,7 @@ A guide inside the app with steps for every feature and buttons that open the re
 | Layer | Technology |
 | :--- | :--- |
 | Frontend | Vanilla HTML / CSS / JavaScript |
-| Fonts | LTAIdentity (numbers and headings), Barlow (Google Fonts) |
+| Fonts | Encode Sans Semi Condensed (numbers and headings, `public/assets/fonts/`), Barlow (Google Fonts) |
 | Maps | Leaflet.js + OneMap tiles + OSRM road geometry |
 | Backend Proxy | Cloudflare Workers |
 | Static Data Storage | Cloudflare R2 |
@@ -554,6 +554,6 @@ ShiokBus is not an official app of, or endorsed by, LTA, any bus operator, NTU o
 - [OSRM](http://project-osrm.org) for road-snapped routing geometry
 - [OneMap](https://www.onemap.gov.sg) for map tiles and journey planning
 - [Barlow](https://fonts.google.com/specimen/Barlow) font by Jeremy Tribby
-- [LTAIdentity](https://github.com/jglim/IdentityFont) font by JinGen Lim
+- [Encode Sans](https://fonts.google.com/specimen/Encode+Sans+Semi+Condensed) font by Impallari Type (SIL Open Font License 1.1)
 
 *Built with ❤ for Singapore commuters who are tired of sitting in the sun.*

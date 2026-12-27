@@ -831,7 +831,7 @@ function _privateTimeCell(diff, hhmm) {
   const arriving = diff <= 1;
   return `<div class="rs-time-cell">
     <span class="rs-time-main${arriving ? ' arriving' : ''}">${label}</span>
-    <div class="rs-time-meta"><span style="font-size:9px;color:var(--muted);font-family:'LTAIdentity',sans-serif;white-space:nowrap">${hhmm} Scheduled</span></div>
+    <div class="rs-time-meta"><span style="font-size:9px;color:var(--muted);font-family:'Encode Sans Semi Condensed',sans-serif;white-space:nowrap">${hhmm} Scheduled</span></div>
   </div>`;
 }
 
