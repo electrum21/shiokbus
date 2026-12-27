@@ -69,3 +69,15 @@ test('two lines in one corridor are drawn side by side', () => {
   assert.ok(xy(['NS25', 'NS26']).every(p => Number.isFinite(p.x) && Number.isFinite(p.y)));
   assert.deepEqual(JSON.parse(app.run(`JSON.stringify(mrtShift([{ x: 0, y: 0, side: 1 }, { x: 10, y: 0, side: 1 }], 2))`)), [{ x: 0, y: -2 }, { x: 10, y: -2 }], 'left of the way east is up');
 });
+
+test('no line makes a sharp corner', () => {
+  const app = loadApp(), file = fs.readFileSync(path.join(PUBLIC, 'assets/mrt-lines.json'), 'utf8');
+  for (const leg of Object.keys(JSON.parse(file).tracks)) {
+    const points = JSON.parse(app.run(`JSON.stringify(mrtLinePoints(${JSON.stringify(leg.split('-'))}, { '${leg.split('-')[0]}': [0, 0], '${leg.split('-')[1]}': [0, 0] }, ${file}))`));
+    const way = i => Math.atan2(points[i + 1][0] - points[i][0], points[i + 1][1] - points[i][1]) * 180 / Math.PI;
+    for (let i = 1; i < points.length - 1; i++) {
+      const turn = Math.abs((way(i) - way(i - 1) + 540) % 360 - 180);
+      assert.ok(turn < 60, `${leg} turns ${Math.round(turn)} degrees at ${points[i]}`);
+    }
+  }
+});
