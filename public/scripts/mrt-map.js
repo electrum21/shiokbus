@@ -4,12 +4,14 @@
 // stations come from mrt-stations.json (MRT_CODE_LOOKUP), their positions from assets/mrt-positions.json: the middle of
 // the exits in LTA's open data on data.gov.sg, moved onto the track. A station without a position there is left out.
 // assets/mrt-lines.json has the track between two stations ("NS1-NS2"), from URA's Master Plan 2025 rail lines. Where it
-// has none, as for a new station, the line is straight.
+// has none, as for a new station, the line is straight. Where two lines share a corridor, `sides` there says how far each
+// point moves aside, so that both colours show.
 const MRT_POSITIONS_FILE = assetUrl('mrt-positions.json');
 const MRT_LINES_FILE = assetUrl('mrt-lines.json');
+const MRT_LINE_PX = 4;
 const MRT_TAP_PX = 24;        // a tap this close to a station counts as a tap on it
 const MRT_NAMES_ZOOM = 13;    // names are shown from here on; further out they would cover each other
-let _mrtOpen = false, _mrtMap = null, _mrtPositions = null, _mrtTracks = {};
+let _mrtOpen = false, _mrtMap = null, _mrtPositions = null, _mrtTracks = null;
 
 // The lines to draw, as lists of station codes. `codes` are all station codes there are.
 function mrtLines(codes) {
@@ -23,12 +25,26 @@ function mrtLines(codes) {
   return lines.map(l => l.filter(c => have.has(c))).filter(l => new Set(l).size > 1);
 }
 
-// The points of a line through these stations. `at`: their positions, `tracks`: the shapes in mrt-lines.json
-function mrtLinePoints(line, at, tracks) {
+// The points of a line through these stations, each [lat, lng, side]: -1 to 1, right to left of the way it runs, or 0 on
+// the track. `at`: the positions of the stations, `tracks` and `sides`: from mrt-lines.json
+function mrtLinePoints(line, at, { tracks = {}, sides = {} } = {}) {
   const stops = line.filter(c => at[c]);
   return stops.slice(1).flatMap((c, i) => {
-    const track = tracks[`${stops[i]}-${c}`];
-    return track ? campusDecodePolyline(track) : [at[stops[i]], at[c]];
+    const leg = `${stops[i]}-${c}`, side = sides[leg];
+    if (!tracks[leg]) return [[...at[stops[i]], 0], [...at[c], 0]];
+    return campusDecodePolyline(tracks[leg]).map(([lat, lng], k) => [lat, lng, side ? (side.charCodeAt(k) - 109) / 4 : 0]); // 'm' is 0, 'i' -1, 'q' 1
+  });
+}
+
+// Moves points aside by `px` pixels on the screen. `points`: { x, y, side }, with y going down
+function mrtShift(points, px) {
+  return points.map((p, i) => {
+    if (!p.side) return p;
+    let a = i, b = i;
+    while (a > 0 && points[a].x === p.x && points[a].y === p.y) a--;                 // past the same point of the next leg
+    while (b < points.length - 1 && points[b].x === p.x && points[b].y === p.y) b++;
+    const dx = points[b].x - points[a].x, dy = points[b].y - points[a].y, d = Math.hypot(dx, dy) || 1;
+    return { x: p.x + dy / d * px * p.side, y: p.y - dx / d * px * p.side };
   });
 }
 
@@ -45,7 +61,7 @@ async function drawMrtMap() {
   try {
     if (!Object.keys(MRT_LOOKUP).length) await loadMrtData();
     if (!_mrtPositions) {
-      const [res, tracks] = await Promise.all([fetch(MRT_POSITIONS_FILE), fetch(MRT_LINES_FILE).then(r => r.ok ? r.json() : {}).catch(() => ({}))]);
+      const [res, tracks] = await Promise.all([fetch(MRT_POSITIONS_FILE), fetch(MRT_LINES_FILE).then(r => r.ok ? r.json() : undefined).catch(() => undefined)]);
       if (!res.ok) throw new Error('positions ' + res.status);
       _mrtTracks = tracks;
       _mrtPositions = await res.json();
@@ -64,9 +80,19 @@ async function drawMrtMap() {
   addMapCredits(map, ONEMAP_CREDIT);
   // The one style without train lines of its own; design.css turns it dark for the dark theme
   L.tileLayer('https://www.onemap.gov.sg/maps/tiles/GreyLite/{z}/{x}/{y}.png', { minNativeZoom: 11, maxZoom: 19, opacity: .5, className: 'mrt-tiles' }).addTo(map);
+  const drawn = [];
   for (const line of mrtLines(Object.keys(MRT_CODE_LOOKUP))) {
     const own = Object.values(MRT_LOOKUP).flat().find(e => e.stn_code === line[1]); // line[0] can be on another line
-    L.polyline(mrtLinePoints(line, at, _mrtTracks), { color: mrtLineColor(own.mrt_line), weight: 4, opacity: 1, interactive: false }).addTo(map);
+    const points = mrtLinePoints(line, at, _mrtTracks);
+    drawn.push({ points, line: L.polyline(points.map(([lat, lng]) => [lat, lng]), { color: mrtLineColor(own.mrt_line), weight: MRT_LINE_PX, opacity: 1, interactive: false }).addTo(map) });
+  }
+  // Lines side by side stay next to each other at every zoom
+  function placeLines() {
+    for (const { points, line } of drawn) {
+      if (!points.some(p => p[2])) continue;
+      const onScreen = points.map(([lat, lng, side]) => { const { x, y } = map.project([lat, lng]); return { x, y, side }; });
+      line.setLatLngs(mrtShift(onScreen, MRT_LINE_PX / 2).map(p => map.unproject([p.x, p.y])));
+    }
   }
   for (const s of stations) {
     const label = `${s.name}, ${s.codes.join(', ')}`;
@@ -87,9 +113,10 @@ async function drawMrtMap() {
     box.classList.toggle('names', map.getZoom() >= MRT_NAMES_ZOOM);
     box.classList.toggle('overview', map.getZoom() < 12);
   };
-  map.on('zoomend', names);
+  map.on('zoomend', () => { names(); placeLines(); });
   map.fitBounds(stations.map(s => s.at), { padding: [8, 8] });
   names();
+  placeLines();
 }
 
 // ── SHARED MRT NAME NORMALISATION ──

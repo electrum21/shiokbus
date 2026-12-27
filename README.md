@@ -122,7 +122,7 @@ For night rides or when the sun is below 3° altitude the app returns "any seat 
 - Stops near an MRT or LRT station carry its line and number
 
 ### MRT map
-All MRT and LRT stations and lines, drawn on OneMap. Pinch or scroll to zoom, and tap a station to see its bus stops. A link opens LTA's official map. Station positions are in `public/assets/mrt-positions.json`: the middle of the exits in [LTA MRT Station Exit](https://data.gov.sg/datasets/d_b39d3a0871985372d7e1637193335da5/view) (Singapore Open Data Licence), so a new station needs a line there. Lines follow the real tracks, from URA's Master Plan 2025 rail line layer on data.gov.sg (`assets/mrt-lines.json`). A new station without a track there is joined by a straight line.
+All MRT and LRT stations and lines, drawn on OneMap. Pinch or scroll to zoom, and tap a station to see its bus stops. A link opens LTA's official map. Station positions are in `public/assets/mrt-positions.json`: the middle of the exits in [LTA MRT Station Exit](https://data.gov.sg/datasets/d_b39d3a0871985372d7e1637193335da5/view) (Singapore Open Data Licence), so a new station needs a line there. Lines follow the real tracks, from URA's Master Plan 2025 rail line layer on data.gov.sg (`assets/mrt-lines.json`). A new station without a track there is joined by a straight line. Where two lines share a corridor, they are drawn side by side.
 
 ### Journey planner
 - Point-to-point routing via OneMap API with multiple itinerary options

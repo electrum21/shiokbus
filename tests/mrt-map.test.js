@@ -38,13 +38,15 @@ test('nothing of LTA is copied into the site: no system map, no posters, no font
 });
 
 test('lines follow the tracks from station to station, and are straight where no track is known', () => {
-  const app = loadApp(), tracks = JSON.parse(fs.readFileSync(path.join(PUBLIC, 'assets/mrt-lines.json'), 'utf8'));
+  const app = loadApp(), file = JSON.parse(fs.readFileSync(path.join(PUBLIC, 'assets/mrt-lines.json'), 'utf8')), { tracks, sides } = file;
   const points = (line, at, t) => JSON.parse(app.run(`JSON.stringify(mrtLinePoints(${JSON.stringify(line)}, ${JSON.stringify(at)}, ${JSON.stringify(t)}))`));
-  assert.deepEqual(points(['A1', 'A2', 'A3'], { A1: [1, 2], A3: [3, 4] }, {}), [[1, 2], [3, 4]]);
+  assert.deepEqual(points(['A1', 'A2', 'A3'], { A1: [1, 2], A3: [3, 4] }, {}), [[1, 2, 0], [3, 4, 0]]);
   assert.ok(Object.keys(tracks).length > 200);
   let points_ = 0;
   for (const leg of Object.keys(tracks)) {
-    const track = points(leg.split('-'), { [leg.split('-')[0]]: [0, 0], [leg.split('-')[1]]: [0, 0] }, tracks);
+    const track = points(leg.split('-'), { [leg.split('-')[0]]: [0, 0], [leg.split('-')[1]]: [0, 0] }, file);
+    if (sides[leg]) assert.equal(sides[leg].length, track.length, leg);
+    track.forEach(p => assert.ok(Math.abs(p[2]) <= 1, leg));
     points_ += track.length;
     track.forEach(([lat, lng]) => assert.ok(lat > 1.24 && lat < 1.47 && lng > 103.6 && lng < 104.05, leg));
   }
@@ -52,6 +54,18 @@ test('lines follow the tracks from station to station, and are straight where no
   // Each track starts where the one before it ended
   for (const [a, b, c] of [['NS1', 'NS2', 'NS3'], ['CC2', 'CC3', 'CC4'], ['DT15', 'DT16', 'DT17'], ['SW7', 'SW8', 'STC']]) {
     const at = { [a]: [0, 0], [b]: [0, 0], [c]: [0, 0] };
-    assert.deepEqual(points([a, b], at, tracks).at(-1), points([b, c], at, tracks)[0], b);
+    assert.deepEqual(points([a, b], at, file).at(-1).slice(0, 2), points([b, c], at, file)[0].slice(0, 2), b);
   }
+});
+
+test('two lines in one corridor are drawn side by side', () => {
+  const app = loadApp(), file = fs.readFileSync(path.join(PUBLIC, 'assets/mrt-lines.json'), 'utf8');
+  const at = { NS25: [0, 0], NS26: [0, 0], EW13: [0, 0], EW14: [0, 0] };
+  const xy = line => JSON.parse(app.run(`JSON.stringify(mrtShift(mrtLinePoints(${JSON.stringify(line)}, ${JSON.stringify(at)}, ${file}).map(([lat, lng, side]) => ({ x: lng * 1e4, y: -lat * 1e4, side })), 1))`));
+  // City Hall to Raffles Place: halfway, the red and the green line are apart, on different sides of the tracks
+  const sides = line => JSON.parse(app.run(`JSON.stringify(mrtLinePoints(${JSON.stringify(line)}, ${JSON.stringify(at)}, ${file}).map(p => p[2]))`));
+  const mid = l => l[Math.floor(l.length / 2)];
+  assert.equal(mid(sides(['NS25', 'NS26'])) * mid(sides(['EW13', 'EW14'])), -1, 'both run south there');
+  assert.ok(xy(['NS25', 'NS26']).every(p => Number.isFinite(p.x) && Number.isFinite(p.y)));
+  assert.deepEqual(JSON.parse(app.run(`JSON.stringify(mrtShift([{ x: 0, y: 0, side: 1 }, { x: 10, y: 0, side: 1 }], 2))`)), [{ x: 0, y: -2 }, { x: 10, y: -2 }], 'left of the way east is up');
 });
