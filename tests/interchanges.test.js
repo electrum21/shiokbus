@@ -21,12 +21,22 @@ test('stops beside an interchange, ferry terminals and Johor Bahru are left out'
 test('each interchange shows the station it is at', () => {
   const app = loadApp();
   app.run(`MRT_LOOKUP = { woodlands: [{ stn_code: 'NS9', mrt_line: 'North South Line' }, { stn_code: 'TE2', mrt_line: 'Thomson-East Coast Line' }], compassvale: [{ stn_code: 'SE1', mrt_line: 'Sengkang LRT' }] }`);
-  const codes = name => [...app.run(`stationBadge(${JSON.stringify(name)})`).matchAll(/>(\w+)<\/b>/g)].map(m => m[1]);
+  const html = name => app.run(`interchangeButton({ code: '1', stop: ${JSON.stringify(name)}, name: 'X' })`);
+  const codes = name => html(name).match(/aria-label="X(?:, )?([^"]*)"/)[1].split(', ').filter(Boolean);
+  assert.equal(html('Woodlands Int').match(/<i style/g).length, 2);
   assert.deepEqual(codes('Woodlands Int'), ['NS9', 'TE2']);
   assert.deepEqual(codes('Woodlands Temp Int'), ['NS9', 'TE2'], 'the temporary one is at the same station');
   assert.deepEqual(codes('Compassvale Int'), [], 'not beside the LRT station of that name');
   assert.equal(app.run(`mrtPills('Compassvale Int')`), '');
   assert.match(app.run(`mrtPills('Compassvale Stn Exit A')`), /SE1/);
   assert.match(app.run(`mrtPills('Woodlands Temp Int')`), /NS9.*TE2/);
-  assert.match(app.run(`stationBadge('Tengah Int')`), /fa-bus/);
+  assert.doesNotMatch(html('Tengah Int'), /int-dots/);
+});
+
+test('interchanges are grouped by area', () => {
+  const app = loadApp();
+  const area = { North: ['54009', '55509', '58009', '59009', '46009', '47009'], 'North-East': ['63009', '64009', '65009', '66009', '67759', '68009', '69009'],
+    East: ['75009', '77009', '82009', '84009', '94009', '99009'], West: ['17009', '22009', '25009', '28009', '29009', '41009', '43009', '44989', '45009'],
+    Central: ['01109', '02099', '03239', '10009', '11009', '14009', '16009', '52009', '53009', '80009', '80289'] };
+  for (const [name, codes] of Object.entries(area)) codes.forEach(c => assert.equal(app.run(`stopArea('${c}')`), name, c));
 });

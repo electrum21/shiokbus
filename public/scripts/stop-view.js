@@ -120,17 +120,30 @@ function busInterchanges(stops) {
   return { interchanges: list.Int, terminals: list.Ter };
 }
 
-// The codes of the MRT or LRT station at an interchange, in the colours of their lines, or a bus where there is none
-function stationBadge(stop) {
+// The first two digits of a stop's code say where it is, so a new interchange finds its own place
+const AREAS = ['North', 'North-East', 'East', 'West', 'Central'];
+function stopArea(code) {
+  const d = +code.slice(0, 2);
+  if (d >= 70 && d !== 80) return 'East';
+  if (d >= 60 && d < 70) return 'North-East';
+  if ((d >= 46 && d < 50) || (d >= 54 && d < 60)) return 'North';
+  if (d >= 17 && d < 46) return 'West';
+  return 'Central'; // 80 is Geylang and Kallang
+}
+
+// A button with a dot in the colour of each MRT or LRT line at the interchange
+function interchangeButton({ code, stop, name }) {
   const lines = MRT_LOOKUP[normalizeMrtStopName(stop || '')] || [];
-  return `<span class="int-badge">${lines.map(l => `<b style="background:${mrtLineColor(l.mrt_line)}">${escapeHtml(l.stn_code)}</b>`).join('')
-    || '<i class="fa-solid fa-bus" aria-hidden="true"></i>'}</span>`;
+  const dots = lines.map(l => { const c = mrtLineColor(l.mrt_line); return `<i style="background:${c === '#4A4A4A' ? 'var(--lrt)' : c}"></i>`; }).join('');
+  const label = [name, ...lines.map(l => l.stn_code)].join(', ');
+  return `<button class="int-card" onclick="quickLoad('${code}')" aria-label="${escapeHtml(label)}">${dots ? `<span class="int-dots">${dots}</span>` : ''}<span class="int-name">${escapeHtml(name)}</span></button>`;
 }
 
 function renderInterchanges() {
   if (!ALL_STOPS) return;
   const { interchanges, terminals } = busInterchanges(ALL_STOPS);
-  const html = list => list.map(s => `<button class="int-card" onclick="quickLoad('${s.code}')">${stationBadge(s.stop)}<span class="int-name">${escapeHtml(s.name)}</span></button>`).join('');
+  const html = list => AREAS.map(area => [area, list.filter(s => stopArea(s.code) === area)]).filter(([, here]) => here.length)
+    .map(([area, here]) => `<h3>${area}</h3><div class="int-group">${here.map(interchangeButton).join('')}</div>`).join('');
   document.getElementById('interchange-list').innerHTML = html(interchanges);
   document.getElementById('terminal-list').innerHTML = html(terminals);
 }
