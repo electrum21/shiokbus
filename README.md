@@ -219,7 +219,7 @@ Browser (index.html served from Firebase Hosting)
 ### Cloudflare Worker security
 - **CORS origin check** — only `shiokbus.web.app` and `shiokbus.firebaseapp.com` are allowed; preflight OPTIONS requests are validated before any other processing
 - **LTA API key** — stored only in Worker environment variables, never exposed to the browser
-- **Rate limiting** — 120 requests per minute per IP, counted in Workers KV (`RATE_LIMIT_KV`); a batch arrivals request counts as 1 per 5 stops
+- **Rate limiting** — 1000 requests per minute per IP, as many people can share one (campus Wi-Fi, phone networks), and 60 for trip planning, counted by Cloudflare's rate limiting; a batch arrivals request counts as 1 per 5 stops
 - **Input validation** — service numbers, stop codes and NTU stop/route pairs are validated before anything is forwarded upstream
 - **Static file allowlist** — `endpoint=static` only serves named data files, so sync state in R2 is not readable
 
@@ -505,7 +505,7 @@ Needs Node 22 or later and nothing to install. The tests cover public holidays, 
 | Binding | Type | Description |
 | :--- | :--- | :--- |
 | `BUS_BUCKET` | R2 Bucket | Stores static bus data JSON files and sync state |
-| `RATE_LIMIT_KV` | KV Namespace | Per-IP request counters for rate limiting |
+| `VISITOR_LIMIT`, `PLANNER_LIMIT` | Rate limiting | Requests per IP, for everything and for trip planning |
 | `AI` | Workers AI | Reads LTA's posters for bus news |
 
 ### Cron triggers
