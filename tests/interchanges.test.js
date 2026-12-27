@@ -31,9 +31,9 @@ test('each interchange and terminal shows the stations it is at, everywhere in t
       app.run(`TRAIN_ALERTS = [{ Line: 'EWL', Stations: '${s.toUpperCase()}' }]`);
       assert.equal(app.run(`alertsForStopName(${JSON.stringify(name)}).length`), 1, `${name} in train alerts`);
     }
-    const button = app.run(`interchangeButton({ code: '1', stop: ${JSON.stringify(name)}, name: 'X' })`);
+    const button = app.run(`interchangeButton({ code: '1', stop: ${JSON.stringify(name)}, name: 'X', kind: 'Ter' })`);
     assert.equal(button.match(/<i style/g).length, stations.length);
-    assert.ok(button.includes(`aria-label="X, ${stations.join(', ')}"`));
+    assert.ok(button.includes(`aria-label="X Terminal, ${stations.join(', ')}"`));
   }
   assert.deepEqual([at('Tuas Ter'), at('Compassvale Int'), at('Compassvale Stn Exit A'), at('Bedok Int')], [['tuas link'], ['sengkang'], ['compassvale'], ['bedok']]);
   ['Bt Merah Int', 'Tampines Nth Int', 'Tengah Int', 'Kent Ridge Ter', 'Kampong Bahru Ter', 'Upp East Coast Ter', 'Beach Stn Ter', 'Changi Village Ter']
@@ -47,4 +47,11 @@ test('interchanges are grouped by area', () => {
     East: ['75009', '77009', '82009', '84009', '94009', '99009'], West: ['17009', '22009', '25009', '28009', '29009', '41009', '43009', '44989', '45009'],
     Central: ['01109', '02099', '03239', '10009', '11009', '14009', '16009', '52009', '53009', '80009', '80289'] };
   for (const [name, codes] of Object.entries(area)) codes.forEach(c => assert.equal(app.run(`stopArea('${c}')`), name, c));
+});
+
+test('interchanges and terminals are one list, each with its kind', () => {
+  const app = loadApp();
+  const html = app.run(`var box = {}; document.getElementById = () => box; ALL_STOPS = ${JSON.stringify([stop('25009', 'Tuas Ter'), stop('22009', 'Boon Lay Int'), stop('44989', 'Gali Batu Ter')])}; renderInterchanges(); box.innerHTML`);
+  const west = html.split('<h3>West</h3>')[1].split('<h3>')[0];
+  assert.deepEqual([...west.matchAll(/int-name">(.+?)<\/span>/g)].map(m => m[1].replace(/<.?small>/g, '')), ['Boon Lay Int', 'Gali Batu Ter', 'Tuas Ter']);
 });

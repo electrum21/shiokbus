@@ -133,20 +133,19 @@ function stopArea(code) {
 }
 
 // A button with a dot in the colour of each MRT or LRT line at the interchange
-function interchangeButton({ code, stop, name }) {
+function interchangeButton({ code, stop, name, kind }) {
   const lines = stationsAt(stop);
   const dots = lines.map(l => { const c = mrtLineColor(l.mrt_line); return `<i style="background:${c === '#4A4A4A' ? 'var(--lrt)' : c}"></i>`; }).join('');
-  const label = [name, ...lines.map(l => l.stn_code)].join(', ');
-  return `<button class="int-card" onclick="quickLoad('${code}')" aria-label="${escapeHtml(label)}">${dots ? `<span class="int-dots">${dots}</span>` : ''}<span class="int-name">${escapeHtml(name)}</span></button>`;
+  const label = [`${name} ${kind === 'Int' ? 'Interchange' : 'Terminal'}`, ...lines.map(l => l.stn_code)].join(', ');
+  return `<button class="int-card" onclick="quickLoad('${code}')" aria-label="${escapeHtml(label)}">${dots ? `<span class="int-dots">${dots}</span>` : ''}<span class="int-name">${escapeHtml(name)} <small>${kind}</small></span></button>`;
 }
 
 function renderInterchanges() {
   if (!ALL_STOPS) return;
   const { interchanges, terminals } = busInterchanges(ALL_STOPS);
-  const html = list => AREAS.map(area => [area, list.filter(s => stopArea(s.code) === area)]).filter(([, here]) => here.length)
-    .map(([area, here]) => `<h3>${area}</h3><div class="int-group">${here.map(interchangeButton).join('')}</div>`).join('');
-  document.getElementById('interchange-list').innerHTML = html(interchanges);
-  document.getElementById('terminal-list').innerHTML = html(terminals);
+  const all = [...interchanges.map(s => ({ ...s, kind: 'Int' })), ...terminals.map(s => ({ ...s, kind: 'Ter' }))].sort((a, b) => a.name.localeCompare(b.name));
+  document.getElementById('interchange-list').innerHTML = AREAS.map(area =>
+    `<h3>${area}</h3><div class="int-group">${all.filter(s => stopArea(s.code) === area).map(interchangeButton).join('')}</div>`).join('');
 }
 
 // ── BUS CARD ──
