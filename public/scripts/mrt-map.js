@@ -80,7 +80,7 @@ async function drawMrtMap() {
 }
 
 // ── SHARED MRT NAME NORMALISATION ──
-// Single source of truth — used by mrtPills, alertsForStopName, mrtPillsForName, _mrtNormalizeKey
+// Single source of truth — used by stationKeys (mrt-names.js) and _mrtNormalizeKey
 function _expandMrtAbbreviations(core) {
   return core
     .replace(/\blor\b/g, 'lorong')
@@ -121,9 +121,7 @@ function _expandMrtAbbreviations(core) {
 function normalizeMrtStopName(name, stripSuffixes = true) {
   let core = name;
   if (stripSuffixes) {
-    if (/\bCompassvale Int\b/i.test(name)) return 'compassvale int'; // not beside Compassvale LRT station
     core = core
-      .replace(/\s+Temp Int\b/i, ' Int') // Woodlands Temporary Interchange is at Woodlands station too
       .replace(/^(Bef|Aft|Opp|Fr)\s+/i, '')
       .replace(/^(Lot|Blk)\s+[\w]+\s*\/\s*/i, '')
       .replace(/\/.*$/i, '')
@@ -150,7 +148,7 @@ function _mrtStationTap(name) {
 
   // Try to find bus stops whose description normalizes to this MRT station key
   if (ALL_STOPS) {
-    const matches = ALL_STOPS.filter(s => normalizeMrtStopName(s.Description) === key);
+    const matches = ALL_STOPS.filter(s => stationKeys(s.Description).includes(key));
 
     if (matches.length > 0) {
       unifiedMatches = matches;

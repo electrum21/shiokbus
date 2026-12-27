@@ -62,8 +62,7 @@ function getVisibleMrtLines() {
 function alertsForStopName(name) {
   if (!TRAIN_ALERTS.length || !name) return [];
   if (!Object.keys(MRT_LOOKUP).length) return [];
-  const core = normalizeMrtStopName(name);
-  const matches = MRT_LOOKUP[core] || MRT_LOOKUP[Object.keys(MRT_LOOKUP).find(k => k.length >= 5 && core === k)] || [];
+  const matches = stationsAt(name);
   if (!matches.length) return [];
   const stnCodes = matches.map(m => m.stn_code.toUpperCase());
   return TRAIN_ALERTS.filter(a => {
@@ -75,9 +74,8 @@ function alertsForStopName(name) {
 
 function mrtPillsForName(name) {
   if (!name || !Object.keys(MRT_LOOKUP).length) return [];
-  if (!/\b(Stn|Lrt|Int)\b/i.test(name)) return [];
-  const core = normalizeMrtStopName(name);
-  const matches = MRT_LOOKUP[core] || MRT_LOOKUP[Object.keys(MRT_LOOKUP).find(k => k.length >= 5 && core === k)] || [];
+  if (!STATIONS_BY_STOP[name] && !/\b(Stn|Lrt|Int)\b/i.test(name)) return [];
+  const matches = stationsAt(name);
   return [...new Set(matches.map(({ stn_code }) => mrtLineName(stn_code)?.abbr).filter(Boolean))];
 }
 

@@ -1,6 +1,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { loadApp } = require('./load-app');
+const fs = require('node:fs');
+const path = require('node:path');
+const { loadApp, PUBLIC } = require('./load-app');
 
 const stop = (BusStopCode, Description) => ({ BusStopCode, Description });
 const list = stops => JSON.parse(JSON.stringify(loadApp().run(`busInterchanges(${JSON.stringify(stops)})`)));
@@ -18,19 +20,25 @@ test('stops beside an interchange, ferry terminals and Johor Bahru are left out'
   assert.deepEqual([interchanges, terminals.map(s => s.code)], [[], ['02099']]);
 });
 
-test('each interchange shows the station it is at', () => {
-  const app = loadApp();
-  app.run(`MRT_LOOKUP = { woodlands: [{ stn_code: 'NS9', mrt_line: 'North South Line' }, { stn_code: 'TE2', mrt_line: 'Thomson-East Coast Line' }], compassvale: [{ stn_code: 'SE1', mrt_line: 'Sengkang LRT' }] }`);
-  const html = name => app.run(`interchangeButton({ code: '1', stop: ${JSON.stringify(name)}, name: 'X' })`);
-  const codes = name => html(name).match(/aria-label="X(?:, )?([^"]*)"/)[1].split(', ').filter(Boolean);
-  assert.equal(html('Woodlands Int').match(/<i style/g).length, 2);
-  assert.deepEqual(codes('Woodlands Int'), ['NS9', 'TE2']);
-  assert.deepEqual(codes('Woodlands Temp Int'), ['NS9', 'TE2'], 'the temporary one is at the same station');
-  assert.deepEqual(codes('Compassvale Int'), [], 'not beside the LRT station of that name');
-  assert.equal(app.run(`mrtPills('Compassvale Int')`), '');
-  assert.match(app.run(`mrtPills('Compassvale Stn Exit A')`), /SE1/);
-  assert.match(app.run(`mrtPills('Woodlands Temp Int')`), /NS9.*TE2/);
-  assert.doesNotMatch(html('Tengah Int'), /int-dots/);
+test('each interchange and terminal shows the stations it is at, everywhere in the app', () => {
+  const app = loadApp(), keys = Object.keys(JSON.parse(fs.readFileSync(path.join(PUBLIC, 'assets/mrt-positions.json'), 'utf8')));
+  app.run(`MRT_LOOKUP = ${JSON.stringify(Object.fromEntries(keys.map(k => [k, [{ stn_code: k, mrt_line: 'x' }]])))}`);
+  const at = name => JSON.parse(app.run(`JSON.stringify(stationsAt(${JSON.stringify(name)}).map(s => s.stn_code))`));
+  for (const [name, stations] of Object.entries(JSON.parse(app.run('JSON.stringify(STATIONS_BY_STOP)')))) {
+    assert.deepEqual(at(name), stations, `${name}: a station that exists`);
+    for (const s of stations) {
+      assert.ok(app.run(`mrtPills(${JSON.stringify(name)})`).includes(`>${s}<`), `${name} on stop and route pages`);
+      app.run(`TRAIN_ALERTS = [{ Line: 'EWL', Stations: '${s.toUpperCase()}' }]`);
+      assert.equal(app.run(`alertsForStopName(${JSON.stringify(name)}).length`), 1, `${name} in train alerts`);
+    }
+    const button = app.run(`interchangeButton({ code: '1', stop: ${JSON.stringify(name)}, name: 'X' })`);
+    assert.equal(button.match(/<i style/g).length, stations.length);
+    assert.ok(button.includes(`aria-label="X, ${stations.join(', ')}"`));
+  }
+  assert.deepEqual([at('Tuas Ter'), at('Compassvale Int'), at('Compassvale Stn Exit A'), at('Bedok Int')], [['tuas link'], ['sengkang'], ['compassvale'], ['bedok']]);
+  ['Bt Merah Int', 'Tampines Nth Int', 'Tengah Int', 'Kent Ridge Ter', 'Kampong Bahru Ter', 'Upp East Coast Ter', 'Beach Stn Ter', 'Changi Village Ter']
+    .forEach(n => assert.deepEqual(at(n), [], n));
+  assert.equal(app.run(`busInterchanges([]).terminals[0].stop`), 'Marina Ctr Ter');
 });
 
 test('interchanges are grouped by area', () => {

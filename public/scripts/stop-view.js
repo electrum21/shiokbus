@@ -114,7 +114,8 @@ function busInterchanges(stops) {
     list[kind].push({ code: s.BusStopCode, stop: s.Description, name: name.replace(/\w+/g, w => FULL_WORDS[w] || w).replace(/ St$/, ' Street') });
   }
   for (const [code, name] of Object.entries(OTHER_TERMINALS)) {
-    if (code in UNLISTED_STOPS || stops.some(s => s.BusStopCode === code)) list.Ter.push({ code, name });
+    const stop = stops.find(s => s.BusStopCode === code)?.Description || UNLISTED_STOPS[code];
+    if (stop) list.Ter.push({ code, stop, name });
   }
   Object.values(list).forEach(l => l.sort((a, b) => a.name.localeCompare(b.name)));
   return { interchanges: list.Int, terminals: list.Ter };
@@ -133,7 +134,7 @@ function stopArea(code) {
 
 // A button with a dot in the colour of each MRT or LRT line at the interchange
 function interchangeButton({ code, stop, name }) {
-  const lines = MRT_LOOKUP[normalizeMrtStopName(stop || '')] || [];
+  const lines = stationsAt(stop);
   const dots = lines.map(l => { const c = mrtLineColor(l.mrt_line); return `<i style="background:${c === '#4A4A4A' ? 'var(--lrt)' : c}"></i>`; }).join('');
   const label = [name, ...lines.map(l => l.stn_code)].join(', ');
   return `<button class="int-card" onclick="quickLoad('${code}')" aria-label="${escapeHtml(label)}">${dots ? `<span class="int-dots">${dots}</span>` : ''}<span class="int-name">${escapeHtml(name)}</span></button>`;

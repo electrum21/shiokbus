@@ -12,6 +12,27 @@ function stopName(stopCode) {
 let MRT_LOOKUP = {};
 let MRT_CODE_LOOKUP = {}; // stn_code -> { name, codes: [all codes for this station] }
 
+// Bus interchanges and terminals whose own name does not say which stations they are at, by LTA's name for the stop.
+// Checked against the rail connections on landtransportguru.net in December 2026.
+const STATIONS_BY_STOP = {
+  'Compassvale Int': ['sengkang'], // not Compassvale LRT station
+  'Jurong Town Hall Int': ['jurong east'],
+  'Tampines Concourse Int': ['tampines'],
+  'Woodlands Temp Int': ['woodlands'],
+  'Buona Vista Ter': ['buona vista'],
+  'Changi Airport Ter 2': ['changi airport'],
+  'Ghim Moh Ter': ['buona vista'],
+  'Lor 1 Geylang Ter': ['kallang'],
+  'Marina Ctr Ter': ['promenade'],
+  'Queen St Ter': ['bugis', 'jalan besar'],
+  'Shenton Way Ter': ['tanjong pagar', 'prince edward road'],
+  'Sims Pl Ter': ['aljunied'],
+  'Tuas Ter': ['tuas link'],
+};
+// The stations at a bus stop, as keys of MRT_LOOKUP, and their codes. The one place that decides this for the whole app.
+function stationKeys(name) { return STATIONS_BY_STOP[name] || [normalizeMrtStopName(name || '')]; }
+function stationsAt(name) { return stationKeys(name).flatMap(k => MRT_LOOKUP[k] || []); }
+
 async function loadMrtData() {
   try {
     const res = await fetch(`${PROXY_URL}?endpoint=static&file=mrt-stations.json`, { headers: await getProxyHeaders() });
@@ -61,11 +82,11 @@ function mrtLineColor(line) {
 function mrtPills(name, small = false) {
   if (!name || !Object.keys(MRT_LOOKUP).length) return '';
   // Only attempt MRT lookup if the stop name explicitly references a station
-  if (!/\b(Stn|Lrt|Int)\b/i.test(name)) return '';
+  if (!STATIONS_BY_STOP[name] && !/\b(Stn|Lrt|Int)\b/i.test(name)) return '';
   const core = normalizeMrtStopName(name);
 
-  const matches = MRT_LOOKUP[core];
-  if (matches && matches.length) {
+  const matches = stationsAt(name);
+  if (matches.length) {
     return matches.map(({ stn_code, mrt_line }) => {
       const c = mrtLineColor(mrt_line);
       const s = small
@@ -89,18 +110,8 @@ function mrtPills(name, small = false) {
       return `<span style="${s}">${lrtLine.abbr}</span>`;
     }
   }
-  // Fuzzy fallback
-  const fuzzyKey = Object.keys(MRT_LOOKUP).find(k => k.length >= 5 && core === k);
-  if (!fuzzyKey) return '';
-  return MRT_LOOKUP[fuzzyKey].map(({ stn_code, mrt_line }) => {
-    const c = mrtLineColor(mrt_line);
-    const s = small
-      ? `display:inline-block;vertical-align:middle;background:${c};color:#fff;font-family:'Encode Sans Semi Condensed',sans-serif;font-weight:700;font-size:11px;letter-spacing:.3px;padding:1px 5px;border-radius:3px;line-height:1.4;flex-shrink:0`
-      : `display:inline-block;vertical-align:middle;margin-left:5px;background:${c};color:#fff;font-family:'Encode Sans Semi Condensed',sans-serif;font-weight:700;font-size:14px;letter-spacing:.5px;padding:3px 8px;border-radius:4px;line-height:1.4;flex-shrink:0`;
-    return `<span style="${s}">${escapeHtml(stn_code)}</span>`;
-  }).join('');
+  return '';
 }
-
 function stopLabel(name, showPills = false) {
   if (!name) return name;
   let label = escapeHtml(name);
