@@ -152,7 +152,7 @@ function updateNewsUi() {
   fillNewsSlots();
   renderMyBuses(); // warns about pinned buses that skip their stop
   if (currentTab === 'news') renderNews();
-  if (window._currentUser) renderFavourites();
+  renderFavourites();
 }
 
 // ── LOOKUPS ──
@@ -210,8 +210,8 @@ function newsNoticeHtml(n, detail) {
   const kind = NEWS_KINDS[n.kind];
   const body = `<i class="fa-solid ${kind.icon}"></i>
     <span><b>${escapeHtml(newsWhen(n))}</b> · ${escapeHtml(n.title)}${detail ? `<small>${escapeHtml(detail)}</small>` : ''}</span>`;
-  // Tapping it opens the News page, for people who can. The poster link is for everyone.
-  return `<div class="news-notice"${window._currentUser ? ` role="button" tabindex="0" onclick="switchTab('news')" onkeydown="if(event.key==='Enter'&&event.target===this)switchTab('news')"` : ''}>${body}${newsPosterLink(n)}</div>`;
+  // Tapping it opens the News page
+  return `<div class="news-notice" role="button" tabindex="0" onclick="switchTab('news')" onkeydown="if(event.key==='Enter'&&event.target===this)switchTab('news')">${body}${newsPosterLink(n)}</div>`;
 }
 
 // One quiet line that opens to the details, however many changes there are
@@ -298,15 +298,6 @@ function newsCardHtml(n) {
 function renderNews() {
   const box = document.getElementById('news-list');
   if (!box) return;
-  if (!window._currentUser) {
-    box.innerHTML = `<div class="news-locked">
-      <i class="fa-solid fa-lock"></i>
-      <h3>Sign In to See Bus News</h3>
-      <p>See upcoming route changes, diversions and new services in one place, with the ones that affect your favourites first.</p>
-      <button class="settings-signin-btn" onclick="authAction()"><i class="fa-solid fa-user"></i> Sign In with Google</button>
-    </div>`;
-    return;
-  }
   if (!NEWS) {
     box.innerHTML = _newsLoading
       ? '<div class="fav-empty"><i class="fa-solid fa-spinner fa-spin"></i> Loading News…</div>'
@@ -336,10 +327,8 @@ function newsSeen() {
 function updateNewsBadge() {
   const badge = document.getElementById('news-badge');
   if (!badge) return;
-  const lock = document.getElementById('news-lock');
-  if (lock) lock.style.display = window._currentUser ? 'none' : '';
   const seen = newsSeen();
-  const unread = !window._currentUser ? 0 : (NEWS || []).filter(n => newsIsNear(n) && !seen.has(n.id)).length;
+  const unread = (NEWS || []).filter(n => newsIsNear(n) && !seen.has(n.id)).length;
   badge.textContent = unread > 9 ? '9+' : unread;
   badge.style.display = unread ? '' : 'none';
 }

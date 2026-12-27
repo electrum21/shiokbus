@@ -37,7 +37,7 @@ function renderSettingsAccount() {
       <button class="settings-delete-btn" onclick="openDeleteData()">Delete My Data</button>`;
   } else {
     el.innerHTML = `
-      <div style="font-size:13px;color:var(--muted);margin-bottom:12px;padding-top:4px">Sign in to save favourites and routes across devices. <a href="/privacy.html" class="settings-link">Privacy</a></div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:12px;padding-top:4px">You don’t need an account. Signing in backs up your saved items and shows them on all your devices. <a href="/privacy.html" class="settings-link">Privacy</a></div>
       <button class="settings-signin-btn" onclick="settingsSignIn()"><i class="fa-solid fa-user"></i> Sign In with Google</button>`;
   }
 }

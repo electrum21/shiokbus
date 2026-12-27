@@ -38,11 +38,10 @@ const GUIDE = [
       'To remove a bus or move it to the other list, tap <b>Edit</b>.',
     ], note: 'You don’t need an account. If you sign in, your pins follow you to your other devices.', button: 'Open Saved', go: () => switchTab('favs') },
     { icon: 'fa-star', title: 'Save Stops, Buses and Trips', steps: [
-      'Sign in with Google: tap the person at the top, then <b>Sign In with Google</b>.',
       'Tap the star on a stop or a bus. For a trip, tap <b>Save Route</b> after planning it.',
       'Find them all under <b>Saved</b>. Tap one to open it.',
       'Press and hold one, then drag it to change the order. Tap its cross to remove it.',
-    ], button: 'Open Saved', go: () => switchTab('favs') },
+    ], note: 'They are kept on this device. To back them up and see them on your other devices, tap the person at the top, then <b>Sign In with Google</b>.', button: 'Open Saved', go: () => switchTab('favs') },
   ] },
   { title: 'Alerts', topics: [
     { icon: 'fa-bell', title: 'Know When to Leave for the Bus', steps: [
@@ -96,7 +95,7 @@ const GUIDE = [
     { icon: 'fa-triangle-exclamation', title: 'Know When a Bus Changes', steps: [
       'Look for the yellow notice on a bus or stop page. Tap it for the details.',
       'If a bus skips your stop today, its row says <b>Skips This Stop</b>.',
-      'Sign in and tap the newspaper at the top for all bus news, with your saved buses first.',
+      'Tap the newspaper at the top for all bus news, with your saved buses first.',
       'There, tap <b>See Poster on LTA’s Website</b> for the full details.',
     ], button: 'Open News', go: () => switchTab('news') },
     { icon: 'fa-train-subway', title: 'Train Delays and the MRT Map', steps: [

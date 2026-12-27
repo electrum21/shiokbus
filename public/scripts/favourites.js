@@ -1,26 +1,110 @@
 // favourites.js: Favourites, stop location map and live buses at a stop.
 // ── FAVOURITES ──
+// Kept on this device, or in the account of someone who is signed in. Signing in moves those of the device there.
+const FAVS_KEY = 'shiokbus_favs'; // { favs: { key: data }, order: { service, stop, plan } }
 window._favs = {};
 window._currentUser = null;
 
 // Fav order storage (per section)
 let FAV_ORDER = { service: [], stop: [], plan: [] };
 
+function deviceFavs() {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(FAVS_KEY)); } catch(e) { logError('reading saved items', e); }
+  const favs = Object.fromEntries(Object.entries(saved?.favs || {}).filter(([, f]) => ['service', 'stop', 'plan'].includes(f?.type)));
+  const order = type => [].concat(saved?.order?.[type] || []);
+  return { favs, order: { service: order('service'), stop: order('stop'), plan: order('plan') } };
+}
+// false if the browser does not keep it, as when its storage is full or turned off
+function storeDeviceFavs({ favs, order }) {
+  try {
+    if (Object.keys(favs).length) localStorage.setItem(FAVS_KEY, JSON.stringify({ favs, order }));
+    else localStorage.removeItem(FAVS_KEY);
+    return true;
+  } catch(e) { logError('saving on this device', e); return false; }
+}
+
+({ favs: window._favs, order: FAV_ORDER } = deviceFavs()); // shown at once, without waiting for the sign-in
+
+function setFavs(favs) {
+  window._favs = favs;
+  renderFavourites();
+  updateFavButtons();
+  if (currentTab === 'news') renderNews(); // favourites come first there
+}
+// Nobody is signed in
+function showDeviceFavs() {
+  const { favs, order } = deviceFavs();
+  FAV_ORDER = order;
+  setFavs(favs);
+}
+window.addEventListener('storage', e => { if (e.key === FAVS_KEY && !window._currentUser) showDeviceFavs(); }); // changed in another tab
+
+// After signing in: what was saved on this device joins the account. What the account has already stays as it is, and
+// an item leaves the device only when it has arrived.
+let _joiningFavs = false;
+async function joinDeviceFavs() {
+  const device = deviceFavs(), keys = Object.keys(device.favs);
+  if (_joiningFavs || !keys.length) return;
+  _joiningFavs = true;
+  const user = window._currentUser;
+  try {
+    const mine = { ...window._favs }, added = keys.filter(k => !mine[k]);
+    const done = await Promise.all(keys.map(k => mine[k] ? true
+      : window.putCloudFav(k, device.favs[k]).then(() => true, e => { logError('moving a saved item to the account', e); return false; })));
+    const left = deviceFavs();
+    keys.forEach((k, i) => { if (done[i]) delete left.favs[k]; });
+    storeDeviceFavs(left);
+    const moved = added.filter(k => done[keys.indexOf(k)]);
+    if (!moved.length || window._currentUser !== user) return;
+    for (const type of ['service', 'stop', 'plan']) { // behind those of the account, in the order they had here
+      const first = applyFavOrder(Object.keys(mine).filter(k => mine[k].type === type), type);
+      FAV_ORDER[type] = [...first, ...[...device.order[type], ...moved].filter((k, i, all) => all.indexOf(k) === i && moved.includes(k) && device.favs[k].type === type)];
+    }
+    saveFavOrder();
+    renderFavourites();
+    toast('<i class="fa-solid fa-star"></i> Items Saved on This Device Are Now in Your Account');
+  } finally { _joiningFavs = false; }
+}
+
+// Adds a favourite, or removes it if it is there. Resolves to whether that worked
+async function toggleFav(key, data) {
+  const saved = window._favs[key]; // read now: the entry is gone once it has been removed
+  try {
+    if (window._currentUser) await window.putCloudFav(key, saved ? null : data);
+    else {
+      const device = deviceFavs();
+      if (saved) delete device.favs[key]; else device.favs[key] = data;
+      if (!storeDeviceFavs(device)) throw new Error('not kept');
+      showDeviceFavs();
+    }
+    toast(saved ? `Removed ${favTitle(saved)} from Favourites` : `<i class="fa-solid fa-star"></i> Added ${favTitle(data)} to Favourites`);
+    return true;
+  } catch(e) {
+    logError('updating favourites', e);
+    toast('Could not update favourites. Please try again.');
+    return false;
+  }
+}
+
 function saveFavOrder() {
-  if (!window._currentUser || !window._fbDb || !window._fbDoc || !window._fbSetDoc) return;
+  if (!window._currentUser) { storeDeviceFavs({ favs: deviceFavs().favs, order: FAV_ORDER }); return; }
+  if ( !window._fbDb || !window._fbDoc || !window._fbSetDoc) return;
   try {
     const ref = window._fbDoc(window._fbDb, 'users', window._currentUser.uid, 'preferences', 'favOrder');
     window._fbSetDoc(ref, FAV_ORDER, { merge: false }).catch(e => logError('saving favourites order', e));
   } catch(e) { logError('saving favourites order', e); }
 }
 
+// Resolves to whether the order in the account is known
 async function loadFavOrder() {
-  if (!window._currentUser || !window._fbDb || !window._fbDoc || !window._fbGetDoc) return;
+  if (!window._currentUser || !window._fbDb || !window._fbDoc || !window._fbGetDoc) return false;
   try {
     const ref = window._fbDoc(window._fbDb, 'users', window._currentUser.uid, 'preferences', 'favOrder');
     const snap = await window._fbGetDoc(ref);
     if (snap.exists()) FAV_ORDER = { service: [], stop: [], plan: [], ...snap.data() };
-  } catch(e) { logError('loading favourites order', e); }
+    return true;
+  } catch(e) { logError('loading favourites order', e); return false; }
 }
 
 function applyFavOrder(keys, type) {
@@ -34,10 +118,13 @@ function renderFavourites() {
   const svcGrid = document.getElementById('fav-grid-services');
   const stopGrid = document.getElementById('fav-grid-stops');
   if (!svcGrid || !stopGrid) return;
-  const signedIn = !!window._currentUser;
-  document.getElementById('favs-signed-in').style.display = signedIn ? '' : 'none';
+  const favs = window._favs || {}, signedIn = !!window._currentUser, any = Object.keys(favs).length > 0;
+  document.getElementById('favs-lists').style.display = signedIn || any ? '' : 'none';
   document.getElementById('favs-sign-in').style.display = signedIn ? 'none' : '';
-  const favs = window._favs || {};
+  document.getElementById('favs-none').style.display = any ? 'none' : '';
+  document.getElementById('favs-sign-in-why').textContent = any
+    ? 'These are saved on this device. Sign in to back them up and see them on your other devices.'
+    : 'Saved some before? Sign in to see them.';
 
   // Older saves may be spelled differently (e.g. "NTU Blue" vs "NTU BLUE"); hide the stale copy when the canonical one exists
   const services = applyFavOrder(Object.keys(favs).filter(k => favs[k].type === 'service' &&
@@ -256,7 +343,6 @@ function favTitle(f) {
 }
 
 function addPlanFav() {
-  if (!window._currentUser) { toast('Sign in to save favourite plans'); return; }
   const fromName = document.getElementById('planFromInput').value.trim();
   const toName = document.getElementById('planToInput').value.trim();
   if (!fromName || !toName) return;
@@ -270,7 +356,7 @@ function addPlanFav() {
     toCode: planToCode,
   };
   const isSaved = !!(window._favs && window._favs[key]);
-  window.toggleFav(key, data).then(ok => {
+  toggleFav(key, data).then(ok => {
     if (!ok) return;
     const btn = document.getElementById('plan-fav-btn');
     if (!btn) return;

@@ -24,13 +24,13 @@
 <link rel="preconnect" href="https://lta-proxy-worker.shiokbus.workers.dev" crossorigin>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="assets/leaflet.css"/>
-<link rel="stylesheet" href="styles.css?v=20261227a" />
-<link rel="stylesheet" href="design.css?v=20261227a" />
+<link rel="stylesheet" href="styles.css?v=20261227b" />
+<link rel="stylesheet" href="design.css?v=20261227b" />
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous">
 
 <!-- Firebase -->
-<script type="module" src="scripts/firebase.js?v=20261225k"></script>
+<script type="module" src="scripts/firebase.js?v=20261227b"></script>
 
 </head>
 <body>
@@ -69,7 +69,7 @@
   <header>
     <img id="app-logo" src="assets/logo-dark.svg" alt="ShiokBus">
     <div class="header-right">
-      <button class="auth-btn" id="news-btn" onclick="switchTab('news')" title="Bus News" aria-label="Bus News"><i class="fa-solid fa-newspaper"></i><span class="auth-name">News</span><i id="news-lock" class="fa-solid fa-lock"></i><span id="news-badge" style="display:none"></span></button>
+      <button class="auth-btn" id="news-btn" onclick="switchTab('news')" title="Bus News" aria-label="Bus News"><i class="fa-solid fa-newspaper"></i><span class="auth-name">News</span><span id="news-badge" style="display:none"></span></button>
       <button class="auth-btn" id="mrt-map-btn" onclick="toggleMrtMap()" title="MRT Map" aria-label="MRT Map"><i class="fa-solid fa-train-subway"></i><span class="auth-name">MRT Map</span></button>
       <button class="auth-btn" id="auth-btn" onclick="openSettings()" aria-label="Settings"><i class="fa-solid fa-user"></i><span class="auth-name">Sign In</span></button>
     </div>
@@ -215,15 +215,16 @@
     <div id="mode-guide" style="display:none"></div>
     <div id="mode-favs" style="display:none">
       <section id="my-buses"></section>
-      <div id="favs-signed-in" style="display:none">
+      <div id="favs-lists" style="display:none">
         <section><h2>Stops</h2><div class="fav-grid" id="fav-grid-stops"></div></section>
         <section><h2>Buses</h2><div class="fav-grid" id="fav-grid-services"></div></section>
         <section><h2>Trips</h2><div class="fav-grid" id="fav-grid-plans"></div></section>
         <p class="empty-note">Press and hold an item to change the order.</p>
       </div>
       <section id="favs-sign-in">
-        <h2>Saved Stops, Buses and Trips</h2>
-        <p class="empty-note">Sign in to save them and see them on all your devices.</p>
+        <div id="favs-none"><h2>Saved Stops, Buses and Trips</h2>
+          <p class="empty-note">Tap the star on a stop or a bus, or Save Route on a trip, to keep it here.</p></div>
+        <p class="empty-note" id="favs-sign-in-why">Saved some before? Sign in to see them.</p>
         <button class="secondary-btn" onclick="settingsSignIn()"><i class="fa-solid fa-user"></i> Sign In with Google</button>
       </section>
     </div>
@@ -393,19 +394,19 @@
 <script src="scripts/route.js?v=20261225u"></script>
 <script src="scripts/data.js?v=20261226a"></script>
 <script src="scripts/stop-view.js?v=20261227a"></script>
-<script src="scripts/favourites.js?v=20261226a"></script>
+<script src="scripts/favourites.js?v=20261227b"></script>
 <script src="scripts/public-live.js?v=20261224u"></script>
-<script src="scripts/news.js?v=20261226c"></script>
+<script src="scripts/news.js?v=20261227b"></script>
 <script src="scripts/stop-times.js?v=20261224zh"></script>
 <script src="scripts/my-buses.js?v=20261225u"></script>
 <script src="scripts/bus-hints.js?v=20261225u"></script>
 <script src="scripts/alight-alert.js?v=20261224zh"></script>
-<script src="scripts/guide.js?v=20261226c"></script>
+<script src="scripts/guide.js?v=20261227b"></script>
 <script src="scripts/mrt-names.js?v=20261227a"></script>
 <script src="scripts/planner.js?v=20261225i"></script>
 <script src="scripts/alerts.js?v=20261224n"></script>
 <script src="scripts/plan-results.js?v=20261227a"></script>
-<script src="scripts/settings.js?v=20261226c"></script>
+<script src="scripts/settings.js?v=20261227b"></script>
 <script src="scripts/weather.js?v=20261225i"></script>
 <script src="scripts/leaflet.js"></script>
 

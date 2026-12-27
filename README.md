@@ -57,7 +57,7 @@ The four pages are at the bottom of the screen on phones and at the top on wider
 
 ### Service changes and bus news
 - Diversions, skipped stops and changed hours appear on the services and stops they affect, from 14 days before. A bus that skips the stop you are looking at today says so on its own row
-- The **News** page lists all current and coming changes, with those affecting your favourites first. It needs an account; the notices do not
+- The **News** page lists all current and coming changes, with those affecting your favourites first. No account needed
 - Mostly automatic, from LTA's announcements and nightly route data (see [Bus news](#bus-news))
 
 ### Private & scheduled bus services
@@ -130,7 +130,8 @@ All MRT and LRT stations and lines, drawn on OneMap. Pinch or scroll to zoom, an
 - Save frequently used origin–destination pairs as favourite plans
 
 ### Saved stops, buses and trips
-- Save stops, services and planned trips to your Google account, and see them on all your devices
+- Save stops, services and planned trips without an account: they are kept on the device
+- Sign in with Google to back them up and see them on all your devices. What was saved on the device joins the account, and nothing in the account is replaced
 - Shown as cards on the Saved page. Tap one to open it; press and hold (or drag on a computer) to change the order
 
 ### Train service alerts

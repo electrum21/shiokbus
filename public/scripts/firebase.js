@@ -38,7 +38,7 @@ window._fbCollection = collection;
 onAuthStateChanged(auth, user => {
     currentUser = user;
     window._currentUser = user;
-    updateNewsUi(); // the News page opens or locks
+    updateNewsUi();
     if (user) {
         const authBtn = document.getElementById('auth-btn');
         const img = document.createElement('img');
@@ -58,25 +58,21 @@ onAuthStateChanged(auth, user => {
         // Subscribe to favourites
         if (unsubFavs) unsubFavs();
         // Load fav order from Firestore first, then subscribe
-        loadFavOrder().then(() => {
+        loadFavOrder().then(orderKnown => {
         unsubFavs = onSnapshot(collection(db, 'users', user.uid, 'favourites'), snap => {
-            window._favs = {};
-            snap.forEach(d => { window._favs[d.id] = d.data(); });
-            window.renderFavourites && window.renderFavourites();
-            window.updateFavButtons && window.updateFavButtons();
-            if (currentTab === 'news') renderNews(); // favourites come first there
+            const favs = {};
+            snap.forEach(d => { favs[d.id] = d.data(); });
+            setFavs(favs);
+            if (orderKnown && !snap.metadata.fromCache) joinDeviceFavs(); // only when the account is really known
         }, e => logError('syncing favourites', e));
         });
     } else {
         document.getElementById('auth-btn').innerHTML = '<i class="fa-solid fa-user"></i><span class="auth-name">Sign In</span>';
         document.getElementById('auth-btn').title = 'Settings';
         window.renderSettingsAccount && window.renderSettingsAccount();
-        window._favs = {};
         pinsSignedOut();
-        FAV_ORDER = { service: [], stop: [], plan: [] };
         if (unsubFavs) { unsubFavs(); unsubFavs = null; }
-        window.updateFavButtons && window.updateFavButtons();
-        window.renderFavourites && window.renderFavourites(); // shows the sign-in prompt
+        showDeviceFavs();
     }
 });
 
@@ -115,22 +111,8 @@ window.deleteAccount = async () => {
     await deleteUser(user);
 };
 
-window.toggleFav = async (key, data) => {
-    if (!window._currentUser) { toast('Sign in to save favourites'); return; }
+// Saves a favourite in the account, or removes it (null)
+window.putCloudFav = (key, data) => {
     const ref = doc(db, 'users', window._currentUser.uid, 'favourites', key);
-    const saved = window._favs?.[key]; // read now: the entry is gone once it has been removed
-    try {
-        if (saved) {
-            await deleteDoc(ref);
-            toast(`Removed ${favTitle(saved)} from Favourites`);
-        } else {
-            await setDoc(ref, data);
-            toast(`<i class="fa-solid fa-star"></i> Added ${favTitle(data)} to Favourites`);
-        }
-        return true;
-    } catch (e) {
-        logError('updating favourites', e);
-        toast('Could not update favourites. Please try again.');
-        return false;
-    }
+    return data ? setDoc(ref, data) : deleteDoc(ref);
 };

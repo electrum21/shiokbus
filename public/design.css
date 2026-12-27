@@ -70,7 +70,6 @@ header { align-items: center; padding: 10px 8px 6px 16px; }
 }
 .auth-btn > i:first-child { font-size: 19px; }
 .auth-btn:hover, #news-btn.active { color: var(--white); background: var(--card-bg); }
-#news-lock { position: absolute; top: 9px; right: 6px; font-size: 9px; }
 #news-badge { top: 3px; right: 2px; background: var(--yellow); color: #10202F; }
 body.light #news-badge { color: #fff; }
 .search-zone { margin: 8px 16px 0; }
@@ -326,7 +325,7 @@ body.light #alert-bar { background: #F5B82E; }
 .leave-offer .leave-hide { color: var(--muted); }
 .fav-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
 .fav-grid .fav-empty { grid-column: 1 / -1; }
-#favs-signed-in > .empty-note { margin-top: 14px; }
+#favs-lists > .empty-note { margin-top: 14px; }
 .fav-card, body.light .fav-card { align-items: flex-start; gap: 8px; min-width: 0; min-height: 68px; padding: 12px; border: 1px solid var(--card-border); border-radius: 12px; background: var(--card-bg); }
 .fav-card:hover, body.light .fav-card:hover { transform: none; border-color: var(--green); }
 .fav-card.dragging, .fav-card.long-press-ready, .fav-card.drag-over { border-color: var(--green); box-shadow: 0 0 0 2px var(--green); }
