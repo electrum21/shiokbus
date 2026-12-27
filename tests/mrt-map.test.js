@@ -36,3 +36,22 @@ test('nothing of LTA is copied into the site: no system map, no posters, no font
   assert.ok(!fs.existsSync(path.join(PUBLIC, 'assets/LTAIdentity.ttf')));
   assert.doesNotMatch(fs.readFileSync(path.join(PUBLIC, 'scripts/news.js'), 'utf8'), /endpoint=Poster/);
 });
+
+test('lines follow the tracks from station to station, and are straight where no track is known', () => {
+  const app = loadApp(), tracks = JSON.parse(fs.readFileSync(path.join(PUBLIC, 'assets/mrt-lines.json'), 'utf8'));
+  const points = (line, at, t) => JSON.parse(app.run(`JSON.stringify(mrtLinePoints(${JSON.stringify(line)}, ${JSON.stringify(at)}, ${JSON.stringify(t)}))`));
+  assert.deepEqual(points(['A1', 'A2', 'A3'], { A1: [1, 2], A3: [3, 4] }, {}), [[1, 2], [3, 4]]);
+  assert.ok(Object.keys(tracks).length > 200);
+  let points_ = 0;
+  for (const leg of Object.keys(tracks)) {
+    const track = points(leg.split('-'), { [leg.split('-')[0]]: [0, 0], [leg.split('-')[1]]: [0, 0] }, tracks);
+    points_ += track.length;
+    track.forEach(([lat, lng]) => assert.ok(lat > 1.24 && lat < 1.47 && lng > 103.6 && lng < 104.05, leg));
+  }
+  assert.ok(points_ > 1500, 'curves, not straight lines');
+  // Each track starts where the one before it ended
+  for (const [a, b, c] of [['NS1', 'NS2', 'NS3'], ['CC2', 'CC3', 'CC4'], ['DT15', 'DT16', 'DT17'], ['SW7', 'SW8', 'STC']]) {
+    const at = { [a]: [0, 0], [b]: [0, 0], [c]: [0, 0] };
+    assert.deepEqual(points([a, b], at, tracks).at(-1), points([b, c], at, tracks)[0], b);
+  }
+});

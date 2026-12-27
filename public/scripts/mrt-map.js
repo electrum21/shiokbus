@@ -1,12 +1,15 @@
 // mrt-map.js: The map of MRT and LRT stations, and matching bus stops to stations by name.
 // ── MAP ──
-// Our own drawing on OneMap: stations at their real positions, joined by lines in the order of their codes. The stations
-// come from mrt-stations.json (MRT_CODE_LOOKUP), their positions from assets/mrt-positions.json: the middle of the exits
-// in LTA's open data on data.gov.sg. A station without a position there is left out.
+// Our own drawing on OneMap: stations at their real positions, joined along the tracks in the order of their codes. The
+// stations come from mrt-stations.json (MRT_CODE_LOOKUP), their positions from assets/mrt-positions.json: the middle of
+// the exits in LTA's open data on data.gov.sg, moved onto the track. A station without a position there is left out.
+// assets/mrt-lines.json has the track between two stations ("NS1-NS2"), from URA's Master Plan 2025 rail lines. Where it
+// has none, as for a new station, the line is straight.
 const MRT_POSITIONS_FILE = assetUrl('mrt-positions.json');
+const MRT_LINES_FILE = assetUrl('mrt-lines.json');
 const MRT_TAP_PX = 24;        // a tap this close to a station counts as a tap on it
 const MRT_NAMES_ZOOM = 13;    // names are shown from here on; further out they would cover each other
-let _mrtOpen = false, _mrtMap = null, _mrtPositions = null;
+let _mrtOpen = false, _mrtMap = null, _mrtPositions = null, _mrtTracks = {};
 
 // The lines to draw, as lists of station codes. `codes` are all station codes there are.
 function mrtLines(codes) {
@@ -18,6 +21,15 @@ function mrtLines(codes) {
     [...run('BP'), 'BP6'],                                          // the LRT lines come back to where their loop starts
     ...['SE', 'SW'].map(p => ['STC', ...run(p), 'STC']), ...['PE', 'PW'].map(p => ['PTC', ...run(p), 'PTC'])];
   return lines.map(l => l.filter(c => have.has(c))).filter(l => new Set(l).size > 1);
+}
+
+// The points of a line through these stations. `at`: their positions, `tracks`: the shapes in mrt-lines.json
+function mrtLinePoints(line, at, tracks) {
+  const stops = line.filter(c => at[c]);
+  return stops.slice(1).flatMap((c, i) => {
+    const track = tracks[`${stops[i]}-${c}`];
+    return track ? campusDecodePolyline(track) : [at[stops[i]], at[c]];
+  });
 }
 
 // One entry for each station with a position: { key, name, codes, colours, at }
@@ -33,8 +45,9 @@ async function drawMrtMap() {
   try {
     if (!Object.keys(MRT_LOOKUP).length) await loadMrtData();
     if (!_mrtPositions) {
-      const res = await fetch(MRT_POSITIONS_FILE);
+      const [res, tracks] = await Promise.all([fetch(MRT_POSITIONS_FILE), fetch(MRT_LINES_FILE).then(r => r.ok ? r.json() : {}).catch(() => ({}))]);
       if (!res.ok) throw new Error('positions ' + res.status);
+      _mrtTracks = tracks;
       _mrtPositions = await res.json();
     }
     if (!Object.keys(MRT_LOOKUP).length) throw new Error('no stations');
@@ -53,7 +66,7 @@ async function drawMrtMap() {
   L.tileLayer('https://www.onemap.gov.sg/maps/tiles/GreyLite/{z}/{x}/{y}.png', { minNativeZoom: 11, maxZoom: 19, opacity: .5, className: 'mrt-tiles' }).addTo(map);
   for (const line of mrtLines(Object.keys(MRT_CODE_LOOKUP))) {
     const own = Object.values(MRT_LOOKUP).flat().find(e => e.stn_code === line[1]); // line[0] can be on another line
-    L.polyline(line.map(c => at[c]).filter(Boolean), { color: mrtLineColor(own.mrt_line), weight: 4, opacity: 1, interactive: false }).addTo(map);
+    L.polyline(mrtLinePoints(line, at, _mrtTracks), { color: mrtLineColor(own.mrt_line), weight: 4, opacity: 1, interactive: false }).addTo(map);
   }
   for (const s of stations) {
     const label = `${s.name}, ${s.codes.join(', ')}`;
