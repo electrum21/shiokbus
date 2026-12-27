@@ -20,9 +20,9 @@ A mobile-first Singapore bus app with real-time arrivals, full route exploration
 
 ## Video demo
 
-Recorded before the December 2026 redesign, so the layout and some features differ from the app today.
+<a href="ShiokBus-Demo.mp4"><img src="docs/screenshots/demo-cover.jpg" width="360" alt="Play the demo video: the seat advice for a trip on service 851, with the slider for the boarding time"></a>
 
-https://github.com/user-attachments/assets/9861230e-5e1a-4d0f-86ac-603cab2c63d3
+*1 min 43 s, with sound and captions. Made on 27 December 2026 with live data from that morning.*
 
 ---
 
