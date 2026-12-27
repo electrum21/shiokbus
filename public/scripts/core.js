@@ -85,6 +85,7 @@ window.addEventListener('DOMContentLoaded', () => {
         }
       }
     }
+    renderInterchanges(); // with their stations
     // Re-render route stop names with MRT pills if route is displayed
     document.querySelectorAll('[data-stop-name]').forEach(el => {
       const name = el.getAttribute('data-stop-name');

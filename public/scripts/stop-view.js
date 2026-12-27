@@ -111,7 +111,7 @@ function busInterchanges(stops) {
   for (const s of stops) {
     const [, name, kind] = s.Description?.match(/^(?!Bef |Aft |Opp )(.+) (Int|Ter)$/) || [];
     if (!kind || s._isPrivate || NOT_BUS_TERMINALS.has(s.BusStopCode) || / Ferry$/.test(name) || s.BusStopCode in OTHER_TERMINALS) continue;
-    list[kind].push({ code: s.BusStopCode, name: name.replace(/\w+/g, w => FULL_WORDS[w] || w).replace(/ St$/, ' Street') });
+    list[kind].push({ code: s.BusStopCode, stop: s.Description, name: name.replace(/\w+/g, w => FULL_WORDS[w] || w).replace(/ St$/, ' Street') });
   }
   for (const [code, name] of Object.entries(OTHER_TERMINALS)) {
     if (code in UNLISTED_STOPS || stops.some(s => s.BusStopCode === code)) list.Ter.push({ code, name });
@@ -120,10 +120,17 @@ function busInterchanges(stops) {
   return { interchanges: list.Int, terminals: list.Ter };
 }
 
+// The codes of the MRT or LRT station at an interchange, in the colours of their lines, or a bus where there is none
+function stationBadge(stop) {
+  const lines = MRT_LOOKUP[normalizeMrtStopName(stop || '')] || [];
+  return `<span class="int-badge">${lines.map(l => `<b style="background:${mrtLineColor(l.mrt_line)}">${escapeHtml(l.stn_code)}</b>`).join('')
+    || '<i class="fa-solid fa-bus" aria-hidden="true"></i>'}</span>`;
+}
+
 function renderInterchanges() {
   if (!ALL_STOPS) return;
   const { interchanges, terminals } = busInterchanges(ALL_STOPS);
-  const html = list => list.map(s => `<button class="int-card" onclick="quickLoad('${s.code}')"><span class="int-name">${escapeHtml(s.name)}</span></button>`).join('');
+  const html = list => list.map(s => `<button class="int-card" onclick="quickLoad('${s.code}')">${stationBadge(s.stop)}<span class="int-name">${escapeHtml(s.name)}</span></button>`).join('');
   document.getElementById('interchange-list').innerHTML = html(interchanges);
   document.getElementById('terminal-list').innerHTML = html(terminals);
 }

@@ -118,7 +118,7 @@ For night rides or when the sun is below 3° altitude the app returns "any seat 
 ### Finding stops
 - Search by stop name, road or code
 - **Near Me** lists the 10 closest stops with walking times
-- Shortcuts to every bus interchange and terminal in Singapore, taken from LTA's stop list so that openings and closures show by themselves
+- Shortcuts to every bus interchange and terminal in Singapore, with the codes of the MRT or LRT station beside it, taken from LTA's stop list so that openings and closures show by themselves
 - Stops near an MRT or LRT station carry its line and number
 
 ### MRT map

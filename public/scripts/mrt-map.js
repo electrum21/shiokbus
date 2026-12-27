@@ -121,7 +121,9 @@ function _expandMrtAbbreviations(core) {
 function normalizeMrtStopName(name, stripSuffixes = true) {
   let core = name;
   if (stripSuffixes) {
+    if (/\bCompassvale Int\b/i.test(name)) return 'compassvale int'; // not beside Compassvale LRT station
     core = core
+      .replace(/\s+Temp Int\b/i, ' Int') // Woodlands Temporary Interchange is at Woodlands station too
       .replace(/^(Bef|Aft|Opp|Fr)\s+/i, '')
       .replace(/^(Lot|Blk)\s+[\w]+\s*\/\s*/i, '')
       .replace(/\/.*$/i, '')
