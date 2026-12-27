@@ -4,6 +4,9 @@
   },
   "hosting": {
     "public": "public",
+    "predeploy": [
+      "node version-files.js"
+    ],
     "ignore": [
       "firebase.json",
       "**/.*",
@@ -35,11 +38,38 @@
         ]
       },
       {
-        "source": "**/*.@(html|js|css|json)",
+        "regex": "^/(.*\\.html|sw\\.js|manifest\\.json|assets/news\\.json)$",
         "headers": [
           {
             "key": "Cache-Control",
             "value": "no-cache"
+          }
+        ]
+      },
+      {
+        "regex": "^/(scripts/[^/]+\\.js|[^/]+\\.css|assets/leaflet\\.css|assets/(dual-loops|loop-desc-clear|loop-midpoints|mrt-positions|ntu-paths|ntu-shuttle|nus-paths|nus-shuttle|pbs-services|sentosa-services)\\.json)$",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=31536000, immutable"
+          }
+        ]
+      },
+      {
+        "source": "/assets/fonts/*.woff2",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=2592000"
+          }
+        ]
+      },
+      {
+        "source": "/assets/*.svg",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=86400"
           }
         ]
       }

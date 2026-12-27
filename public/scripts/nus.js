@@ -31,7 +31,7 @@ let NUS_STOP_INDEX = {};   // BusStopCode (real LTA code or NUS-<n>) → [{ svc,
 
 function nusResetIndex() { NUS_STOP_INDEX = {}; }
 function nusIndexStop(svc, stop) { campusIndexStop(NUS_STOP_INDEX, svc, stop); }
-function loadNusServices() { return campusLoadJson('./assets/nus-shuttle.json'); }
+function loadNusServices() { return campusLoadJson(assetUrl('nus-shuttle.json')); }
 
 function isNusCode(code) { return typeof code === 'string' && code.startsWith('NUS-'); }
 function hasNus(code) { return !!NUS_STOP_INDEX[code]; }
@@ -250,7 +250,7 @@ function nusLiveOpen(serviceNo) {
 
   const live = _nusLive = { svc, color, layer: L.layerGroup().addTo(map), markers: new Map(), updatedAt: null, failed: false, busy: false };
   // Route line: road path from assets/nus-paths.json when there is one, else straight lines (closed for loops).
-  campusPaths('./assets/nus-paths.json').then(paths => {
+  campusPaths(assetUrl('nus-paths.json')).then(paths => {
     if (_nusLive === live) campusDrawRoute(map, svc, svc.NusRoute, line, color, paths); // else modal closed meanwhile
   });
   live.poll = setInterval(() => _nusLivePoll(live), CAMPUS_LIVE_POLL_MS);

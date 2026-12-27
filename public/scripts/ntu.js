@@ -25,7 +25,7 @@ let NTU_STOP_INDEX = {};   // BusStopCode (real LTA code or NTU-…) → [{ svc,
 
 function ntuResetIndex() { NTU_STOP_INDEX = {}; }
 function ntuIndexStop(svc, stop) { campusIndexStop(NTU_STOP_INDEX, svc, stop); }
-function loadNtuServices() { return campusLoadJson('./assets/ntu-shuttle.json'); }
+function loadNtuServices() { return campusLoadJson(assetUrl('ntu-shuttle.json')); }
 
 function isNtuCode(code) { return typeof code === 'string' && code.startsWith('NTU-'); }
 function hasNtu(code) { return !!NTU_STOP_INDEX[code]; }
@@ -207,7 +207,7 @@ function ntuLiveOpen(serviceNo) {
 
   const live = _ntuLive = { routes: [{ svc, color, markers: [] }], layer: L.layerGroup().addTo(map), updatedAt: null, failed: false, busy: false };
   // Loop lines: road path from assets/ntu-paths.json when there is one, else straight lines closed into a loop.
-  campusPaths('./assets/ntu-paths.json').then(paths => {
+  campusPaths(assetUrl('ntu-paths.json')).then(paths => {
     if (_ntuLive === live) campusDrawRoute(map, svc, svc.NtuRoute, line, color, paths); // else modal closed meanwhile
   });
   live.poll = setInterval(() => _ntuLivePoll(live), CAMPUS_LIVE_POLL_MS);

@@ -141,7 +141,7 @@ All MRT and LRT stations and lines, drawn on OneMap. Pinch or scroll to zoom, an
 
 ### Links, sharing and installing
 - Every stop, service and page has its own address (`?stop=09048`, `?service=14`, `?tab=plan`), so links can be shared and the Back button works
-- Can be added to the home screen. Without a connection it shows a short offline page; nothing else is cached, so a new version always reaches people straight away
+- Can be added to the home screen. Without a connection it shows a short offline page; live times are never stored. The app's own files are kept by the browser until they change, so later visits download very little and a new version still reaches people the next time they open it
 
 ### How to Use ShiokBus
 A guide inside the app with steps for every feature and buttons that open the real thing. It is in Settings and at the bottom of every page, and first-time visitors are invited to it once. **When a feature or a button name changes, update `public/scripts/guide.js` too.**
@@ -430,6 +430,7 @@ shiokbus/
 │       └── leaflet.js          # Leaflet (self-hosted)
 ├── docs/screenshots/           # Images in this README
 ├── tests/                      # Automated tests (npm test); also run on GitHub on every push
+├── version-files.js            # Writes file versions into index.html (runs before each deploy)
 ├── firestore.rules             # Firestore rules (deploy with --only firestore:rules)
 ├── worker/                     # Cloudflare Worker (proxy + cron R2 sync)  *
 └── helper_scripts/             # Data tooling: LTA fetch, NTU and NUS asset builds   *
@@ -477,13 +478,15 @@ The News page combines three sources:
 - When: `dates` for single days (`["2026-12-24", "2026-12-31"]`), `from` + `to` for a period, `from` + `ongoing` for a temporary change with no end date yet (replace with `to` when it ends), or only `from` for a permanent change. `time` is optional text such as `6pm to Last Bus`
 - `stops` is optional. `change` is `skipped`, `removed`, `added` or `moved` (which also needs `to`, the new location). Add `services` to a stop if only some of the services are affected there
 
-The News page is only shown to signed-in users. Notices appear on service and stop pages for everyone, and on favourite cards, from 14 days before a change. The lock is in the interface only: `news.json` is a public file, because the notices need it. `npm test` checks the format.
+The News page is open to everyone. Notices also appear on service and stop pages for everyone, and on favourite cards, from 14 days before a change. `npm test` checks the format.
 
 ### Tests
 
 ```bash
 npm test
 ```
+
+Browsers keep the scripts, styles and data files for a year, so `index.html` names a version of each, taken from its contents. `version-files.js` writes them. `firebase deploy` runs it, and `npm test` fails if a file was changed without running `node version-files.js`.
 
 Needs Node 22 or later and nothing to install. The tests cover public holidays, operating hours, sun seat advice, bus news, pinned buses and alerts, links, the live map and page wiring. The scripts share one global scope and load in the order listed in `index.html`, so a new file must be added there. The Worker has its own tests in `worker/`.
 

@@ -6,6 +6,12 @@ function logError(where, err) {
   console.warn(`[shiokbus] ${where}:`, err);
 }
 
+// The address of a data file in assets/. Browsers keep these files, so it has the version that index.html names.
+function assetUrl(file) {
+  const v = document.documentElement?.dataset.assets;
+  return `./assets/${file}${v ? '?v=' + v : ''}`;
+}
+
 // "7:05 pm" as (7, 5, 'pm') → minutes since midnight. mm may be missing ("7pm").
 function parse12h(hh, mm, ampm) {
   let hrs = parseInt(hh);

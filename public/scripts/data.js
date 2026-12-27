@@ -175,7 +175,7 @@ async function _loadAllStops() {
 let LOOP_SVC_MIDPOINTS= {};
 
 // Fetch the external JSON file
-fetch('./assets/loop-midpoints.json')
+fetch(assetUrl('loop-midpoints.json'))
   .then(response => response.json())
   .then(data => {
     LOOP_SVC_MIDPOINTS = data;
@@ -187,7 +187,7 @@ fetch('./assets/loop-midpoints.json')
 
 let LOOPDESC_CLEAR = new Set();
 
-fetch('./assets/loop-desc-clear.json')
+fetch(assetUrl('loop-desc-clear.json'))
   .then(r => r.json())
   .then(data => { LOOPDESC_CLEAR = new Set(data); })
   .catch(err => {
@@ -200,7 +200,7 @@ fetch('./assets/loop-desc-clear.json')
 // Format: { "291": { dir1: "Tampines St 81", dir2: "Tampines St 32" }, ... }
 let DUAL_LOOP_SVCS = {};
 
-fetch('./assets/dual-loops.json')
+fetch(assetUrl('dual-loops.json'))
   .then(r => r.json())
   .then(data => { DUAL_LOOP_SVCS = data; })
   .catch(() => {}); // non-critical — falls back to runtime detection
@@ -555,8 +555,8 @@ async function fetchPBSServices() {
   if (PRIVATE_SERVICES) return PRIVATE_SERVICES;
   try {
     const [resPBS, resSentosa, resNtu, resNus] = await Promise.all([
-      fetch('./assets/pbs-services.json'),
-      fetch('./assets/sentosa-services.json').catch(() => null),
+      fetch(assetUrl('pbs-services.json')),
+      fetch(assetUrl('sentosa-services.json')).catch(() => null),
       loadNtuServices(),
       loadNusServices()
     ]);

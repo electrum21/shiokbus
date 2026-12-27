@@ -3,7 +3,7 @@
 // Our own drawing on OneMap: stations at their real positions, joined by lines in the order of their codes. The stations
 // come from mrt-stations.json (MRT_CODE_LOOKUP), their positions from assets/mrt-positions.json: the middle of the exits
 // in LTA's open data on data.gov.sg. A station without a position there is left out.
-const MRT_POSITIONS_FILE = './assets/mrt-positions.json';
+const MRT_POSITIONS_FILE = assetUrl('mrt-positions.json');
 const MRT_TAP_PX = 24;        // a tap this close to a station counts as a tap on it
 const MRT_NAMES_ZOOM = 13;    // names are shown from here on; further out they would cover each other
 let _mrtOpen = false, _mrtMap = null, _mrtPositions = null;
