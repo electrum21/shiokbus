@@ -78,7 +78,7 @@ async function drawMrtMap() {
   stations.forEach(s => s.codes.forEach(c => { at[c] = s.at; }));
   const map = _mrtMap = L.map(box, { attributionControl: false, minZoom: 10, maxZoom: 17, zoomSnap: 0.25, maxBounds: [[1.1, 103.5], [1.6, 104.2]] });
   addMapCredits(map, ONEMAP_CREDIT);
-  // The one style without train lines of its own; design.css turns it dark for the dark theme
+  // The one style without train lines of its own; styles.css turns it dark for the dark theme
   L.tileLayer('https://www.onemap.gov.sg/maps/tiles/GreyLite/{z}/{x}/{y}.png', { minNativeZoom: 11, maxZoom: 19, opacity: .5, className: 'mrt-tiles' }).addTo(map);
   const drawn = [];
   for (const line of mrtLines(Object.keys(MRT_CODE_LOOKUP))) {

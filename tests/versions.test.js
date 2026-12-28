@@ -20,7 +20,7 @@ test('index.html names the current version of every file', () => {
 
 test('only files with a version are kept, each under one rule', () => {
   const scripts = fs.readdirSync(path.join(PUBLIC, 'scripts')).map(f => '/scripts/' + f);
-  [...scripts, '/styles.css', '/design.css', '/assets/leaflet.css', ...dataFiles().map(f => '/assets/' + f)]
+  [...scripts, '/styles.css', '/assets/leaflet.css', ...dataFiles().map(f => '/assets/' + f)]
     .forEach(p => { assert.equal(kept(p).length, 1, p); assert.match(kept(p)[0], /immutable/, p); });
   ['/index.html', '/privacy.html', '/offline.html', '/sw.js', '/manifest.json', '/assets/news.json'].forEach(p => assert.deepEqual(kept(p), ['no-cache'], p));
   assert.deepEqual(config.headers.find(h => h.source === '/').headers[0].value, 'no-cache');
