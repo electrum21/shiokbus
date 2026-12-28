@@ -272,9 +272,9 @@ function pinTimetabled(p) {
 function pinRowHtml(p) {
   const times = pinTimes(p), skip = newsSkipHere(p.svc, p.stop);
   const info = ALL_SERVICES?.[normalizeServiceNo(p.svc) + '-1'] || ALL_SERVICES?.[normalizeServiceNo(p.svc) + '-2'];
-  const { from, to, dir } = busPlaces(p.svc, p.stop, times?.[0]?.bus || pinTimetabled(p)), twoLoops = normalizeServiceNo(p.svc) in DUAL_LOOP_SVCS;
+  const { from, to, dir } = busPlaces(p.svc, p.stop, times?.[0]?.bus || pinTimetabled(p));
   const times_ = !times ? '<span class="pin-none">…</span>' : !times.length ? `<span class="pin-none">${pinStatus(p)}</span>`
-    : `<span class="bus-times">${times.map(({ mins, bus }, i) => busTimeHtml({ ...arrivalText(mins), icon: busIcon(bus), tag: twoLoops ? dualLoopVisitLabel(p.svc, bus.VisitNumber) : '' }, i)).join('')}</span>`;
+    : `<span class="bus-times">${times.map(({ mins, bus }, i) => busTimeHtml({ ...arrivalText(mins), icon: busIcon(bus), tag: dualLoopTag(p.svc, p.stop, bus.VisitNumber) }, i)).join('')}</span>`;
   const next = times?.[0], nextText = next ? `, ${[next.mins ? `in ${next.mins} min` : 'arriving', TYPE_TEXT[next.bus.Type], LOAD_TEXT[next.bus.Load]].filter(Boolean).join(', ')}` : '';
   return `<div class="pin-row${_pinsEditing ? ' editing' : ''}" data-svc="${escapeHtml(p.svc)}">
     <div class="pin-main">

@@ -803,7 +803,7 @@ body.light .interchange-header {
   }
 
   .rs-arrival-row {
-    grid-template-columns: 42px 1fr 1fr 1fr;
+    grid-template-columns: 42px repeat(3, minmax(0, 1fr));
   }
 
   .rs-time-main {
@@ -1478,7 +1478,7 @@ body.light .unified-name {
 
 .rs-arrival-row {
   display: grid;
-  grid-template-columns: 100px 1fr 1fr 1fr;
+  grid-template-columns: 100px repeat(3, minmax(0, 1fr));
   align-items: center;
   gap: 0;
   padding: 5px 0;
@@ -1566,6 +1566,7 @@ body.light .unified-name {
 }
 
 .rs-time-main {
+  white-space: nowrap;
   font-family: 'Encode Sans Semi Condensed', sans-serif;
   font-weight: 650;
   font-size: 17px;
@@ -1666,6 +1667,9 @@ body.light .unified-name {
 }
 
 .rs-loop-label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: 10px;
   color: #FFFFFF;
   margin-top: 2px;

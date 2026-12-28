@@ -188,7 +188,7 @@ function _mrtStationTap(name) {
 
   // Try to find bus stops whose description normalizes to this MRT station key
   if (ALL_STOPS) {
-    const matches = ALL_STOPS.filter(s => stationKeys(s.Description).includes(key));
+    const matches = onePerPage(ALL_STOPS.filter(s => stationKeys(s.Description).includes(key)));
 
     if (matches.length > 0) {
       unifiedMatches = matches;

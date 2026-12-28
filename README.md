@@ -118,7 +118,7 @@ For night rides or when the sun is below 3° altitude the app returns "any seat 
 ### Finding stops
 - Search by stop name, road or code
 - **Near Me** lists the 10 closest stops with walking times
-- Shortcuts to every bus interchange and terminal in Singapore, grouped by area with dots for the MRT and LRT lines there, taken from LTA's stop list so that openings and closures show by themselves. Stations come from the stop's name, or from `STATIONS_BY_STOP` in `mrt-names.js` for places such as Tuas Ter (EW33)
+- Shortcuts to every bus interchange and terminal in Singapore, grouped by area with dots for the MRT and LRT lines there, taken from LTA's stop list so that openings and closures show by themselves. Stations come from the stop's name, or from `STATIONS_BY_STOP` in `mrt-names.js` for places such as Tuas Ter (EW33). Woodlands Int has two codes, 46009 and 46008, which share one page (`BERTHS` in `core.js`)
 - Stops near an MRT or LRT station carry its line and number
 
 ### MRT map

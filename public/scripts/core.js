@@ -17,6 +17,15 @@ function stopByCode(code) {
   }
   return _stopIdx.get(code);
 }
+// Interchanges with a code for each berth, which have one page for all of them: { the code of the page: [codes] }
+const BERTHS = { 46009: ['46009', '46008'] }; // Woodlands Int
+const berthsOf = code => BERTHS[code] || [code];
+const pageOf = code => Object.keys(BERTHS).find(main => BERTHS[main].includes(code)) || code;
+// A list of stops with one entry for each page
+function onePerPage(stops) {
+  const pages = new Set();
+  return stops.map(s => stopByCode(pageOf(s.BusStopCode)) || s).filter(s => !pages.has(s.BusStopCode) && pages.add(s.BusStopCode));
+}
 const _stopHay = new WeakMap();
 function stopHaystack(st) {
   let h = _stopHay.get(st);

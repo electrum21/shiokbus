@@ -51,7 +51,7 @@ async function findNearby() {
     dist: distMetres(userLat, userLng, parseFloat(s.Latitude), parseFloat(s.Longitude))
   }));
   withDist.sort((a,b) => a.dist - b.dist);
-  const top10 = withDist.slice(0, 10);
+  const top10 = onePerPage(withDist.slice(0, 11)).map(s => withDist.find(d => d.BusStopCode === s.BusStopCode)).slice(0, 10);
 
   btn.classList.remove('loading');
   if (sub) sub.textContent = `${stops.length.toLocaleString()} Stops Searched`;
@@ -408,18 +408,6 @@ function buildPrivateStopCard(privateSvc, dir, arrivals, stopCode, cardIndex) {
   });
 }
 
-function dualLoopVisitLabel(serviceNo, visitNumber) {
-  // Returns a short label like "Dr 10" or "Dr 4" for dual-loop buses based on VisitNumber
-  // VisitNumber "1" = first loop (west/dir1), "2" = second loop (east/dir2)
-  const dualData = DUAL_LOOP_SVCS[normalizeServiceNo(serviceNo.replace(/^0+/,'').toUpperCase())];
-  if (!dualData) return null;
-  const loopDesc = visitNumber === '2' ? dualData.dir2 : dualData.dir1;
-  if (!loopDesc) return null;
-  // Extract last 2 words for a compact label e.g. "Pasir Ris Dr 10" → "Dr 10"
-  const words = loopDesc.trim().split(/\s+/);
-  return words.slice(-2).join(' ');
-}
-
 // Renders the full stop arrivals view for a given bus stop code. Takes the
 // raw LTA BusArrival API response and builds the bus cards — one per service,
 // showing the next three arrival times with load indicators and bus type icons.
@@ -450,14 +438,14 @@ async function refreshArrivals(btn) {
   _arrivalsTried = Date.now();
   if (btn) { btn.disabled = true; btn.textContent = '↻ Refreshing…'; }
   try {
-    const data = await fetchLTA(code);
+    const data = await fetchPageArrivals(code);
     if (req !== _stopReq || code !== window._lastRenderCode) return;
     const box = document.getElementById('results-stop');
     const open = {}, campus = {}, newsOpen = !!box.querySelector('.news-group[open]'),
       idleOpen = box.querySelector('#not-running details')?.open;
     box.querySelectorAll('.bus-card[data-svc]').forEach(card => {
       const timing = card.querySelector('.stop-timing-panel');
-      open[card.dataset.svc] = { sun: card.querySelector('.sun-panel').classList.contains('open'),
+      open[card.dataset.stopCode + card.dataset.svc] = { sun: card.querySelector('.sun-panel').classList.contains('open'),
         timing: timing.style.display === 'block' ? timing.innerHTML : null };
     });
     ['ntu-cards', 'nus-cards'].forEach(id => { campus[id] = document.getElementById(id)?.innerHTML; });
@@ -467,7 +455,7 @@ async function refreshArrivals(btn) {
     render(code, data);
     box.classList.add('refreshed');
     box.querySelectorAll('.bus-card[data-svc]').forEach(card => {
-      const was = open[card.dataset.svc];
+      const was = open[card.dataset.stopCode + card.dataset.svc];
       if (was?.sun) togglePanel(card.querySelector('.sun-panel').id.slice(2));
       if (was?.timing) {
         const timing = card.querySelector('.stop-timing-panel');
@@ -550,7 +538,9 @@ function render(code, data) {
     return;
   }
 
-  svcs.sort((a,b) => parseInt(a.ServiceNo) - parseInt(b.ServiceNo) || a.ServiceNo.localeCompare(b.ServiceNo));
+  svcs.sort((a,b) => parseInt(a.ServiceNo) - parseInt(b.ServiceNo) || a.ServiceNo.localeCompare(b.ServiceNo)); // the berths of one service stay in order
+  const services = new Set(svcs.map(s => s.ServiceNo)).size;
+  const berths = berthsOf(code), saved = berths.map(b => 'stop_' + b).find(k => (window._favs || {})[k]);
 
   let html = `
     <div class="stop-hero">
@@ -559,28 +549,28 @@ function render(code, data) {
           <div class="stop-title" id="stop-title-${code}" style="flex:1;min-width:0">${stopLabel(name, true)}</div>
           <button class="icon-btn" title="Share a Link to This Stop" aria-label="Share a Link to This Stop" onclick="shareView()"><i class="fa-solid fa-share-nodes"></i></button>
           <button class="icon-btn" title="Show on Map" aria-label="Show on Map" onclick="viewStopOnMap('${code}')"><i class="fa-solid fa-location-dot"></i></button>
-          <button class="icon-btn fav-btn" data-key="stop_${code}" title="Save This Stop" aria-label="Save This Stop" onclick="addStopFav('${code}',${jsArg(name)},${jsArg(road)})" style="color:${(window._favs||{})['stop_'+code]?'var(--yellow)':'var(--muted)'}">${(window._favs||{})['stop_'+code]?'<i class="fa-solid fa-star"></i>':'<i class="fa-regular fa-star"></i>'}</button>
+          <button class="icon-btn fav-btn" data-key="${saved || 'stop_' + code}" title="Save This Stop" aria-label="Save This Stop" onclick="addStopFav('${saved ? saved.slice(5) : code}',${jsArg(name)},${jsArg(road)})" style="color:${saved?'var(--yellow)':'var(--muted)'}">${saved?'<i class="fa-solid fa-star"></i>':'<i class="fa-regular fa-star"></i>'}</button>
         </div>
-        <div class="stop-road-block">${/^\d{5}$/.test(code) ? code : ''}${road ? `<span>${escapeHtml(road)}</span>` : ''}</div>
+        <div class="stop-road-block">${/^\d{5}$/.test(code) ? berths.join(' and ') : ''}${road ? `<span>${escapeHtml(road)}</span>` : ''}</div>
         ${(() => { const si = stopByCode(code); const lat = parseFloat(si?.Latitude), lng = parseFloat(si?.Longitude); const fc = getRainForCoords(lat, lng); return rainBadgeHtml(fc); })()}
       </div>
     </div>
-    <div class="news-slot" data-news-stop="${code}"></div>
+    ${berths.map(b => `<div class="news-slot" data-news-stop="${b}"></div>`).join('')}
     <div class="refresh-row">
-      <div class="results-label">${serviceCount(svcs.length)}</div>
+      <div class="results-label">${serviceCount(services)}</div>
       <div class="refresh-group"><span id="arrivals-age">Updated Just Now</span>
       <button class="refresh-btn" onclick="refreshArrivals(this)">↻ Refresh</button></div>
     </div>`;
 
   svcs.forEach((s,i) => {
+    const at = s.berth || code;
     const nb=s.NextBus, nb2=s.NextBus2, nb3=s.NextBus3;
     const m1=minsFrom(nb.EstimatedArrival);
     const m2=nb2.EstimatedArrival ? minsFrom(nb2.EstimatedArrival) : null;
     const m3=nb3.EstimatedArrival ? minsFrom(nb3.EstimatedArrival) : null;
-    const _isDualForPill = normalizeServiceNo((s?.ServiceNo||'').replace(/^0+/,'').toUpperCase()) in DUAL_LOOP_SVCS;
     const times = [[m1,nb],[m2,nb2],[m3,nb3]].filter(([m]) => m !== null).map(([m, bus]) => ({
       ...arrivalText(m), icon: busIcon(bus),
-      tag: _isDualForPill ? dualLoopVisitLabel(s.ServiceNo, bus.VisitNumber) : '',
+      tag: dualLoopTag(s.ServiceNo, at, bus.VisitNumber),
     }));
     const op = (s.Operator||'').toUpperCase();
     const svcKey1 = normalizeServiceNo(s.ServiceNo.replace(/^0+/,'').toUpperCase()) + '-1';
@@ -588,16 +578,16 @@ function render(code, data) {
     const info1 = ALL_SERVICES?.[svcKey1] || null;
     const info2 = ALL_SERVICES?.[svcKey2] || null;
     const opCls = opClass(op, !!(info1?._isPrivate||info2?._isPrivate));
-    const { from, to, dir } = busPlaces(s.ServiceNo, code, nb);
+    const { from, to, dir } = busPlaces(s.ServiceNo, at, nb);
     html += busCardHtml({
-      id: i, attrs: `data-stop-code="${code}" data-svc="${s.ServiceNo}"`, svc: s.ServiceNo, stop: code, dir,
+      id: i, attrs: `data-stop-code="${at}" data-svc="${s.ServiceNo}"`, svc: s.ServiceNo, stop: at, dir,
       plate: { cls: opCls, text: formatSvcNo(s.ServiceNo) }, to, from, times,
       hint: m2 === null ? '' : seatsHintHtml([{ mins: m1, bus: nb }, { mins: m2, bus: nb2 }]),
-      actions: actionButton('fa-regular fa-bell', 'Alert Me', `openAlertChoice('${code}','${s.ServiceNo}')`)
-        + actionButton('fa-thumbtack', 'My Buses', `openPinChoice('${code}','${s.ServiceNo}')`, `data-pin="${code}|${s.ServiceNo}"`)
-        + actionButton('fa-regular fa-clock', 'First / Last', `toggleStopTiming(${i},'${s.ServiceNo}','${code}',${dir})`),
+      actions: actionButton('fa-regular fa-bell', 'Alert Me', `openAlertChoice('${at}','${s.ServiceNo}')`)
+        + actionButton('fa-thumbtack', 'My Buses', `openPinChoice('${at}','${s.ServiceNo}')`, `data-pin="${at}|${s.ServiceNo}"`)
+        + actionButton('fa-regular fa-clock', 'First / Last', `toggleStopTiming(${i},'${s.ServiceNo}','${at}',${dir})`),
       details: `<div class="stop-timing-panel" id="stp${i}" style="display:none"><div class="stop-timing-inner" id="sti${i}"></div></div>
-        <div data-seat="${escapeHtml(JSON.stringify({ svc: s.ServiceNo, stop: code, dir, visit: +nb.VisitNumber || 1, dd: nb.Type === 'DD',
+        <div data-seat="${escapeHtml(JSON.stringify({ svc: s.ServiceNo, stop: at, dir, visit: +nb.VisitNumber || 1, dd: nb.Type === 'DD',
           gps: [nb.Latitude, nb.Longitude, nb2?.Latitude, nb2?.Longitude] }))}"></div>`,
     });
   });
@@ -612,7 +602,7 @@ function render(code, data) {
     privateCount++;
   });
   if (privateCount) {
-    html = html.replace(`>${serviceCount(svcs.length)}<`, `>${serviceCount(svcs.length + privateCount)}<`);
+    html = html.replace(`>${serviceCount(services)}<`, `>${serviceCount(services + privateCount)}<`);
     html += privateHtml;
   }
   if (!svcs.length && !privateCount && !hasNtu(code) && !hasNus(code)) html = html.replace(`>${serviceCount(0)}<`, '>No Buses Now<') + '<p class="empty-note">No buses are on their way to this stop right now.</p>';
@@ -623,9 +613,9 @@ function render(code, data) {
   renderNusStopCards(code, svcs.length);
   if (/^\d{5}$/.test(code)) {
     document.getElementById('results-stop').insertAdjacentHTML('beforeend',
-      `<div id="not-running" data-stop="${code}" data-live="${svcs.map(s => s.ServiceNo).join(',')}"></div>`);
+      `<div id="not-running" data-stop="${code}" data-live="${[...new Set(svcs.map(s => s.ServiceNo))].join(',')}"></div>`);
   }
-  loadStopTimes(code);
+  berths.forEach(loadStopTimes);
   fillNewsSlots();
 
   // Inject train alert warning button if this stop's MRT lines are disrupted
@@ -1014,25 +1004,7 @@ async function loadArrivalsInRoute(code, stopSeq) {
       const opCls = opClass(op, !!(info1?._isPrivate||info2?._isPrivate));
       const destLabel = `<div class="rs-dest-label" data-pill="${s.ServiceNo}|${code}">${escapeHtml(busPlaces(s.ServiceNo, code, nb).to)}</div>`; // as on the stop's own page
 
-      const svcNorm = normalizeServiceNo(s.ServiceNo.replace(/^0+/, '').toUpperCase());
-      const isDoubleLoop = svcNorm in DUAL_LOOP_SVCS;
-      const isOverlappedStop = (() => {
-        if (!routeData) return false;
-        const dir = routeData.directions?.[routeData.currentDir];
-        if (!dir || !code) return false;
-        const target = padCode(code);
-        let seen = 0;
-        for (const st of dir.stops || []) {
-          if (!st?.BusStopCode) continue;
-          if (padCode(st.BusStopCode) === target) seen++;
-          if (seen > 1) return true;
-        }
-        return false;
-      })();
-      function getLoopLabel(busNb) {
-        if (!isDoubleLoop || !isOverlappedStop || !busNb) return null;
-        return dualLoopVisitLabel(s.ServiceNo, String(busNb.VisitNumber || '1'));
-      }
+      const getLoopLabel = bus => bus && dualLoopTag(s.ServiceNo, code, bus.VisitNumber);
       liveHtml += `<div class="rs-arrival-row">
         <div class="rs-svc-col ${opCls}" onclick="goToService('${s.ServiceNo}', '${code}')">${formatSvcNo(s.ServiceNo)}${destLabel}</div>
         ${timeCell(m1, nb, getLoopLabel(nb))}

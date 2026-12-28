@@ -84,8 +84,8 @@ function fillLastBuses() {
     el.innerHTML = lastBusHtml(...el.dataset.lastBus.split('|'));
   });
   const box = document.getElementById('not-running');
-  const stop = box?.dataset.stop, all = _stopTimes[stop];
-  if (!Array.isArray(all)) return;
+  const berths = box ? berthsOf(box.dataset.stop) : [], all = berths.flatMap(b => Array.isArray(_stopTimes[b]) ? _stopTimes[b] : []);
+  if (!berths.some(b => Array.isArray(_stopTimes[b])) || berths.some(b => _stopTimes[b]?.loading)) return;
   const live = new Set(box.dataset.live.split(',').map(normalizeServiceNo));
   const here = new Set(all.map(t => normalizeServiceNo(t.s)));
   const idle = [...here].filter(s => !live.has(s) && !EXCLUDED_SERVICES.has(s)
@@ -95,7 +95,7 @@ function fillLastBuses() {
   box.innerHTML = !idle.length ? '' : `<details class="idle-buses"${open ? ' open' : ''}>
     <summary><span>${idle.length} Not Running Now</span><i class="fa-solid fa-chevron-down"></i></summary>
     ${idle.map(svc => {
-      const info = ALL_SERVICES?.[svc + '-1'] || ALL_SERVICES?.[svc + '-2'];
+      const info = ALL_SERVICES?.[svc + '-1'] || ALL_SERVICES?.[svc + '-2'], stop = berths.find(b => stopTimesOf(b, svc));
       return `<button class="idle-bus" onclick="goToService('${escapeHtml(svc)}', '${stop}')">
         <span class="svc-drop-num ${opClass(info?.Operator || '', false)}">${escapeHtml(formatSvcNo(svc))}</span>
         <span>${notRunningText(stopTimesOf(stop, svc))}</span></button>`;

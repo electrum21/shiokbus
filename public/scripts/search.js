@@ -323,7 +323,7 @@ async function doSearch() {
   const raw = document.getElementById('stopInput').value.trim();
   // Use lastStopCode if input matches the display name we set (i.e. not a raw code typed by user)
   const digits = raw.replace(/\D/g,'');
-  const code = (lastStopCode && raw !== digits) ? lastStopCode : digits;
+  const code = pageOf((lastStopCode && raw !== digits) ? lastStopCode : digits);
   if (!code) return;
   const req = ++_stopReq;
   lastStopCode = _shownStop = code;
@@ -334,7 +334,7 @@ async function doSearch() {
   document.getElementById('results-stop').innerHTML =
     `<div class="loading-state"><div class="bus-loader"><i class="fa-solid fa-bus"></i></div><div class="loading-txt">Fetching Arrivals…</div></div>`;
   try {
-    const data = await fetchLTA(code);
+    const data = await fetchPageArrivals(code);
     if (req !== _stopReq) return;
     const privateAtStop = getPrivateServicesForStop(code);
     if (privateAtStop.length && (!data.Services || !data.Services.length)) {

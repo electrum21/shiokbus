@@ -31,6 +31,7 @@ function runUnifiedSearch() {
     ? takeMatches(ALL_STOPS, s => s.BusStopCode.startsWith(raw), 10)
     : takeMatches(ALL_STOPS, s => { const h = stopHaystack(s); return words.every(w => h.includes(w)); }, 10);
 
+  unifiedMatches = onePerPage(unifiedMatches);
   if (!unifiedMatches.length) {
     box.className = 'stop-name-results open';
     box.innerHTML = `<div class="sn-empty">No stops found for "<strong>${escapeHtml(raw)}</strong>"</div>`;
@@ -43,7 +44,7 @@ function runUnifiedSearch() {
   renderUnifiedResults();
 
   // If exact 5-digit code match, auto-load immediately
-  if (isCode && raw.length === 5 && unifiedMatches.length === 1 && unifiedMatches[0].BusStopCode === raw) {
+  if (isCode && raw.length === 5 && unifiedMatches.length === 1 && unifiedMatches[0].BusStopCode === pageOf(raw)) {
     selectUnifiedStop(0);
   }
 }
@@ -72,7 +73,7 @@ function selectUnifiedStop(i) {
   document.getElementById('nearbySection').style.display = 'none';
   document.getElementById('results-stop').innerHTML =
     `<div class="loading-state"><div class="bus-loader"><i class="fa-solid fa-bus"></i></div><div class="loading-txt">Fetching Arrivals…</div></div>`;
-  fetchLTA(s.BusStopCode).then(data => {
+  fetchPageArrivals(s.BusStopCode).then(data => {
     if (req !== _stopReq) return;
     render(s.BusStopCode, data);
     rememberStopHistory(s.BusStopCode);
@@ -136,6 +137,16 @@ async function fetchLTA(code) {
   if (json.error) throw new Error('LTA DataMall for bus arrivals is currently unavailable. Please try again shortly.');
   if (!json.Services) throw new Error('LTA DataMall for bus arrivals is currently unavailable. Please try again shortly.');
   return { Services: json.Services };
+}
+
+// The live times for a stop's page. At an interchange with several berths each service has its own, as `berth`.
+async function fetchPageArrivals(code) {
+  const berths = berthsOf(code);
+  if (berths.length === 1) return fetchLTA(code);
+  let got = {};
+  try { got = await fetchArrivalsFor(berths); } catch(e) { logError('loading arrivals', e); }
+  if (berths.some(b => !got[b])) throw new Error('LTA DataMall for bus arrivals is currently unavailable. Please try again shortly.');
+  return { Services: berths.flatMap(berth => got[berth].map(s => ({ ...s, berth }))) };
 }
 
 // ── FETCH ALL BUS STOPS (paginated, cached) ──
@@ -373,135 +384,75 @@ function getLoopDestLabel(serviceNo, currentStopCode) {
   return outbound; // best guess while fetch is in-flight
 }
 
-function getDualLoopDestLabel(serviceNo, currentStopCode) {
-  // Dual-loop: Terminal → West Loop turnaround → Terminal → East Loop turnaround → Terminal
-  // Segments:
-  //   1: Terminal → West turnaround  (outbound west)
-  //   2: West turnaround → Terminal  (inbound west / same road as outbound east start)
-  //   3: Terminal → East turnaround  (outbound east)
-  //   4: East turnaround → Terminal  (inbound east)
-  const dualData = DUAL_LOOP_SVCS[serviceNo];
-  if (!dualData) return { from: null, to: null };
+// A dual loop service leaves its interchange for one loop, comes back, and leaves again for the other. Where each loop starts:
+// the same stop, except at Woodlands Int, which has a code for each berth, and for 811, which does not call at Yishun Int
+// in between. LTA's route of 265 starts at the far end of its second loop.
+const SECOND_LOOP_FROM = { 811: null, 911: '46008', 912: '46008', 913: '46008' };
+const FIRST_LOOP_FROM = { 265: '54009' };
+function dualLoopStarts(svc) {
+  const first = FIRST_LOOP_FROM[svc] || ALL_SERVICES?.[svc + '-1']?.OriginCode;
+  return { first, second: svc in SECOND_LOOP_FROM ? SECOND_LOOP_FROM[svc] : first };
+}
 
-  const svcData = ALL_SERVICES?.[normalizeServiceNo(serviceNo) + '-1'];
-  const homeCode = svcData?.OriginCode;
-  const homeName = homeCode ? stopName(homeCode) : serviceNo;
-  const loop1Label = dualData.dir1 || '';
-  const loop2Label = dualData.dir2 || '';
+// Which loop a bus takes from a stop where both start, as "St 81", by LTA's visit number. Empty at every other stop: the
+// pill says it there.
+function dualLoopTag(serviceNo, code, visit) {
+  const svc = normalizeServiceNo((serviceNo || '').replace(/^0+/, '').toUpperCase()), loops = DUAL_LOOP_SVCS[svc];
+  if (!loops) return '';
+  const { first, second } = dualLoopStarts(svc);
+  if (code !== first || code !== second) return '';
+  return ((String(visit) === '2' ? loops.dir2 : loops.dir1) || '').trim().split(/\s+/).slice(-2).join(' ');
+}
 
-  // At the terminal stop itself — show both loop labels on separate lines
-  if (homeCode && currentStopCode === homeCode) {
-    const bothLoops = [loop1Label, loop2Label].filter(Boolean).map(turnTo).join('\n');
-    return { from: homeName, to: bothLoops };
-  }
+// Where the buses of a dual loop service come from and go to at each stop on the way: { code: { from, to } }
+function dualLoopPlaces(svc, route) {
+  const { dir1, dir2 } = DUAL_LOOP_SVCS[svc], { first, second } = dualLoopStarts(svc), home = stopName(first), places = {};
+  const start = Math.max(0, route.findIndex(s => s.BusStopCode === first));
+  const line = [...route.slice(start), ...route.slice(0, start)];
+  const mid = second ? line.findIndex((s, i) => i && s.BusStopCode === second) : -1;
+  // Where a loop turns round: the stop in loop-midpoints.json, the only one on the road it is named after, or the middle
+  const turn = (from, to, road, known) => {
+    const at = line.findIndex((s, i) => i > from && i < to && s.BusStopCode === known);
+    if (at > 0) return at;
+    const on = line.map((s, i) => i).filter(i => i > from && i < to && stopByCode(line[i].BusStopCode)?.RoadName === road);
+    return on.length === 1 ? on[0] : from + 1 + Math.floor((to - from - 1) / 2);
+  };
+  const turn1 = turn(0, mid > 0 ? mid : line.length, dir1, LOOP_SVC_MIDPOINTS[svc + 'West']?.BusStopCode);
+  const turn2 = turn(mid > 0 ? mid : turn1, line.length, dir2, LOOP_SVC_MIDPOINTS[svc + 'East']?.BusStopCode);
+  line.forEach((s, i) => {
+    places[s.BusStopCode] = i <= turn1 ? { from: home, to: turnTo(dir1) }
+      : i <= mid ? { from: dir1, to: home }
+      : i <= turn2 ? { from: mid > 0 ? home : dir1, to: turnTo(dir2) }
+      : { from: dir2, to: home };
+  });
+  return places;
+}
 
-  const cacheKey = 'dual_' + serviceNo;
-  const cached = _loopSeqCache[cacheKey];
+function getDualLoopDestLabel(serviceNo, code) {
+  const loops = DUAL_LOOP_SVCS[serviceNo];
+  if (!loops) return { from: null, to: null };
+  const { first, second } = dualLoopStarts(serviceNo), home = first ? stopName(first) : serviceNo;
+  if (code === first) return { from: home, to: (second && second !== first ? [loops.dir1] : [loops.dir1, loops.dir2]).filter(Boolean).map(turnTo).join('\n') };
+  if (code === second) return { from: home, to: turnTo(loops.dir2) };
 
-  function labelFromSeq(seq, seqMap) {
-    // seqMap has special keys: _term1 (first terminal seq=1), _term2 (mid terminal return), _term3 (last)
-    // _loop1 = turnaround stop seq for west loop
-    // _loop2 = turnaround stop seq for east loop
-    const term2 = seqMap._term2; // sequence where bus returns to terminal between loops
-    const loop1 = seqMap._loop1;
-    const loop2 = seqMap._loop2;
-    if (!term2) return { from: homeName, to: turnTo(loop1Label || loop2Label) };
-    if (seq <= loop1)       return { from: homeName,    to: turnTo(loop1Label) }; // outbound west
-    if (seq <= term2)       return { from: loop1Label,  to: homeName   }; // inbound west
-    if (seq <= loop2)       return { from: homeName,    to: turnTo(loop2Label) }; // outbound east
-    return                         { from: loop2Label,  to: homeName   }; // inbound east
-  }
-
-  if (cached) {
-    const seq = cached[currentStopCode];
-    if (seq != null) return labelFromSeq(seq, cached);
-    return { from: homeName, to: turnTo(loop1Label) };
-  }
-
-  // Fetch route once to map stop codes to sequences
-  if (!_loopSeqCache[cacheKey + '_pending']) {
-    _loopSeqCache[cacheKey + '_pending'] = true;
-    fetchBusRoute(serviceNo).then(stops => {
-      const map = {};
-      // Build sequence map: for stops appearing multiple times, use MAX seq
-      // (except terminal — use MIN so stop #1 shows as outbound)
-      stops.forEach(s => {
-        const prev = map[s.BusStopCode];
-        if (s.BusStopCode === homeCode) {
-          if (prev == null || s.StopSequence < prev) map[s.BusStopCode] = s.StopSequence;
-        } else {
-          if (prev == null || s.StopSequence > prev) map[s.BusStopCode] = s.StopSequence;
-        }
-      });
-
-      // Find the terminal's appearances (sorted ascending)
-      const termSeqs = stops
-        .filter(s => s.BusStopCode === homeCode)
-        .map(s => s.StopSequence)
-        .sort((a, b) => a - b);
-      // termSeqs[0]=1 (start), termSeqs[1]=mid-return, termSeqs[2]=end
-      map._term2 = termSeqs[1] || null;
-
-      // West loop turnaround: use loop-midpoints.json StopSequence if available
-      // (more accurate than max-seq, as it points to the actual road midpoint)
-      const midpointInfo = LOOP_SVC_MIDPOINTS[serviceNo + 'West'];
-      if (midpointInfo?.StopSequence) {
-        map._loop1 = midpointInfo.StopSequence;
-      } else {
-        // Fallback: midpoint of west loop stop range
-        const westStops = stops.filter(s =>
-          s.StopSequence > (termSeqs[0] || 0) &&
-          s.StopSequence < (termSeqs[1] || Infinity) &&
-          s.BusStopCode !== homeCode
-        );
-        const wMid = Math.floor(westStops.length / 2);
-        map._loop1 = westStops[wMid]?.StopSequence ?? null;
-      }
-
-      // East loop turnaround: use loop-midpoints.json "358E" entry if available
-      const eastMidpointInfo = LOOP_SVC_MIDPOINTS[serviceNo + 'East'];
-      if (eastMidpointInfo?.StopSequence) {
-        map._loop2 = eastMidpointInfo.StopSequence;
-        // Also use the stored _term2 from the east loop entry for accuracy
-        if (eastMidpointInfo._term2) map._term2 = eastMidpointInfo._term2;
-      } else {
-        // Fallback: midpoint of east loop stop range
-        const eastStops = stops.filter(s =>
-          s.StopSequence > (termSeqs[1] || 0) &&
-          s.StopSequence < (termSeqs[2] || Infinity) &&
-          s.BusStopCode !== homeCode
-        );
-        const eMid = Math.floor(eastStops.length / 2);
-        map._loop2 = eastStops[eMid]?.StopSequence ?? null;
-      }
-
-      _loopSeqCache[cacheKey] = map;
-      delete _loopSeqCache[cacheKey + '_pending'];
-
-      // Re-render all visible pills for this service
-      document.querySelectorAll('.bus-card').forEach(col => {
-        const numEl = col.querySelector('.bus-num');
-        if (!numEl) return;
-        const norm = t => t.trim().replace(/^0+/, '').toUpperCase();
-        if (norm(numEl.textContent) !== norm(serviceNo)) return;
-        // Get the stop code this card is for
-        const card = col.closest('.bus-card');
-        if (!card) return;
-        const stopCode = card.dataset.stopCode;
-        if (!stopCode) return;
-        const seq = map[stopCode];
-        const labels = seq != null ? labelFromSeq(seq, map) : { from: homeName, to: turnTo(loop1Label) };
-        const fromEl = col.querySelector('.bus-num-from');
-        const toEl   = col.querySelector('.bus-num-to');
-        if (fromEl) fromEl.textContent = labels.from || '';
-        if (toEl)   toEl.textContent   = headTo(labels.to);
+  const key = 'dual_' + serviceNo, known = _loopSeqCache[key];
+  if (!known && !_loopSeqCache[key + '_pending']) {
+    _loopSeqCache[key + '_pending'] = true;
+    fetchBusRoute(serviceNo).then(route => {
+      _loopSeqCache[key] = dualLoopPlaces(serviceNo, route);
+      // Pills that are on the page already
+      document.querySelectorAll('.bus-card[data-stop-code]').forEach(card => {
+        if (normalizeServiceNo((card.dataset.svc || '').replace(/^0+/, '').toUpperCase()) !== serviceNo) return;
+        const { from, to } = getDualLoopDestLabel(serviceNo, card.dataset.stopCode);
+        const fromEl = card.querySelector('.bus-num-from'), toEl = card.querySelector('.bus-num-to');
+        if (fromEl) fromEl.textContent = from || '';
+        if (toEl) toEl.textContent = headTo(to);
       });
       refreshRoutePills(serviceNo);
       if (PINS.some(p => normalizeServiceNo(p.svc) === serviceNo)) renderMyBuses();
-    }).catch(() => { delete _loopSeqCache[cacheKey + '_pending']; });
+    }).catch(() => {}).finally(() => { delete _loopSeqCache[key + '_pending']; });
   }
-
-  return { from: homeName, to: [loop1Label, loop2Label].filter(Boolean).map(turnTo).join('\n') }; // best guess while fetch is in-flight
+  return known?.[code] || { from: home, to: turnTo(loops.dir1 || loops.dir2) }; // the best guess until the route is here
 }
 
 // LTA stores services like "NR1", "518e", "10e" inconsistently across datasets.
