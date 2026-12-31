@@ -209,5 +209,168 @@
         }
       ]
     }
+  },
+  "67009": {
+    "name": "Sengkang Interchange",
+    "checked": "2026-12-31",
+    "source": "Berths from Land Transport Guru, checked against the services LTA lists at this stop. The drawing is a simple sketch of the berths, not a copy of any plan.",
+    "alighting": "No boarding here",
+    "berths": {
+      "B1": {
+        "services": [
+          "371",
+          "372"
+        ],
+        "also": "Boarding point for the North-East Line bridging bus towards Punggol Coast and the Sengkang LRT East Loop bridging bus"
+      },
+      "B2": {
+        "services": [
+          "159",
+          "159A",
+          "163",
+          "163A",
+          "163B",
+          "374"
+        ],
+        "also": "Boarding point for the North-East Line bridging bus towards HarbourFront and the Sengkang LRT West Loop bridging bus"
+      },
+      "B3": {
+        "services": [
+          "80",
+          "80A",
+          "87"
+        ]
+      },
+      "B4": {
+        "services": [
+          "83",
+          "86"
+        ]
+      }
+    },
+    "layout": {
+      "width": 560,
+      "height": 250,
+      "zones": [
+        {
+          "kind": "road",
+          "x": 0,
+          "y": 0,
+          "w": 560,
+          "h": 40
+        },
+        {
+          "kind": "park",
+          "x": 0,
+          "y": 46,
+          "w": 560,
+          "h": 130
+        },
+        {
+          "kind": "platform",
+          "x": 0,
+          "y": 176,
+          "w": 560,
+          "h": 30
+        }
+      ],
+      "labels": [
+        {
+          "text": "Sengkang Square",
+          "x": 280,
+          "y": 25
+        },
+        {
+          "text": "▼",
+          "x": 180,
+          "y": 226
+        },
+        {
+          "text": "▼",
+          "x": 400,
+          "y": 226
+        },
+        {
+          "text": "Concourse to Sengkang MRT / LRT and Compass One",
+          "x": 280,
+          "y": 244
+        }
+      ],
+      "boxes": [
+        {
+          "id": "A",
+          "x": 14,
+          "y": 58,
+          "w": 100,
+          "h": 50,
+          "bus": [
+            {
+              "x": 22,
+              "y": 118,
+              "w": 64,
+              "h": 22
+            },
+            {
+              "x": 22,
+              "y": 146,
+              "w": 64,
+              "h": 22
+            }
+          ]
+        },
+        {
+          "id": "B1",
+          "x": 130,
+          "y": 58,
+          "w": 100,
+          "h": 58,
+          "bus": {
+            "x": 145,
+            "y": 124,
+            "w": 70,
+            "h": 26
+          }
+        },
+        {
+          "id": "B2",
+          "x": 238,
+          "y": 58,
+          "w": 100,
+          "h": 58,
+          "bus": {
+            "x": 253,
+            "y": 124,
+            "w": 70,
+            "h": 26
+          }
+        },
+        {
+          "id": "B3",
+          "x": 346,
+          "y": 58,
+          "w": 100,
+          "h": 58,
+          "bus": {
+            "x": 361,
+            "y": 124,
+            "w": 70,
+            "h": 26
+          }
+        },
+        {
+          "id": "B4",
+          "x": 454,
+          "y": 58,
+          "w": 100,
+          "h": 58,
+          "bus": {
+            "x": 469,
+            "y": 124,
+            "w": 70,
+            "h": 26
+          }
+        }
+      ]
+    }
   }
 }
