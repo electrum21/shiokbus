@@ -45,6 +45,14 @@ test('the drawing picks out the berth of one service, and describes itself in wo
   assert.doesNotMatch(app.run(`berthPlanSvg(plan)`), /bp-box on|bp-svc on|bp-bus on/, 'nothing is picked out without a service');
 });
 
+test('the pills are in the colour of the operator once the list is here', () => {
+  const app = loadApp();
+  app.run(`ALL_SERVICES = { '3-1': { Operator: 'GAS' }, '50-1': { Operator: 'SBST' } }`);
+  assert.match(app.run(`berthPill('3', false)`), /svc-drop-num op-gas/);
+  assert.match(app.run(`berthPill('50', false)`), /svc-drop-num op-sbs/);
+  assert.doesNotMatch(app.run(`berthPill('999', false)`), /svc-drop-num/, 'plain when LTA does not list it');
+});
+
 test('text in a plan cannot become markup', () => {
   const app = loadApp();
   const evil = plain(plans['65009']);
@@ -63,6 +71,8 @@ test('the sheet lists every berth, says when it was checked and where it comes f
   assert.match(html, /Service 43 leaves from <b>Berth B5<\/b>/);
   assert.equal(html.match(/class="bp-row/g).length, 5);
   assert.match(html, /Checked on 31 Dec 2026/);
+  assert.equal(html.match(/class="news-chip news-chip-static/g).length, 24, 'every service is a pill');
+  assert.match(html, /news-chip-static bp-on">43</, 'the pill of the service is picked out');
   assert.match(html, /Land Transport Guru/);
   assert.match(html, /Not to scale/);
 });

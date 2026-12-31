@@ -2908,7 +2908,11 @@ body .app-footer p a, body.light .app-footer p a { color: inherit; text-underlin
 .bp-label { font: 500 11px var(--body); fill: var(--muted); }
 .bp-list { margin: 0 0 8px; }
 .bp-row { display: flex; gap: 12px; padding: 8px 0; border-top: 1px solid var(--card-border); font: 500 14px/1.4 var(--body); color: var(--white); }
-.bp-row b { flex: 0 0 28px; }
+.bp-row b { flex: 0 0 28px; padding-top: 6px; }
+.bp-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.bp-pills .news-chip { padding: 4px 9px; min-height: 0; }
+.bp-pills .bp-on { box-shadow: 0 0 0 2px var(--white); }
+.bp-row small { margin-top: 6px; }
 .bp-row.on b { color: var(--green); }
 .bp-row small { display: block; font-size: 12px; color: var(--muted); }
 .bp-foot { margin: 8px 0 0; font: 400 12px/1.5 var(--body); color: var(--muted); }

@@ -63,12 +63,18 @@ function berthDate(iso) {
   return y ? `${d} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1]} ${y}` : '';
 }
 
+// A service as a pill in its operator's colour, as in the news cards. It is plain until LTA's list of services is here.
+function berthPill(s, on) {
+  const info = newsServiceInfo(normalizeServiceNo(s));
+  return `<span class="news-chip news-chip-static${info ? ` svc-drop-num ${opClass(info.Operator, !!info._isPrivate)}` : ''}${on ? ' bp-on' : ''}">${escapeHtml(formatSvcNo(s))}</span>`;
+}
+
 // What the sheet holds: the drawing, then the same information as a list
 function berthPlanHtml(plan, svc = '') {
   const picked = berthOfService(plan, svc);
   const list = Object.keys(plan.berths).map(id => {
     const b = plan.berths[id];
-    return `<div class="bp-row${id === picked ? ' on' : ''}"><b>${escapeHtml(id)}</b><span>${b.services.map(escapeHtml).join(' · ')}${b.also ? `<small>${escapeHtml(b.also)}</small>` : ''}</span></div>`;
+    return `<div class="bp-row${id === picked ? ' on' : ''}"><b>${escapeHtml(id)}</b><span><span class="bp-pills">${b.services.map(x => berthPill(x, x.toLowerCase() === String(svc).toLowerCase())).join('')}</span>${b.also ? `<small>${escapeHtml(b.also)}</small>` : ''}</span></div>`;
   }).join('');
   const date = berthDate(plan.checked);
   return `${picked ? `<p class="bp-pick">Service ${escapeHtml(svc)} leaves from <b>Berth ${escapeHtml(picked)}</b>.</p>` : ''}
