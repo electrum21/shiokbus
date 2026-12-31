@@ -2,8 +2,8 @@
 // pages are for everyone.
 // ── NEWS ──
 // Three sources, the first two from the Worker: lta-news.json (LTA's announcements page, read several times a day),
-// service-changes.json (what changed overnight in LTA's route data), and assets/news.json, which is written by hand
-// to add something or to replace an LTA item with better wording (format in the README).
+// service-changes.json (what changed overnight in LTA's route data), and assets/news.json, which only gives the stops of a poster
+// the Worker cannot read (format in the README). The wording of every notice is the Worker's.
 const NEWS_AHEAD_DAYS = 14;  // service, stop and favourite notices start this many days before a change
 const NEWS_AFTER_DAYS = 7;   // and permanent changes stay on them this long afterwards
 const NEWS_RECENT_DAYS = 30; // how long finished items stay on the News page
@@ -80,12 +80,13 @@ function newsStopName(st) { return st.name || stopByCode(st.code)?.Description |
 const NEWS_LINK = 'https://www.lta.gov.sg/content/dam/';
 const posterFile = n => n.url?.startsWith(NEWS_LINK) && /\.pdf$/i.test(n.url) ? n.url.split('/').pop() : '';
 
-// Announcements from the Worker, without any that a hand-written notice (with the same `poster` file name) replaces.
-function noticesFromLta(items, written) {
-  const replaced = new Set(written.map(n => n.poster).filter(Boolean));
-  return items.filter(n => NEWS_KINDS[n.kind] && (n.from || n.dates?.length) && !replaced.has(n.url?.split('/').pop()))
+// Announcements from the Worker. The wording is the Worker's alone. For a poster it cannot read the stops of, assets/news.json
+// gives the stops (and only those), checked against LTA's route data.
+function noticesFromLta(items, stopsOf) {
+  const given = new Map(stopsOf.map(o => [o.poster, o.stops]));
+  return items.filter(n => NEWS_KINDS[n.kind] && (n.from || n.dates?.length))
     .map(n => ({ ...n, detail: n.detail || '', time: n.time?.replace(/\b(first|last) bus\b/gi, m => m.toLowerCase() === 'last bus' ? 'Last Bus' : 'First Bus'), services: (n.services || []).map(normalizeServiceNo), source: 'LTA Announcement', auto: true,
-      stops: (n.stops || []).map(st => ({ ...st, services: st.services?.map(normalizeServiceNo) })),
+      stops: ((n.stops?.length ? n.stops : given.get(n.url?.split('/').pop())) || []).map(st => ({ ...st, services: st.services?.map(normalizeServiceNo) })),
       url: n.url?.startsWith(NEWS_LINK) ? n.url : null }));
 }
 
@@ -137,9 +138,7 @@ async function _loadNews() {
   if (lta.status === 'rejected') logError('loading LTA announcements', lta.reason);
   if ([written, changes, lta].some(r => r.status === 'fulfilled')) {
     const items = lta.value?.items || [];
-    // A written notice only names its poster; LTA's list has the address
-    const hand = (written.value || []).map(n => ({ url: items.find(i => n.poster && posterFile(i) === n.poster)?.url, ...n }));
-    const announced = [...hand, ...noticesFromLta(items, hand)];
+    const announced = noticesFromLta(items, written.value || []);
     NEWS = [...announced, ...noticesFromChanges(changes.value || [], announced)];
     NEWS_CHECKED = lta.value?.checked || null;
     _newsLoadedAt = Date.now();

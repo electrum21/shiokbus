@@ -4,32 +4,49 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { loadApp, PUBLIC } = require('./load-app');
 
-const written = JSON.parse(fs.readFileSync(path.join(PUBLIC, 'assets', 'news.json'), 'utf8'));
+// Sample notices for the tests of how notices behave (the real assets/news.json only gives stops)
+const written = JSON.parse(fs.readFileSync(path.join(__dirname, 'news-notices.json'), 'utf8'));
+const stopsFile = JSON.parse(fs.readFileSync(path.join(PUBLIC, 'assets', 'news.json'), 'utf8'));
 const load = (now, news = written) => {
   const app = loadApp({ now });
   app.run(`NEWS = ${JSON.stringify(news)}`);
   return app;
 };
 
-test('news.json entries are complete and well formed', () => {
+test('news.json only gives stops, and the sample notices are well formed', () => {
+  for (const o of stopsFile) {
+    assert.deepEqual(Object.keys(o).sort(), ['poster', 'stops'], 'only stops are written by hand');
+    assert.match(o.poster, /\.pdf$/);
+    for (const st of o.stops) {
+      assert.match(st.code, /^\d{5}$/, o.poster);
+      assert.ok(['skipped', 'removed', 'added', 'moved'].includes(st.change), o.poster);
+      if (st.change === 'moved') assert.ok(st.to, `${o.poster}: a moved stop needs "to"`);
+    }
+  }
   const kinds = loadApp().run('Object.keys(NEWS_KINDS)');
   const isDate = d => /^\d{4}-\d{2}-\d{2}$/.test(d) && new Date(d).toISOString().startsWith(d);
   assert.equal(new Set(written.map(n => n.id)).size, written.length, 'ids must be unique');
   for (const n of written) {
     assert.ok(kinds.includes(n.kind), `${n.id}: unknown kind`);
     assert.ok(n.title && n.source && n.services.length, `${n.id}: title, source and services are required`);
-    for (const s of n.services) assert.match(s, /^[A-Za-z0-9]{1,6}$/, n.id);
     assert.ok(!!n.dates !== !!n.from, `${n.id}: needs either dates or from`);
     for (const d of n.dates || [n.from, n.to].filter(Boolean)) assert.ok(isDate(d), `${n.id}: bad date ${d}`);
-    if (n.dates) assert.deepEqual(n.dates, [...n.dates].sort(), `${n.id}: dates must be in order`);
-    if (n.to) assert.ok(n.to >= n.from, n.id);
-    for (const st of n.stops || []) {
-      assert.match(st.code, /^\d{5}$/, n.id);
-      assert.ok(['skipped', 'removed', 'added', 'moved'].includes(st.change), n.id);
-      if (st.change === 'moved') assert.ok(st.to, `${n.id}: a moved stop needs "to"`);
-      for (const s of st.services || []) assert.ok(n.services.includes(s), `${n.id}: ${s} is not in services`);
-    }
   }
+});
+
+test('stops given by hand fill in a poster the Worker could not read, and never replace the Worker\'s own', () => {
+  const app = loadApp({ now: '2026-12-31T12:00:00+08:00' });
+  const base = 'https://www.lta.gov.sg/content/dam/ltagov/Interactive_map/pdf/';
+  const items = [
+    { id: 'a', kind: 'diversion', title: 'Countdown', dates: ['2026-12-31'], url: base + 'count.pdf', services: ['97'], stops: [], detail: 'Buses skip stops at Marina Bay.' },
+    { id: 'b', kind: 'diversion', title: 'Party', dates: ['2026-12-31'], url: base + 'party.pdf', services: ['14'], stops: [{ code: '09048', change: 'skipped' }] }];
+  const given = [{ poster: 'count.pdf', stops: [{ code: '03501', change: 'skipped', from: '6pm', services: ['97'] }] }, { poster: 'party.pdf', stops: [{ code: '99999', change: 'skipped' }] }];
+  app.run(`var out = noticesFromLta(${JSON.stringify(items)}, ${JSON.stringify(given)})`);
+  assert.equal(app.run('out.length'), 2);
+  assert.equal(app.run('out[0].title'), 'Countdown', 'the title is the Worker\'s');
+  assert.equal(app.run('out[0].detail'), 'Buses skip stops at Marina Bay.', 'so is the description');
+  assert.equal(app.run('out[0].stops[0].code'), '03501');
+  assert.equal(app.run('out[1].stops[0].code'), '09048');
 });
 
 test('a notice appears two weeks before a change and leaves a week after a permanent one', () => {
@@ -92,7 +109,7 @@ test('the News page, its count and its notices are open to everyone', () => {
   assert.match(app.run('newsNoticeHtml(NEWS[0], "")'), /onclick="switchTab/);
 });
 
-test('announcements read by the Worker are shown with their poster, unless a written notice replaces them', () => {
+test('announcements read by the Worker are shown with their poster', () => {
   const app = loadApp({ now: '2026-12-24T12:00:00+08:00' });
   const base = 'https://www.lta.gov.sg/content/dam/ltagov/Interactive_map/pdf/';
   const items = [
@@ -100,10 +117,10 @@ test('announcements read by the Worker are shown with their poster, unless a wri
     { id: 'b', kind: 'route', title: 'Route Extension of Service 5', from: '2026-12-27', url: base + 'five.pdf', services: ['5'], source: 'LTA' },
     { id: 'c', kind: 'stop', title: '<b>x</b>', from: '2026-12-27', url: 'javascript:alert(1)', services: [] },
     { id: 'd', kind: 'unknown', title: 'x', from: '2026-12-27' }];
-  app.run(`var out = noticesFromLta(${JSON.stringify(items)}, [{ poster: 'party.pdf' }])`);
-  assert.equal(app.run('out.map(n => n.id).join()'), 'b,c');
-  assert.match(app.run('newsNoticeHtml(out[0], "")'), /href="https:\/\/www\.lta\.gov\.sg[^"]+five\.pdf"/);
-  assert.doesNotMatch(app.run('newsCardHtml(out[1])'), /javascript|<b>x/);
+  app.run(`var out = noticesFromLta(${JSON.stringify(items)}, [])`);
+  assert.equal(app.run('out.map(n => n.id).join()'), 'a,b,c');
+  assert.match(app.run('newsNoticeHtml(out[1], "")'), /href="https:\/\/www\.lta\.gov\.sg[^"]+five\.pdf"/);
+  assert.doesNotMatch(app.run('newsCardHtml(out[2])'), /javascript|<b>x/);
   const change = [{ date: '2026-12-28', service: '5', kind: 'route', added: ['1'], removed: [] }];
   assert.equal(app.run(`noticesFromChanges(${JSON.stringify(change)}, out).length`), 0, 'the announcement already covers it');
 });

@@ -398,7 +398,7 @@ shiokbus/
 │   │   ├── loop-midpoints.json     # Better known names for loop turnarounds (LTA's data decides what is a loop)
 │   │   ├── loop-desc-clear.json    # Services to suppress loop labels for
 │   │   ├── dual-loops.json         # Dual-loop service metadata (265, 291, 293, 358, 359, 811, 812, 911–913)
-│   │   ├── news.json               # Upcoming bus changes (hand-written, see below)
+│   │   ├── news.json               # Stops the Worker cannot read from a poster (see below)
 │   │   ├── leaflet.css
 │   │   ├── mrt-positions.json      # Where the MRT and LRT stations are
 │   │   └── logo-*.svg, favicon.svg, icon-*.png, share-card.jpg
@@ -456,28 +456,14 @@ The News page combines three sources:
 
 - **`lta-news.json`** (automatic). The Worker reads LTA's public transport announcements page and publishes current and upcoming bus changes. Dates, titles and links come straight from LTA's tables; plain rules find the affected services and stops in the poster's text, checked against LTA's route data. A Workers AI language model writes a short description, which is published only if every number and place name in it is also in the poster, and is marked "Summary by AI". The operator of a new service comes from the hotline and website on its poster. The model is also asked for the stops when the rules find none, and its answer is used only where the poster and route data confirm it. Some posters are drawings without text; the app then refers to the poster. It needs a Workers AI binding named `AI`, and runs with the nightly sync and on any extra cron trigger. This relies on LTA's permission, as its website terms do not allow reuse without it.
 - **`service-changes.json`** (automatic). After the nightly sync, the Worker compares LTA's route data with the previous night and records new services, withdrawn services and changed stops. The first night only stores a starting point.
-- **`public/assets/news.json`** (by hand, optional). To add something, or to replace an automatic item: set `poster` to the poster's file name.
+- **`public/assets/news.json`** (by hand, optional). Only stops, for a poster whose stops the Worker cannot read (a drawing, or a table in an odd layout). Everything the card says (title, dates, description, operator) is the Worker's. Set `poster` to the poster's file name and list the stops, checked against LTA's route data:
 
 ```json
-{
-  "id": "2027-01-24-858-gambas",
-  "poster": "Svc_858_temporary_amendment.pdf",
-  "kind": "diversion",
-  "title": "Service 858 Diverted Around Gambas Avenue",
-  "detail": "One or two sentences on what changes.",
-  "from": "2027-01-24",
-  "ongoing": true,
-  "services": ["858"],
-  "stops": [{ "code": "46481", "name": "Aft W'lands Ind Pk E6", "change": "skipped" }],
-  "source": "LTA Notice"
-}
+[{ "poster": "Svc_858_temporary_amendment.pdf",
+   "stops": [{ "code": "46481", "name": "Aft W'lands Ind Pk E6", "change": "skipped" }] }]
 ```
 
-A stop can also have its own `services` and a start time, such as `"from": "9pm"`.
-
-- `kind`: `new`, `service`, `route`, `diversion`, `stop`, `hours` or `removed`
-- When: `dates` for single days (`["2026-12-24", "2026-12-31"]`), `from` + `to` for a period, `from` + `ongoing` for a temporary change with no end date yet (replace with `to` when it ends), or only `from` for a permanent change. `time` is optional text such as `6pm to Last Bus`
-- `stops` is optional. `change` is `skipped`, `removed`, `added` or `moved` (which also needs `to`, the new location). Add `services` to a stop if only some of the services are affected there
+- `change` is `skipped`, `removed`, `added` or `moved` (which also needs `to`, the new location). A stop can have its own `services`, and a start time such as `"from": "9pm"`. Stops the Worker did read are not replaced.
 
 The News page is open to everyone. Notices also appear on service and stop pages for everyone, and on favourite cards, from 14 days before a change. `npm test` checks the format.
 
