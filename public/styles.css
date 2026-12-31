@@ -2880,3 +2880,29 @@ body .app-footer p a, body.light .app-footer p a { color: inherit; text-underlin
   color: var(--white);
 }
 .page-head .icon-btn, #mrt-map-panel .icon-btn { flex-shrink: 0; margin-right: -8px; }
+
+/* ── Berth plans ── */
+.berth-btn-slot:empty { display: none; }
+.berth-tag { display: flex; align-items: center; gap: 6px; margin: 0 0 10px; padding: 0; min-height: 28px; border: 0; background: none; font: 600 13px/1.4 var(--body); color: var(--muted); cursor: pointer; }
+.berth-tag i { color: var(--green); }
+#berth-modal { display: none; position: fixed; inset: 0; z-index: 10000; background: #00000088; align-items: flex-end; justify-content: center; }
+#berth-modal.visible { display: flex; }
+#berth-modal-inner { background: var(--card-bg); border-radius: 16px 16px 0 0; width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto; padding: 20px 16px 24px; }
+#berth-modal-inner h3 { font-size: 16px; font-weight: 700; margin: 0 0 12px; color: var(--white); }
+.berth-close { margin-top: 12px; width: 100%; min-height: 44px; border: 0; border-radius: 10px; background: var(--card-border); color: var(--white); font: 600 14px var(--body); cursor: pointer; }
+.bp-pick { margin: 0 0 10px; font: 500 14px/1.4 var(--body); color: var(--white); }
+.bp-svg { display: block; width: 100%; height: auto; max-width: 420px; margin: 0 auto 12px; }
+.bp-box rect { fill: none; stroke: var(--card-border); stroke-width: 2; }
+.bp-box.on rect { stroke: var(--green); stroke-width: 3; fill: color-mix(in srgb, var(--green) 14%, transparent); }
+.bp-box.bp-alight rect { stroke-dasharray: 5 4; }
+.bp-id { font: 700 14px var(--body); fill: var(--white); }
+.bp-svc { font: 600 11.5px var(--body); fill: var(--muted); }
+.bp-svc.on { fill: var(--green); font-weight: 700; }
+.bp-note { font: 500 11px var(--body); fill: var(--muted); }
+.bp-label { font: 500 11px var(--body); fill: var(--muted); }
+.bp-list { margin: 0 0 8px; }
+.bp-row { display: flex; gap: 12px; padding: 8px 0; border-top: 1px solid var(--card-border); font: 500 14px/1.4 var(--body); color: var(--white); }
+.bp-row b { flex: 0 0 28px; }
+.bp-row.on b { color: var(--green); }
+.bp-row small { display: block; font-size: 12px; color: var(--muted); }
+.bp-foot { margin: 8px 0 0; font: 400 12px/1.5 var(--body); color: var(--muted); }

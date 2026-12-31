@@ -1,0 +1,83 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { loadApp } = require('./load-app');
+
+const plans = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'public', 'assets', 'berth-plans.json'), 'utf8'));
+const plain = v => JSON.parse(JSON.stringify(v));
+
+test('every plan is complete: a box for each berth, and no service on two berths', () => {
+  for (const [code, plan] of Object.entries(plans)) {
+    assert.match(code, /^\d{5}$/);
+    for (const k of ['name', 'checked', 'source', 'alighting']) assert.ok(plan[k], `${code} has ${k}`);
+    const ids = Object.keys(plan.berths);
+    assert.deepEqual(plan.layout.boxes.map(b => b.id).filter(id => id !== 'A').sort(), [...ids].sort(), `${code}: boxes and berths agree`);
+    const seen = new Set();
+    for (const id of ids) for (const s of plan.berths[id].services) {
+      assert.ok(!seen.has(s.toLowerCase()), `${code}: ${s} is on two berths`);
+      seen.add(s.toLowerCase());
+    }
+    for (const b of plan.layout.boxes) {
+      assert.ok(b.x >= 0 && b.y >= 0 && b.x + b.w <= plan.layout.width && b.y + b.h <= plan.layout.height, `${code} ${b.id} is inside the drawing`);
+      if (b.id !== 'A') assert.ok(berthRowsNeeded(plan.berths[b.id].services) * 16 + 22 <= b.h, `${code} ${b.id}: the services fit in the box`);
+    }
+  }
+});
+const berthRowsNeeded = services => Math.ceil(services.length / 3);
+
+test('Punggol: the berth of a service, whatever the case of its letters', () => {
+  const app = loadApp();
+  app.run(`var plan = ${JSON.stringify(plans['65009'])}`);
+  assert.deepEqual(['3', '43E', '84w', '382A', '85', '999', ''].map(s => app.run(`berthOfService(plan, ${JSON.stringify(s)})`)), ['B1', 'B5', 'B1', 'B2', 'B4', '', '']);
+  assert.equal(app.run(`berthOfService(undefined, '3')`), '');
+});
+
+test('the drawing picks out the berth of one service, and describes itself in words', () => {
+  const app = loadApp();
+  app.run(`var plan = ${JSON.stringify(plans['65009'])}`);
+  const svg = app.run(`berthPlanSvg(plan, '62A')`);
+  assert.equal(svg.match(/class="bp-box on/g).length, 1, 'one berth is picked out');
+  assert.match(svg, /<g class="bp-box on"><rect x="22" y="232"/, 'B3');
+  assert.match(svg, /class="bp-svc on"[^>]*>62A</);
+  assert.match(svg, /aria-label="Where the berths of Punggol Interchange are: B1 for 3, 50, 84W, 384;/);
+  assert.doesNotMatch(app.run(`berthPlanSvg(plan)`), /bp-box on|bp-svc on/, 'nothing is picked out without a service');
+});
+
+test('text in a plan cannot become markup', () => {
+  const app = loadApp();
+  const evil = plain(plans['65009']);
+  evil.name = '<img src=x onerror=alert(1)>';
+  evil.berths.B1.services = ['<b>3</b>'];
+  evil.berths.B1.also = '"><script>x</script>';
+  app.run(`var plan = ${JSON.stringify(evil)}`);
+  const html = app.run(`berthPlanHtml(plan, '<b>3</b>')`);
+  assert.doesNotMatch(html, /<img|<script|<b>3<\/b>/);
+});
+
+test('the sheet lists every berth, says when it was checked and where it comes from', () => {
+  const app = loadApp();
+  app.run(`var plan = ${JSON.stringify(plans['65009'])}`);
+  const html = app.run(`berthPlanHtml(plan, '43')`);
+  assert.match(html, /Service 43 leaves from <b>Berth B5<\/b>/);
+  assert.equal(html.match(/class="bp-row/g).length, 5);
+  assert.match(html, /Checked on 31 Dec 2026/);
+  assert.match(html, /Land Transport Guru/);
+  assert.match(html, /Not to scale/);
+});
+
+test('the slots on a stop page are filled when the plans are there, and stay empty for other stops', () => {
+  const app = loadApp();
+  app.run(`BERTH_PLANS = ${JSON.stringify(plans)};
+    window.slots = [
+      { dataset: { berthBtn: '65009' }, innerHTML: '' }, { dataset: { berthBtn: '75009' }, innerHTML: '' },
+      { dataset: { berthCard: '65009|43e' }, innerHTML: '' }, { dataset: { berthCard: '65009|999' }, innerHTML: '' },
+    ];
+    document.querySelectorAll = sel => window.slots.filter(e => sel === '[data-berth-btn]' ? 'berthBtn' in e.dataset : 'berthCard' in e.dataset);
+    fillBerthSlots();`);
+  const out = plain(app.run('window.slots'));
+  assert.match(out[0].innerHTML, /openBerthPlan\('65009'\)/);
+  assert.equal(out[1].innerHTML, '');
+  assert.match(out[2].innerHTML, /Berth B5/);
+  assert.equal(out[3].innerHTML, '');
+});

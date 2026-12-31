@@ -549,6 +549,7 @@ function render(code, data) {
           <div class="stop-title" id="stop-title-${code}" style="flex:1;min-width:0">${stopLabel(name, true)}</div>
           <button class="icon-btn" title="Share a Link to This Stop" aria-label="Share a Link to This Stop" onclick="shareView()"><i class="fa-solid fa-share-nodes"></i></button>
           <button class="icon-btn" title="Show on Map" aria-label="Show on Map" onclick="viewStopOnMap('${code}')"><i class="fa-solid fa-location-dot"></i></button>
+          <span class="berth-btn-slot" data-berth-btn="${code}"></span>
           <button class="icon-btn fav-btn" data-key="${saved || 'stop_' + code}" title="Save This Stop" aria-label="Save This Stop" onclick="addStopFav('${saved ? saved.slice(5) : code}',${jsArg(name)},${jsArg(road)})" style="color:${saved?'var(--yellow)':'var(--muted)'}">${saved?'<i class="fa-solid fa-star"></i>':'<i class="fa-regular fa-star"></i>'}</button>
         </div>
         <div class="stop-road-block">${/^\d{5}$/.test(code) ? berths.join(' and ') : ''}${road ? `<span>${escapeHtml(road)}</span>` : ''}</div>
@@ -582,7 +583,7 @@ function render(code, data) {
     html += busCardHtml({
       id: i, attrs: `data-stop-code="${at}" data-svc="${s.ServiceNo}"`, svc: s.ServiceNo, stop: at, dir,
       plate: { cls: opCls, text: formatSvcNo(s.ServiceNo) }, to, from, times,
-      hint: m2 === null ? '' : seatsHintHtml([{ mins: m1, bus: nb }, { mins: m2, bus: nb2 }]),
+      hint: `<div data-berth-card="${at}|${s.ServiceNo}"></div>` + (m2 === null ? '' : seatsHintHtml([{ mins: m1, bus: nb }, { mins: m2, bus: nb2 }])),
       actions: actionButton('fa-regular fa-bell', 'Alert Me', `openAlertChoice('${at}','${s.ServiceNo}')`)
         + actionButton('fa-thumbtack', 'My Buses', `openPinChoice('${at}','${s.ServiceNo}')`, `data-pin="${at}|${s.ServiceNo}"`)
         + actionButton('fa-regular fa-clock', 'First / Last', `toggleStopTiming(${i},'${s.ServiceNo}','${at}',${dir})`),
@@ -617,6 +618,7 @@ function render(code, data) {
   }
   berths.forEach(loadStopTimes);
   fillNewsSlots();
+  fillBerthSlots();
 
   // Inject train alert warning button if this stop's MRT lines are disrupted
   // (only needed when MRT_LOOKUP is already populated; else loadMrtData().then() handles it)

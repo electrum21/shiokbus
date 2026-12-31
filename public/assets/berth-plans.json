@@ -1,0 +1,122 @@
+{
+  "65009": {
+    "name": "Punggol Interchange",
+    "checked": "2026-12-31",
+    "source": "Berths from Land Transport Guru, checked against LTA's routes (all 24 services at this stop match). Positions redrawn from Go-Ahead Singapore's layout of the interchange.",
+    "alighting": "No boarding here",
+    "berths": {
+      "B1": {
+        "services": [
+          "3",
+          "50",
+          "84W",
+          "384"
+        ],
+        "also": "Boarding point for the Punggol LRT East Loop and West Loop bridging buses"
+      },
+      "B2": {
+        "services": [
+          "83",
+          "83T",
+          "84G",
+          "382A",
+          "382G",
+          "382W"
+        ]
+      },
+      "B3": {
+        "services": [
+          "62",
+          "62A",
+          "82",
+          "386",
+          "386A"
+        ]
+      },
+      "B4": {
+        "services": [
+          "85",
+          "118",
+          "118A",
+          "119",
+          "381"
+        ]
+      },
+      "B5": {
+        "services": [
+          "43",
+          "43A",
+          "43e",
+          "136"
+        ],
+        "also": "Boarding point for the North East Line bridging bus towards HarbourFront"
+      }
+    },
+    "layout": {
+      "width": 392,
+      "height": 350,
+      "labels": [
+        {
+          "text": "Punggol Place",
+          "x": 220,
+          "y": 24
+        },
+        {
+          "text": "Punggol Central",
+          "x": 12,
+          "y": 175,
+          "turn": -90
+        },
+        {
+          "text": "▼ Linkway to Punggol MRT / LRT",
+          "x": 196,
+          "y": 334
+        }
+      ],
+      "boxes": [
+        {
+          "id": "B5",
+          "x": 22,
+          "y": 40,
+          "w": 116,
+          "h": 64
+        },
+        {
+          "id": "B4",
+          "x": 22,
+          "y": 124,
+          "w": 116,
+          "h": 64
+        },
+        {
+          "id": "B3",
+          "x": 22,
+          "y": 232,
+          "w": 116,
+          "h": 64
+        },
+        {
+          "id": "B2",
+          "x": 146,
+          "y": 232,
+          "w": 116,
+          "h": 64
+        },
+        {
+          "id": "B1",
+          "x": 270,
+          "y": 232,
+          "w": 116,
+          "h": 64
+        },
+        {
+          "id": "A",
+          "x": 270,
+          "y": 150,
+          "w": 116,
+          "h": 48
+        }
+      ]
+    }
+  }
+}

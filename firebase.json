@@ -47,7 +47,7 @@
         ]
       },
       {
-        "regex": "^/(scripts/[^/]+\\.js|[^/]+\\.css|assets/leaflet\\.css|assets/(dual-loops|loop-desc-clear|loop-midpoints|mrt-lines|mrt-positions|ntu-paths|ntu-shuttle|nus-paths|nus-shuttle|pbs-services|sentosa-services)\\.json)$",
+        "regex": "^/(scripts/[^/]+\\.js|[^/]+\\.css|assets/leaflet\\.css|assets/(berth-plans|dual-loops|loop-desc-clear|loop-midpoints|mrt-lines|mrt-positions|ntu-paths|ntu-shuttle|nus-paths|nus-shuttle|pbs-services|sentosa-services)\\.json)$",
         "headers": [
           {
             "key": "Cache-Control",

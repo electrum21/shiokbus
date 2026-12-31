@@ -45,6 +45,7 @@ The four pages are at the bottom of the screen on phones and at the top on wider
 - When the first bus is standing room only and one with seats is close behind, a line says **Next Bus Has Seats** and how many minutes later it comes
 - In the last hour a row says when the **Last Bus** is. Buses that are not running are listed under **Not Running Now**, with their next first bus. On days when a notice changes the hours, it says so instead of giving the usual time
 - A rain badge appears on a stop when the data.gov.sg 2-hour forecast expects rain nearby
+- At an interchange with a berth plan (Punggol so far), each service says which **Berth** it leaves from, and a map button shows where the berths are
 
 ### My Buses and arrival alerts
 - Two lists, **Going Out** and **Going Home**, each with up to 10 buses at the stops where you take them. A tap switches. It opens on the list used last on that device, or always on the one chosen in **Settings > My Buses Opens On**. Press and hold a stop, or one of several buses at a stop, to drag it to another place. **Edit** removes a bus or moves it to the other list
@@ -399,6 +400,7 @@ shiokbus/
 │   │   ├── loop-desc-clear.json    # Services to suppress loop labels for
 │   │   ├── dual-loops.json         # Dual-loop service metadata (265, 291, 293, 358, 359, 811, 812, 911–913)
 │   │   ├── news.json               # Stops the Worker cannot read from a poster (see below)
+│   │   ├── berth-plans.json        # Which berth each service uses at an interchange, and where the berths are (by hand)
 │   │   ├── leaflet.css
 │   │   ├── mrt-positions.json      # Where the MRT and LRT stations are
 │   │   └── logo-*.svg, favicon.svg, icon-*.png, share-card.jpg
@@ -416,6 +418,7 @@ shiokbus/
 │       ├── stop-view.js        # Near Me, stop arrivals, private timetables, public holidays
 │       ├── favourites.js       # Favourites, stop location map
 │       ├── news.js             # News page and change notices on services, stops and favourites
+│       ├── berth-plans.js      # Berth plans: the Berth line on arrivals and the map of where the berths are
 │       ├── my-buses.js         # Pinned buses panel, arrival alerts, installing the site
 │       ├── bus-hints.js        # Hints under a bus: seats on the next one, time to leave
 │       ├── mrt-names.js        # Stop names and MRT pills
@@ -466,6 +469,10 @@ The News page combines three sources:
 - `change` is `skipped`, `removed`, `added` or `moved` (which also needs `to`, the new location). A stop can have its own `services`, and a start time such as `"from": "9pm"`. Stops the Worker did read are not replaced.
 
 The News page is open to everyone. Notices also appear on service and stop pages for everyone, and on favourite cards, from 14 days before a change. `npm test` checks the format.
+
+### Berth plans
+
+LTA's data does not say which berth a service leaves from, so `public/assets/berth-plans.json` is written by hand. Each interchange is keyed by its bus stop code and holds its services by berth, where the berths are drawn (`layout`), when it was last `checked` and where the berths came from (`source`). Punggol Interchange comes from [Land Transport Guru](https://landtransportguru.net/punggol-bus-interchange/) and was checked against LTA's route data: all 24 services at the stop have a berth. The drawing is redrawn from the operator's own layout, not copied. Berths change, so each plan says when it was checked. `npm test` checks that every berth has a box and no service is on two berths.
 
 ### Tests
 
