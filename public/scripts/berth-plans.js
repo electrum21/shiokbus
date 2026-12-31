@@ -105,7 +105,20 @@ function fillBerthSlots() {
   document.querySelectorAll('[data-berth-card]').forEach(el => {
     const [code, svc] = el.dataset.berthCard.split('|');
     const id = berthOfService(BERTH_PLANS[code], svc);
-    if (id) el.innerHTML = `<button class="berth-tag" onclick="event.stopPropagation();openBerthPlan('${code}','${svc}')" aria-label="${escapeHtml(`Service ${svc} leaves from Berth ${id}. See the berth map`)}">${escapeHtml(id)}</button>`;
+    if (id) el.innerHTML = `<button class="berth-tag" onclick="event.stopPropagation();toggleBerthTip(this)" aria-expanded="false" aria-label="${escapeHtml(`Service ${svc} is at Berth ${id}`)}">${escapeHtml(id)}</button><span class="berth-tip" role="tooltip">Service ${escapeHtml(svc)} is at Berth ${escapeHtml(id)}<button onclick="event.stopPropagation();closeBerthTips();openBerthPlan('${code}','${svc}')">Berth Map</button></span>`;
   });
 }
 loadBerthPlans();
+
+// Tap the berth badge to show where the service is; hover does the same on a laptop
+function closeBerthTips() {
+  document.querySelectorAll('.berth-slot.open').forEach(el => { el.classList.remove('open'); el.querySelector('.berth-tag')?.setAttribute('aria-expanded', 'false'); });
+}
+function toggleBerthTip(btn) {
+  const slot = btn.closest('.berth-slot');
+  const open = !slot.classList.contains('open');
+  closeBerthTips();
+  if (open) { slot.classList.add('open'); btn.setAttribute('aria-expanded', 'true'); }
+}
+document.addEventListener('click', e => { if (!e.target.closest('.berth-slot')) closeBerthTips(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeBerthTips(); });

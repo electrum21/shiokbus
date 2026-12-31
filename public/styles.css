@@ -2887,6 +2887,11 @@ body .app-footer p a, body.light .app-footer p a { color: inherit; text-underlin
 .berth-slot:empty { display: none; }
 .berth-tag { position: absolute; top: -9px; right: -9px; z-index: 2; width: 26px; height: 26px; padding: 0; border-radius: 50%; border: 2px solid var(--bg, #0B1220); background: #F1F5F9; color: #0B1220; font: 700 11px/1 var(--body); cursor: pointer; display: flex; align-items: center; justify-content: center; }
 .berth-tag::after { content: ''; position: absolute; inset: -9px; }
+.berth-tip { display: none; position: absolute; z-index: 20; top: 24px; left: 0; width: max-content; max-width: 220px; padding: 8px 10px; border-radius: 10px; background: #F1F5F9; color: #0B1220; font: 600 12px/1.4 var(--body); box-shadow: 0 4px 14px rgba(0,0,0,.35); }
+.berth-tip button { display: block; margin-top: 4px; padding: 0; border: 0; background: none; color: #0F6E3A; font: 700 12px/1.4 var(--body); cursor: pointer; text-decoration: underline; }
+.berth-slot.open .berth-tip { display: block; }
+@media (hover: hover) { .berth-slot:hover .berth-tip { display: block; } }
+.bus-card:has(.berth-slot.open), .bus-card:has(.berth-slot:hover) { position: relative; z-index: 10; }
 #berth-modal { display: none; position: fixed; inset: 0; z-index: 10000; background: #00000088; align-items: flex-end; justify-content: center; }
 #berth-modal.visible { display: flex; }
 #berth-modal-inner { background: var(--card-bg); border-radius: 16px 16px 0 0; width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto; padding: 20px 16px 24px; }
