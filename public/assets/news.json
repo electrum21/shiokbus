@@ -66,5 +66,20 @@
       {"code": "47691", "name": "Blk 775A car park, Woodlands Cres", "change": "added"}
     ],
     "source": "LTA Notice"
+  },
+  {
+    "id": "2027-01-31-856-woodlands-north",
+    "poster": "Svc_856_amendment.pdf",
+    "kind": "route",
+    "title": "Service 856 Moves to the New Woodlands North Coast Road",
+    "detail": "856 will use the new road to serve Woodlands North MRT and the RTS Link. The old stop outside the MRT station closes, so board at the new stop at Exit 2.",
+    "from": "2027-01-31",
+    "services": ["856"],
+    "stops": [
+      {"code": "47201", "name": "W'lands Nth Stn", "change": "removed"},
+      {"code": "47211", "name": "RTS Lk W'lands Nth Stn", "change": "added"},
+      {"code": "47219", "name": "W'lands Nth Stn Exit 2", "change": "added"}
+    ],
+    "source": "LTA Notice"
   }
 ]

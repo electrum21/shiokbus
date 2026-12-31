@@ -84,7 +84,7 @@ const posterFile = n => n.url?.startsWith(NEWS_LINK) && /\.pdf$/i.test(n.url) ? 
 function noticesFromLta(items, written) {
   const replaced = new Set(written.map(n => n.poster).filter(Boolean));
   return items.filter(n => NEWS_KINDS[n.kind] && (n.from || n.dates?.length) && !replaced.has(n.url?.split('/').pop()))
-    .map(n => ({ ...n, detail: '', time: n.time?.replace(/\b(first|last) bus\b/gi, m => m.toLowerCase() === 'last bus' ? 'Last Bus' : 'First Bus'), services: (n.services || []).map(normalizeServiceNo), source: 'LTA Announcement', auto: true,
+    .map(n => ({ ...n, detail: n.detail || '', time: n.time?.replace(/\b(first|last) bus\b/gi, m => m.toLowerCase() === 'last bus' ? 'Last Bus' : 'First Bus'), services: (n.services || []).map(normalizeServiceNo), source: 'LTA Announcement', auto: true,
       stops: (n.stops || []).map(st => ({ ...st, services: st.services?.map(normalizeServiceNo) })),
       url: n.url?.startsWith(NEWS_LINK) ? n.url : null }));
 }
@@ -291,7 +291,7 @@ function newsCardHtml(n) {
     ${n.kind === 'removed' ? '' : `<div class="news-chips">${n.services.slice(0, NEWS_MAX_CHIPS).map(newsChipHtml).join('')}</div>
     ${rest.length ? `<details><summary>Show ${rest.length} More Services</summary><div class="news-chips">${rest.map(newsChipHtml).join('')}</div></details>` : ''}`}
     ${posterFile(n) ? `<a class="news-poster news-poster-open" href="${escapeHtml(n.url)}" target="_blank" rel="noopener">See Poster on LTA’s Website <i class="fa-solid fa-arrow-up-right-from-square"></i></a>` : ''}
-    <div class="news-source">Source: ${escapeHtml(n.source)}${posterFile(n) ? '' : ' ' + newsPosterLink(n)}</div>
+    <div class="news-source">Source: ${escapeHtml(n.source)}${n.auto && n.detail ? ', Summary by AI' : ''}${posterFile(n) ? '' : ' ' + newsPosterLink(n)}</div>
   </article>`;
 }
 

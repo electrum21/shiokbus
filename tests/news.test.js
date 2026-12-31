@@ -134,3 +134,11 @@ test('news cards link to posters on LTA’s website, and only there', () => {
   assert.doesNotMatch(html, /<title>/);
   for (const url of [undefined, 'https://evil.test/a.pdf', 'https://www.lta.gov.sg/content/dam/x/page.html']) assert.doesNotMatch(card(url), /See Poster/);
 });
+
+test('descriptions from the Worker are shown, escaped and marked as written by AI', () => {
+  const app = load('2027-01-20T12:00:00+08:00');
+  const card = detail => app.run(`newsCardHtml(noticesFromLta(${JSON.stringify([{ id: 'x', kind: 'new', title: 'New Service 968', from: '2027-01-31', services: ['968'], stops: [], url: null, detail }])}, [])[0])`);
+  assert.match(card('Runs from <b>Woodlands</b> every 10 minutes.'), /<p>Runs from &lt;b&gt;Woodlands[^]*Summary by AI/);
+  assert.doesNotMatch(card(undefined), /Summary by AI|<p>/);
+  assert.doesNotMatch(app.run('newsCardHtml(NEWS.find(n => n.id.includes("856")))'), /Summary by AI/);
+});
