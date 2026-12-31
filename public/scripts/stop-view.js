@@ -154,12 +154,13 @@ function renderInterchanges() {
 //   id       unique on the page        attrs   extra attributes for the card        dir   direction (1 or 2), if known
 //   plate    { cls, style, text }      times   [{ mins, icon, tag }], mins as shown by arrivalText()
 //   from, to origin and destination in the pill    note   small line next to the times      actions, details   HTML for the open panel
+//   badge    HTML for a small tag on the corner of the pill
 //   hint     HTML for a line below the times
-function busCardHtml({ id, attrs = '', svc, stop, dir = null, plate, to = '', from = '', times = [], note = '', hint = '', actions = '', details = '' }) {
+function busCardHtml({ id, attrs = '', svc, stop, dir = null, plate, to = '', from = '', times = [], note = '', badge = '', hint = '', actions = '', details = '' }) {
   return `
     <div class="bus-card" ${attrs}>
       <div class="card-top">
-        <button class="bus-num-col ${plate.cls}" style="${plate.style || ''}" onclick="goToService('${svc}', '${stop}'${dir ? `, ${dir}` : ''})" title="See the Route" aria-label="${escapeHtml(`Bus ${plate.text}${pillAria(to)}`)}, see the route">${pillText(escapeHtml(plate.text), escapeHtml(from), escapeHtml(to))}</button>
+        <span class="bus-num-wrap"><button class="bus-num-col ${plate.cls}" style="${plate.style || ''}" onclick="goToService('${svc}', '${stop}'${dir ? `, ${dir}` : ''})" title="See the Route" aria-label="${escapeHtml(`Bus ${plate.text}${pillAria(to)}`)}, see the route">${pillText(escapeHtml(plate.text), escapeHtml(from), escapeHtml(to))}</button>${badge}</span>
         <button class="card-middle" onclick="togglePanel('${id}')" aria-expanded="false" aria-controls="sp${id}">
           <span class="bus-times">${times.length ? times.map(busTimeHtml).join('') : '<span class="bus-time first"><b>—</b></span>'}${note ? `<span class="bus-note">${note}</span>` : ''}</span>
           <i class="fa-solid fa-chevron-down card-chevron"></i>
@@ -583,7 +584,8 @@ function render(code, data) {
     html += busCardHtml({
       id: i, attrs: `data-stop-code="${at}" data-svc="${s.ServiceNo}"`, svc: s.ServiceNo, stop: at, dir,
       plate: { cls: opCls, text: formatSvcNo(s.ServiceNo) }, to, from, times,
-      hint: `<div data-berth-card="${at}|${s.ServiceNo}"></div>` + (m2 === null ? '' : seatsHintHtml([{ mins: m1, bus: nb }, { mins: m2, bus: nb2 }])),
+      badge: `<span class="berth-slot" data-berth-card="${at}|${s.ServiceNo}"></span>`,
+      hint: (m2 === null ? '' : seatsHintHtml([{ mins: m1, bus: nb }, { mins: m2, bus: nb2 }])),
       actions: actionButton('fa-regular fa-bell', 'Alert Me', `openAlertChoice('${at}','${s.ServiceNo}')`)
         + actionButton('fa-thumbtack', 'My Buses', `openPinChoice('${at}','${s.ServiceNo}')`, `data-pin="${at}|${s.ServiceNo}"`)
         + actionButton('fa-regular fa-clock', 'First / Last', `toggleStopTiming(${i},'${s.ServiceNo}','${at}',${dir})`),

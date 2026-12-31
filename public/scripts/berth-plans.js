@@ -105,7 +105,7 @@ function fillBerthSlots() {
   document.querySelectorAll('[data-berth-card]').forEach(el => {
     const [code, svc] = el.dataset.berthCard.split('|');
     const id = berthOfService(BERTH_PLANS[code], svc);
-    if (id) el.innerHTML = `<button class="berth-tag" onclick="event.stopPropagation();openBerthPlan('${code}','${svc}')" aria-label="${escapeHtml(`Service ${svc} leaves from Berth ${id}. See the berth map`)}"><i class="fa-solid fa-map-location-dot"></i> Berth ${escapeHtml(id)}</button>`;
+    if (id) el.innerHTML = `<button class="berth-tag" onclick="event.stopPropagation();openBerthPlan('${code}','${svc}')" aria-label="${escapeHtml(`Service ${svc} leaves from Berth ${id}. See the berth map`)}">${escapeHtml(id)}</button>`;
   });
 }
 loadBerthPlans();
