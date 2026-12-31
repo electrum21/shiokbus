@@ -47,8 +47,7 @@ function berthPlanSvg(plan, svc = '') {
     const on = b.id === picked;
     const text = b.id === 'A' ? `<text class="bp-id" x="${b.x + 10}" y="${b.y + 20}">Alighting</text><text class="bp-note" x="${b.x + 10}" y="${b.y + 37}">${escapeHtml(plan.alighting || '')}</text>`
       : `<text class="bp-id" x="${b.x + 10}" y="${b.y + 18}">${escapeHtml(b.id)}</text>`
-        + berthRows(berth.services).map((row, r) => row.map((s, i) =>
-          `<text class="bp-svc${s.toLowerCase() === want ? ' on' : ''}" x="${b.x + 10 + i * 31}" y="${b.y + 36 + r * 15}">${escapeHtml(s)}</text>`).join('')).join('');
+        + berthRows(berth.services).map((row, r) => { let dx = 10; return row.map(s => { const x = b.x + dx; dx += s.length * 7 + 9; return `<text class="bp-svc${s.toLowerCase() === want ? ' on' : ''}" x="${x}" y="${b.y + 36 + r * 15}">${escapeHtml(s)}</text>`; }).join(''); }).join('');
     return `<g class="bp-box${on ? ' on' : ''}${b.id === 'A' ? ' bp-alight' : ''}"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="8"/>${text}</g>`;
   }).join('');
   const labels = layout.labels.map(l =>
