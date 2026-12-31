@@ -113,7 +113,9 @@ test('service pills use the operator colour, and stay plain for services LTA doe
   app.run("ALL_SERVICES = indexServices([{ ServiceNo: '14E', Direction: 1, Operator: 'SBST' }, { ServiceNo: '858', Direction: 2, Operator: 'TTS' }])");
   assert.match(app.run("newsChipHtml('14E')"), /svc-drop-num op-sbs/);
   assert.match(app.run("newsChipHtml('858')"), /svc-drop-num op-tts/);
-  assert.match(app.run("newsChipHtml('875')"), /class="news-chip"/);
+  assert.match(app.run("newsChipHtml('875')"), /^<span class="news-chip news-chip-static">875<\/span>$/, 'a service that is not listed cannot be opened');
+  assert.match(app.run("newsChipHtml('875', 'SMRT')"), /^<span class="news-chip news-chip-static svc-drop-num/, 'it keeps the operator colour');
+  assert.match(app.run("newsChipHtml('14E')"), /^<button /, 'a listed service opens its page');
 });
 
 test('an announcement whose poster could not be read refers to the poster', () => {

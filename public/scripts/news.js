@@ -278,11 +278,13 @@ function newsOperator(n) {
 }
 
 // Pill in the operator's colour, as in the All Services list. For a service that is not in LTA's list yet, the operator
-// can come from its poster; without one the pill is plain.
+// can come from its poster; without one the pill is plain. Such a pill cannot be opened.
 function newsChipHtml(s, operator) {
   const svc = normalizeServiceNo(s);
   const info = newsServiceInfo(svc) || (OPERATOR_NAMES[operator] && { Operator: operator });
   const colour = info ? ` svc-drop-num ${opClass(info.Operator, !!info._isPrivate)}` : '';
+  // A service that LTA does not list yet has no page to open: its pill is only a label
+  if (!newsServiceInfo(svc)) return `<span class="news-chip news-chip-static${colour}">${escapeHtml(formatSvcNo(s))}</span>`;
   return `<button class="news-chip${colour}" onclick="openNewsService('${escapeHtml(svc)}')">${escapeHtml(formatSvcNo(s))}</button>`;
 }
 
