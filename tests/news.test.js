@@ -142,3 +142,20 @@ test('descriptions from the Worker are shown, escaped and marked as written by A
   assert.doesNotMatch(card(undefined), /Summary by AI|<p>/);
   assert.doesNotMatch(app.run('newsCardHtml(NEWS.find(n => n.id.includes("856")))'), /Summary by AI/);
 });
+
+test('a new service shows its operator, from the poster until LTA lists it', () => {
+  const app = load('2027-01-20T12:00:00+08:00');
+  const card = (kind, operator) => app.run(`newsCardHtml(noticesFromLta(${JSON.stringify([{ id: 'x', kind, title: 't', from: '2027-01-31', services: ['968'], stops: [], url: null, operator }])}, [])[0])`);
+  assert.match(card('new', 'SMRT'), /Operated by SMRT Buses[^]*svc-drop-num op-smrt/);
+  assert.match(card('new', 'TTS'), /Operated by Tower Transit[^]*op-tts/);
+  assert.doesNotMatch(card('new', undefined), /Operated by|svc-drop-num/);
+  assert.doesNotMatch(card('new', '<b>x'), /Operated by|<b>x/);
+  assert.doesNotMatch(card('route', 'SMRT'), /Operated by/);
+  app.run("ALL_SERVICES = indexServices([{ ServiceNo: '968', Direction: 1, Operator: 'TTS' }])");
+  assert.match(card('new', 'SMRT'), /Operated by Tower Transit[^]*op-tts/, 'the list is newer than the poster');
+});
+
+test('every operator has its own name on the route page', () => {
+  assert.equal(loadApp().run("['SBST', 'SMRT', 'TTS', 'GAS', 'NTU', 'NUS', 'Other', undefined].map(operatorName).join('|')"),
+    'SBS Transit|SMRT Buses|Tower Transit|Go-Ahead|NTU (CDG)|NUS|Other|');
+});

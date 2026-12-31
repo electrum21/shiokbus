@@ -261,10 +261,20 @@ function newsFavLine(f) {
 // ── NEWS PAGE ──
 function openNewsService(svc) { switchTab('service'); selectService(svc); }
 
-// Pill in the operator's colour, as in the All Services list. Plain if the service is not in LTA's list (yet).
-function newsChipHtml(s) {
+const newsServiceInfo = svc => ALL_SERVICES?.[svc + '-1'] || ALL_SERVICES?.[svc + '-2'];
+
+// Who runs a new service: from LTA's list, or from the poster while the service is not in the list yet
+function newsOperator(n) {
+  if (n.kind !== 'new') return '';
+  const listed = new Set(n.services.map(s => newsServiceInfo(normalizeServiceNo(s))?.Operator).filter(Boolean));
+  return OPERATOR_NAMES[listed.size === 1 ? [...listed][0] : listed.size ? '' : n.operator] || '';
+}
+
+// Pill in the operator's colour, as in the All Services list. For a service that is not in LTA's list yet, the operator
+// can come from its poster; without one the pill is plain.
+function newsChipHtml(s, operator) {
   const svc = normalizeServiceNo(s);
-  const info = ALL_SERVICES?.[svc + '-1'] || ALL_SERVICES?.[svc + '-2'];
+  const info = newsServiceInfo(svc) || (OPERATOR_NAMES[operator] && { Operator: operator });
   const colour = info ? ` svc-drop-num ${opClass(info.Operator, !!info._isPrivate)}` : '';
   return `<button class="news-chip${colour}" onclick="openNewsService('${escapeHtml(svc)}')">${escapeHtml(formatSvcNo(s))}</button>`;
 }
@@ -287,9 +297,10 @@ function newsCardHtml(n) {
     ${favs.length ? `<div class="news-fav"><i class="fa-solid fa-star"></i> Affects Your Favourites: ${escapeHtml(favs.join(', '))}</div>` : ''}
     ${n.detail ? `<p>${escapeHtml(n.detail)}</p>` : ''}
     ${stops ? `<p>${escapeHtml(stops)}</p>` : ''}
+    ${newsOperator(n) ? `<p>Operated by ${newsOperator(n)}</p>` : ''}
     ${newsMissing(n) ? `<p>${newsMissing(n)}</p>` : ''}
-    ${n.kind === 'removed' ? '' : `<div class="news-chips">${n.services.slice(0, NEWS_MAX_CHIPS).map(newsChipHtml).join('')}</div>
-    ${rest.length ? `<details><summary>Show ${rest.length} More Services</summary><div class="news-chips">${rest.map(newsChipHtml).join('')}</div></details>` : ''}`}
+    ${n.kind === 'removed' ? '' : `<div class="news-chips">${n.services.slice(0, NEWS_MAX_CHIPS).map(s => newsChipHtml(s, n.operator)).join('')}</div>
+    ${rest.length ? `<details><summary>Show ${rest.length} More Services</summary><div class="news-chips">${rest.map(s => newsChipHtml(s, n.operator)).join('')}</div></details>` : ''}`}
     ${posterFile(n) ? `<a class="news-poster news-poster-open" href="${escapeHtml(n.url)}" target="_blank" rel="noopener">See Poster on LTA’s Website <i class="fa-solid fa-arrow-up-right-from-square"></i></a>` : ''}
     <div class="news-source">Source: ${escapeHtml(n.source)}${n.auto && n.detail ? ', Summary by AI' : ''}${posterFile(n) ? '' : ' ' + newsPosterLink(n)}</div>
   </article>`;

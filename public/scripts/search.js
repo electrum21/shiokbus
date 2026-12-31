@@ -378,6 +378,8 @@ function formatSvcNo(svc) {
   return SVC_DISPLAY_UPPER_E.has((svc||'').toLowerCase()) ? svc.slice(0,-1) + 'E' : svc;
 }
 // Resolve operator CSS class, respecting private services' actual operator
+const OPERATOR_NAMES = { SBST: 'SBS Transit', SMRT: 'SMRT Buses', TTS: 'Tower Transit', GAS: 'Go-Ahead' }; // with operators of public services only
+const operatorName = op => OPERATOR_NAMES[op] || (op === 'NTU' ? 'NTU (CDG)' : op || '');
 function opClass(op, isPrivate) {
   const u = (op||'').toUpperCase();
   if (u === 'TTS') return 'op-tts';
