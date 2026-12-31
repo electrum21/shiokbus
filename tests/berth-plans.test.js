@@ -20,7 +20,7 @@ test('every plan is complete: a box for each berth, and no service on two berths
     }
     for (const b of plan.layout.boxes) {
       assert.ok(b.x >= 0 && b.y >= 0 && b.x + b.w <= plan.layout.width && b.y + b.h <= plan.layout.height, `${code} ${b.id} is inside the drawing`);
-      if (b.id !== 'A') assert.ok(berthRowsNeeded(plan.berths[b.id].services) * 16 + 22 <= b.h, `${code} ${b.id}: the services fit in the box`);
+      if (b.id !== 'A') assert.ok(berthRowsNeeded(plan.berths[b.id].services) * 15 + 22 <= b.h, `${code} ${b.id}: the services fit in the box`);
     }
   }
 });
@@ -38,10 +38,11 @@ test('the drawing picks out the berth of one service, and describes itself in wo
   app.run(`var plan = ${JSON.stringify(plans['65009'])}`);
   const svg = app.run(`berthPlanSvg(plan, '62A')`);
   assert.equal(svg.match(/class="bp-box on/g).length, 1, 'one berth is picked out');
-  assert.match(svg, /<g class="bp-box on"><rect x="22" y="232"/, 'B3');
+  assert.equal(svg.match(/class="bp-bus on/g).length, 1, 'and its bus');
+  assert.match(svg, /<g class="bp-box on"><rect x="72" y="246"/, 'B3');
   assert.match(svg, /class="bp-svc on"[^>]*>62A</);
   assert.match(svg, /aria-label="Where the berths of Punggol Interchange are: B1 for 3, 50, 84W, 384;/);
-  assert.doesNotMatch(app.run(`berthPlanSvg(plan)`), /bp-box on|bp-svc on/, 'nothing is picked out without a service');
+  assert.doesNotMatch(app.run(`berthPlanSvg(plan)`), /bp-box on|bp-svc on|bp-bus on/, 'nothing is picked out without a service');
 });
 
 test('text in a plan cannot become markup', () => {

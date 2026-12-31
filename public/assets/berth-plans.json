@@ -2,7 +2,7 @@
   "65009": {
     "name": "Punggol Interchange",
     "checked": "2026-12-31",
-    "source": "Berths from Land Transport Guru, checked against LTA's routes (all 24 services at this stop match). Positions redrawn from Go-Ahead Singapore's layout of the interchange.",
+    "source": "Berths from Land Transport Guru, checked against LTA's routes (all 24 services at this stop match). The drawing is redrawn from Go-Ahead Singapore's layout of the interchange.",
     "alighting": "No boarding here",
     "berths": {
       "B1": {
@@ -53,68 +53,159 @@
       }
     },
     "layout": {
-      "width": 392,
-      "height": 350,
+      "width": 416,
+      "height": 420,
+      "zones": [
+        {
+          "kind": "road",
+          "x": 0,
+          "y": 0,
+          "w": 416,
+          "h": 40
+        },
+        {
+          "kind": "park",
+          "x": 70,
+          "y": 46,
+          "w": 346,
+          "h": 290
+        },
+        {
+          "kind": "platform",
+          "x": 24,
+          "y": 46,
+          "w": 42,
+          "h": 320
+        },
+        {
+          "kind": "platform",
+          "x": 24,
+          "y": 340,
+          "w": 392,
+          "h": 26
+        }
+      ],
       "labels": [
         {
           "text": "Punggol Place",
-          "x": 220,
-          "y": 24
+          "x": 244,
+          "y": 25
         },
         {
           "text": "Punggol Central",
-          "x": 12,
-          "y": 175,
+          "x": 11,
+          "y": 200,
           "turn": -90
         },
         {
-          "text": "▼ Linkway to Punggol MRT / LRT",
+          "text": "WC",
+          "x": 45,
+          "y": 236
+        },
+        {
+          "text": "▼",
+          "x": 136,
+          "y": 386
+        },
+        {
+          "text": "▼",
+          "x": 256,
+          "y": 386
+        },
+        {
+          "text": "Linkways to Punggol MRT / LRT",
           "x": 196,
-          "y": 334
+          "y": 408
         }
       ],
       "boxes": [
         {
           "id": "B5",
-          "x": 22,
-          "y": 40,
-          "w": 116,
-          "h": 64
+          "x": 108,
+          "y": 62,
+          "w": 108,
+          "h": 58,
+          "bus": {
+            "x": 72,
+            "y": 58,
+            "w": 26,
+            "h": 72
+          }
         },
         {
           "id": "B4",
-          "x": 22,
-          "y": 124,
-          "w": 116,
-          "h": 64
+          "x": 108,
+          "y": 150,
+          "w": 108,
+          "h": 58,
+          "bus": {
+            "x": 72,
+            "y": 148,
+            "w": 26,
+            "h": 72
+          }
         },
         {
           "id": "B3",
-          "x": 22,
-          "y": 232,
-          "w": 116,
-          "h": 64
+          "x": 72,
+          "y": 246,
+          "w": 108,
+          "h": 58,
+          "bus": {
+            "x": 91,
+            "y": 308,
+            "w": 70,
+            "h": 26
+          }
         },
         {
           "id": "B2",
-          "x": 146,
-          "y": 232,
-          "w": 116,
-          "h": 64
+          "x": 188,
+          "y": 246,
+          "w": 108,
+          "h": 58,
+          "bus": {
+            "x": 207,
+            "y": 308,
+            "w": 70,
+            "h": 26
+          }
         },
         {
           "id": "B1",
-          "x": 270,
-          "y": 232,
-          "w": 116,
-          "h": 64
+          "x": 304,
+          "y": 246,
+          "w": 108,
+          "h": 58,
+          "bus": {
+            "x": 323,
+            "y": 308,
+            "w": 70,
+            "h": 26
+          }
         },
         {
           "id": "A",
-          "x": 270,
-          "y": 150,
-          "w": 116,
-          "h": 48
+          "x": 304,
+          "y": 168,
+          "w": 108,
+          "h": 50,
+          "bus": [
+            {
+              "x": 326,
+              "y": 64,
+              "w": 64,
+              "h": 22,
+              "turn": 38
+            },
+            {
+              "x": 334,
+              "y": 120,
+              "w": 64,
+              "h": 22,
+              "turn": 38
+            }
+          ]
         }
       ]
     }
