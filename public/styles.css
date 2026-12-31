@@ -1682,7 +1682,7 @@ body.light .campus-popup-row { border-top-color: rgba(0,0,0,0.08); }
 }
 .news-chip:not(.svc-drop-num) { background: none; border-color: var(--card-border); color: var(--white); }
 .news-chip:not(.news-chip-static):hover { border-color: var(--yellow); }
-.news-chip-static { cursor: default; display: inline-flex; align-items: center; }
+.news-chip-static { cursor: default; display: inline-flex; align-items: center; justify-content: center; text-align: center; }
 .news-card summary { margin-top: 8px; color: var(--muted); cursor: pointer; }
 .news-source { margin-top: 10px; color: var(--muted); }
 .news-notice {
