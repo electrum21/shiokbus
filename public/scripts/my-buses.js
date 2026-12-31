@@ -285,7 +285,7 @@ function pinRowHtml(p) {
       ? `<button class="secondary-btn pin-move" onclick="movePin('${p.stop}','${p.svc}',${isHome(p)})" aria-label="Move bus ${escapeHtml(p.svc)} to ${pinListName(!isHome(p))}"><i class="fa-solid ${isHome(p) ? 'fa-person-walking' : 'fa-house'}"></i> Move to ${pinListName(!isHome(p))}</button>
         <button class="pin-btn" onclick="togglePin('${p.stop}','${p.svc}',${isHome(p)})" title="Remove" aria-label="Remove bus ${escapeHtml(p.svc)}"><i class="fa-solid fa-xmark"></i></button>`
       : `<button class="pin-btn" onclick="openAlertChoice('${p.stop}','${p.svc}')" title="Alert Me" aria-label="Alert Me Before Bus ${escapeHtml(p.svc)} arrives"><i class="fa-regular fa-bell"></i></button>`}
-    ${skip ? `<div class="bus-skip"><i class="fa-solid fa-triangle-exclamation"></i> Skips This Stop: ${escapeHtml(newsWhen(skip))}</div>` : ''}
+    ${skip ? `<div class="bus-skip"><i class="fa-solid fa-triangle-exclamation"></i> Skips This Stop: ${escapeHtml(skip)}</div>` : ''}
     ${times?.length ? lastBusHtml(p.stop, p.svc, dir) + pinHintsHtml(p, times) : ''}
   </div>`;
 }

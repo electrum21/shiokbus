@@ -473,6 +473,8 @@ The News page combines three sources:
 }
 ```
 
+A stop can also have its own `services` and a start time, such as `"from": "9pm"`.
+
 - `kind`: `new`, `service`, `route`, `diversion`, `stop`, `hours` or `removed`
 - When: `dates` for single days (`["2026-12-24", "2026-12-31"]`), `from` + `to` for a period, `from` + `ongoing` for a temporary change with no end date yet (replace with `to` when it ends), or only `from` for a permanent change. `time` is optional text such as `6pm to Last Bus`
 - `stops` is optional. `change` is `skipped`, `removed`, `added` or `moved` (which also needs `to`, the new location). Add `services` to a stop if only some of the services are affected there

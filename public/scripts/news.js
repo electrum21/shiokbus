@@ -183,9 +183,13 @@ function newsStopSummary(stops) {
   return Object.entries(NEWS_STOP_TEXT).map(([change, text]) => {
     const list = stops.filter(st => st.change === change);
     if (!list.length) return '';
-    const names = list.slice(0, 4).map(st => change === 'moved'
-      ? `${newsStopName(st)} (${st.code}) to ${st.to}` : `${newsStopName(st)} (${st.code})`);
-    const more = list.length - names.length;
+    // A stop can be listed more than once, for services that start skipping it at different times
+    const codes = [...new Set(list.map(st => st.code))];
+    const names = codes.slice(0, 4).map(code => {
+      const same = list.filter(st => st.code === code), [st] = same;
+      return `${newsStopName(st)} (${code}${same.length === 1 && st.from ? `, from ${st.from}` : ''})${change === 'moved' ? ` to ${st.to}` : ''}`;
+    });
+    const more = codes.length - names.length;
     return `${text}${change === 'moved' ? ':' : ''} ${names.join(', ')}${more ? ` and ${more} more` : ''}.`;
   }).filter(Boolean).join(' ');
 }
@@ -196,7 +200,7 @@ function newsStopHere(n, code) {
     const who = `${list.length > 1 ? 'Services' : 'Service'} ${list.join(', ')}`;
     if (st.change === 'moved') return `This stop is temporarily at ${st.to}.`;
     if (st.change === 'added') return `${who} also stop${list.length > 1 ? '' : 's'} here.`;
-    return `${who} ${list.length > 1 ? 'do' : 'does'} not stop here.`;
+    return `${who} ${list.length > 1 ? 'do' : 'does'} not stop here${st.from ? ` from ${st.from}` : ''}.`;
   }).join(' ');
 }
 
@@ -223,14 +227,17 @@ function newsGroupHtml(list, detail) {
     ${list.map(n => newsNoticeHtml(n, detail(n))).join('')}</details>`;
 }
 
-// The change that makes a bus skip a stop today, if any
 // Whether a notice changes the first or last bus today, so LTA's usual times cannot be trusted
 function newsHoursToday(svc) {
   return newsForService(svc).some(n => n.kind === 'hours' && newsPhase(n).phase === 'now');
 }
+// When a bus skips a stop today: "Today, From 9pm", or '' if it does not
 function newsSkipHere(svc, stop) {
-  return newsForService(svc).find(n => newsPhase(n).phase === 'now' &&
-    newsStopsFor(n, svc).some(st => st.code === stop && (st.change === 'skipped' || st.change === 'removed')));
+  for (const n of newsForService(svc)) {
+    const st = newsPhase(n).phase === 'now' && newsStopsFor(n, svc).find(st => st.code === stop && (st.change === 'skipped' || st.change === 'removed'));
+    if (st) return newsWhen(st.from ? { ...n, time: `From ${st.from}` } : n);
+  }
+  return '';
 }
 
 // Service and stop pages contain empty slots, filled when they are drawn and again if the news arrives later.
@@ -245,8 +252,8 @@ function fillNewsSlots() {
   });
   fillLastBuses(); // some of its texts depend on the news
   document.querySelectorAll('[data-news-skip]').forEach(el => {
-    const [stop, svc] = el.dataset.newsSkip.split('|'), n = newsSkipHere(svc, stop);
-    el.innerHTML = n ? `<div class="bus-skip"><i class="fa-solid fa-triangle-exclamation"></i> Skips This Stop: ${escapeHtml(newsWhen(n))}</div>` : '';
+    const [stop, svc] = el.dataset.newsSkip.split('|'), when = newsSkipHere(svc, stop);
+    el.innerHTML = when ? `<div class="bus-skip"><i class="fa-solid fa-triangle-exclamation"></i> Skips This Stop: ${escapeHtml(when)}</div>` : '';
   });
 }
 
@@ -297,6 +304,7 @@ function newsCardHtml(n) {
     ${favs.length ? `<div class="news-fav"><i class="fa-solid fa-star"></i> Affects Your Favourites: ${escapeHtml(favs.join(', '))}</div>` : ''}
     ${n.detail ? `<p>${escapeHtml(n.detail)}</p>` : ''}
     ${stops ? `<p>${escapeHtml(stops)}</p>` : ''}
+    ${n.kind === 'new' && n.hours ? `<p>Runs ${escapeHtml(n.hours)}</p>` : ''}
     ${newsOperator(n) ? `<p>Operated by ${newsOperator(n)}</p>` : ''}
     ${newsMissing(n) ? `<p>${newsMissing(n)}</p>` : ''}
     ${n.kind === 'removed' ? '' : `<div class="news-chips">${n.services.slice(0, NEWS_MAX_CHIPS).map(s => newsChipHtml(s, n.operator)).join('')}</div>

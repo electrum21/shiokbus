@@ -85,10 +85,10 @@ test('favourites affected by a change are named', () => {
 test('the News page, its count and its notices are open to everyone', () => {
   const app = load('2026-12-24T12:00:00+08:00');
   app.run(`var out = {}; document.getElementById = id => (out[id] ||= { style: {} }); updateNewsBadge();`);
-  assert.equal(app.run('out["news-badge"].textContent'), 4);
+  assert.equal(app.run('out["news-badge"].textContent'), 5);
   app.run('renderNews()');
   assert.match(app.run('out["news-list"].innerHTML'), /news-card/);
-  assert.equal(app.run('newsForService("14").length'), 1);
+  assert.equal(app.run('newsForService("14").length'), 2);
   assert.match(app.run('newsNoticeHtml(NEWS[0], "")'), /onclick="switchTab/);
 });
 
@@ -158,4 +158,26 @@ test('a new service shows its operator, from the poster until LTA lists it', () 
 test('every operator has its own name on the route page', () => {
   assert.equal(loadApp().run("['SBST', 'SMRT', 'TTS', 'GAS', 'NTU', 'NUS', 'Other', undefined].map(operatorName).join('|')"),
     'SBS Transit|SMRT Buses|Tower Transit|Go-Ahead|NTU (CDG)|NUS|Other|');
+});
+
+test('a stop that is skipped from its own time shows that time', () => {
+  const app = load('2026-12-31T12:00:00+08:00');
+  const n = 'NEWS.find(n => n.id.includes("countdown"))';
+  assert.equal(app.run("newsSkipHere('97', '03501')"), 'Today, From 6pm');
+  assert.equal(app.run("newsSkipHere('130', '02111')"), 'Today, From 9pm');
+  assert.equal(app.run("newsSkipHere('97', '03529')"), 'Today, From 10pm');
+  assert.equal(app.run("newsSkipHere('106', '03529')"), 'Today, From 6pm');
+  assert.equal(app.run("newsSkipHere('56', '02119')"), '', 'not skipped by this service');
+  assert.match(app.run(`newsStopHere(${n}, '01611')`), /Services 57, 100 do not stop here from 9pm\. Service 56 does not stop here from 10pm\./);
+  assert.match(app.run(`newsStopSummary(newsStopsFor(${n}, '961'))`), /^Skips [^]*\(01619, from 11pm\), [^]*\(01629, from 11pm\)\.$/);
+  assert.match(app.run(`newsStopSummary(${n}.stops)`), /and 27 more\.$/, 'each stop is counted once');
+  const listed = new Set(written.find(x => x.id.includes('countdown')).services);
+  assert.ok(written.find(x => x.id.includes('countdown')).stops.every(s => s.services.every(x => listed.has(x))));
+});
+
+test('a new service shows when it runs', () => {
+  const app = load('2027-01-20T12:00:00+08:00');
+  const card = hours => app.run(`newsCardHtml(noticesFromLta(${JSON.stringify([{ id: 'x', kind: 'new', title: 't', from: '2027-01-31', services: ['968'], stops: [], url: null, hours }])}, [])[0])`);
+  assert.match(card('5.00am to 12.30am daily, every 10 minutes'), /<p>Runs 5\.00am to 12\.30am daily, every 10 minutes<\/p>/);
+  assert.doesNotMatch(card(undefined), /<p>Runs/);
 });
