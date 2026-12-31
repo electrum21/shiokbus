@@ -22,12 +22,14 @@ function berthOfService(plan, svc) {
   return Object.keys(plan?.berths || {}).find(id => plan.berths[id].services.some(s => s.toLowerCase() === want)) || '';
 }
 
-// Up to three services on a row of a berth's box
-function berthRows(services) {
+// Up to `cols` (three unless the box says otherwise) services on a row of a berth's box
+function berthRows(services, cols = 3) {
   const rows = [];
-  for (let i = 0; i < services.length; i += 3) rows.push(services.slice(i, i + 3));
+  for (let i = 0; i < services.length; i += cols) rows.push(services.slice(i, i + cols));
   return rows;
 }
+// The width of a service's text in a sign, and where the next one starts
+const berthSvcStep = s => s.length * 7 + 9;
 
 // A bus parked at a berth. `turn` swings it round its middle, for the bays that are set at an angle.
 function berthBusSvg(bus, on) {
@@ -36,24 +38,37 @@ function berthBusSvg(bus, on) {
   return `<g class="bp-bus${on ? ' on' : ''}"${turn ? ` transform="rotate(${turn} ${x + w / 2} ${y + h / 2})"` : ''}><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/>${win}</g>`;
 }
 
+// A one-line sign for a crowded plan: the berth and its services side by side
+function compactSign(b, services, want) {
+  const y = b.y + b.h - 5;
+  let dx = 6 + b.id.length * 9 + 8;
+  return `<text class="bp-id bp-id-s" x="${b.x + 6}" y="${y}">${escapeHtml(b.id)}</text>` + services.map(s => {
+    const x = b.x + dx; dx += berthSvcStep(s);
+    return `<text class="bp-svc${s.toLowerCase() === want ? ' on' : ''}" x="${x}" y="${y}">${escapeHtml(s)}</text>`;
+  }).join('');
+}
+
 // The plan as a drawing: the ground, the platforms, a bus at each berth and a sign with the services of each. `svc` is a
 // service whose berth is picked out.
 function berthPlanSvg(plan, svc = '') {
   const { layout } = plan, picked = berthOfService(plan, svc), want = String(svc).toLowerCase();
-  const zones = (layout.zones || []).map(z => `<rect class="bp-${escapeHtml(z.kind)}" x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="6"/>`).join('');
+  const zones = (layout.zones || []).map(z => z.points
+    ? `<polygon class="bp-${escapeHtml(z.kind)}" points="${escapeHtml(z.points)}"/>`
+    : `<rect class="bp-${escapeHtml(z.kind)}" x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="6"/>`).join('');
   const buses = layout.boxes.map(b => [].concat(b.bus || []).map(bus => berthBusSvg(bus, b.id === picked)).join('')).join('');
   const signs = layout.boxes.map(b => {
     const berth = plan.berths[b.id];
     const on = b.id === picked;
     const text = b.id === 'A' ? `<text class="bp-id" x="${b.x + 10}" y="${b.y + 20}">Alighting</text><text class="bp-note" x="${b.x + 10}" y="${b.y + 37}">${escapeHtml(plan.alighting || '')}</text>`
-      : `<text class="bp-id" x="${b.x + 10}" y="${b.y + 18}">${escapeHtml(b.id)}</text>`
-        + berthRows(berth.services).map((row, r) => { let dx = 10; return row.map(s => { const x = b.x + dx; dx += s.length * 7 + 9; return `<text class="bp-svc${s.toLowerCase() === want ? ' on' : ''}" x="${x}" y="${b.y + 36 + r * 15}">${escapeHtml(s)}</text>`; }).join(''); }).join('');
+      : b.compact ? compactSign(b, berth.services, want) : `<text class="bp-id" x="${b.x + 10}" y="${b.y + 18}">${escapeHtml(b.id)}</text>`
+        + berthRows(berth.services, b.cols || 3).map((row, r) => { let dx = 10; return row.map(s => { const x = b.x + dx; dx += berthSvcStep(s); return `<text class="bp-svc${s.toLowerCase() === want ? ' on' : ''}" x="${x}" y="${b.y + 36 + r * 15}">${escapeHtml(s)}</text>`; }).join(''); }).join('');
     return `<g class="bp-box${on ? ' on' : ''}${b.id === 'A' ? ' bp-alight' : ''}"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="8"/>${text}</g>`;
   }).join('');
   const labels = layout.labels.map(l =>
     `<text class="bp-label" x="${l.x}" y="${l.y}" text-anchor="middle"${l.turn ? ` transform="rotate(${l.turn} ${l.x} ${l.y})"` : ''}>${escapeHtml(l.text)}</text>`).join('');
   const aria = `Where the berths of ${plan.name} are: ` + Object.keys(plan.berths).map(id => `${id} for ${plan.berths[id].services.join(', ')}`).join('; ') + '.';
-  return `<svg class="bp-svg" viewBox="0 0 ${layout.width} ${layout.height}" role="img" aria-label="${escapeHtml(aria)}">${zones}${labels}${buses}${signs}</svg>`;
+  const svg = `<svg class="bp-svg${layout.width > 480 ? ' wide' : ''}"${layout.width > 480 ? ` style="width:${Math.round(layout.width * 0.95)}px"` : ''} viewBox="0 0 ${layout.width} ${layout.height}" role="img" aria-label="${escapeHtml(aria)}">${zones}${labels}${buses}${signs}</svg>`;
+  return layout.width > 480 ? `<div class="bp-scroll">${svg}</div>` : svg;
 }
 
 // "31 Dec 2026" from "2026-12-31"

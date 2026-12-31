@@ -20,11 +20,16 @@ test('every plan is complete: a box for each berth, and no service on two berths
     }
     for (const b of plan.layout.boxes) {
       assert.ok(b.x >= 0 && b.y >= 0 && b.x + b.w <= plan.layout.width && b.y + b.h <= plan.layout.height, `${code} ${b.id} is inside the drawing`);
-      if (b.id !== 'A') assert.ok(berthRowsNeeded(plan.berths[b.id].services) * 15 + 22 <= b.h, `${code} ${b.id}: the services fit in the box`);
+      if (b.id === 'A') continue;
+      const svcs = plan.berths[b.id].services;
+      if (b.compact) assert.ok(6 + b.id.length * 9 + 8 + svcs.reduce((n, s) => n + s.length * 7 + 9, 0) - 9 + 6 <= b.w, `${code} ${b.id}: the services fit on one line`);
+      else {
+        assert.ok(berthRowsNeeded(svcs, b.cols) * 15 + 22 <= b.h, `${code} ${b.id}: the services fit in the box`);
+      }
     }
   }
 });
-const berthRowsNeeded = services => Math.ceil(services.length / 3);
+const berthRowsNeeded = (services, cols = 3) => Math.ceil(services.length / cols);
 
 test('Punggol: the berth of a service, whatever the case of its letters', () => {
   const app = loadApp();

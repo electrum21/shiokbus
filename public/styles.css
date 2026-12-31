@@ -2898,6 +2898,9 @@ body .app-footer p a, body.light .app-footer p a { color: inherit; text-underlin
 #berth-modal-inner h3 { font-size: 16px; font-weight: 700; margin: 0 0 12px; color: var(--white); }
 .berth-close { margin-top: 12px; width: 100%; min-height: 44px; border: 0; border-radius: 10px; background: var(--card-border); color: var(--white); font: 600 14px var(--body); cursor: pointer; }
 .bp-pick { margin: 0 0 10px; font: 500 14px/1.4 var(--body); color: var(--white); }
+.bp-scroll { overflow-x: auto; margin: 0 0 12px; }
+.bp-svg.wide { max-width: none; margin: 0; }
+.bp-bar { fill: var(--muted); opacity: .5; }
 .bp-svg { display: block; width: 100%; height: auto; max-width: 420px; margin: 0 auto 12px; }
 .bp-road { fill: var(--card-border); opacity: .6; }
 .bp-park { fill: var(--card-border); opacity: .25; }
@@ -2909,6 +2912,7 @@ body .app-footer p a, body.light .app-footer p a { color: inherit; text-underlin
 .bp-box.on rect { stroke: var(--green); stroke-width: 3; }
 .bp-box.bp-alight rect { stroke-dasharray: 5 4; }
 .bp-id { font: 700 14px var(--body); fill: var(--white); }
+.bp-id.bp-id-s { font-size: 11px; }
 .bp-svc { font: 600 11px var(--body); fill: var(--muted); }
 .bp-svc.on { fill: var(--green); font-weight: 700; }
 .bp-note { font: 500 11px var(--body); fill: var(--muted); }
