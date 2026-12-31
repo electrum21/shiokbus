@@ -213,7 +213,7 @@
   "67009": {
     "name": "Sengkang Interchange",
     "checked": "2026-12-31",
-    "source": "Berths from Land Transport Guru, checked against the services LTA lists at this stop. The drawing is a simple sketch of the berths, not a copy of any plan.",
+    "source": "Berths from Land Transport Guru, checked against the services LTA lists at this stop. The drawing is redrawn from the layout in the 31 October 2026 berth notice.",
     "alighting": "No boarding here",
     "berths": {
       "B1": {
@@ -249,126 +249,124 @@
       }
     },
     "layout": {
-      "width": 560,
-      "height": 250,
+      "width": 416,
+      "height": 360,
       "zones": [
         {
-          "kind": "road",
-          "x": 0,
-          "y": 0,
-          "w": 560,
-          "h": 40
-        },
-        {
           "kind": "park",
-          "x": 0,
-          "y": 46,
-          "w": 560,
-          "h": 130
+          "x": 70,
+          "y": 60,
+          "w": 346,
+          "h": 246
         },
         {
           "kind": "platform",
-          "x": 0,
-          "y": 176,
-          "w": 560,
+          "x": 24,
+          "y": 10,
+          "w": 392,
+          "h": 46
+        },
+        {
+          "kind": "platform",
+          "x": 24,
+          "y": 10,
+          "w": 42,
+          "h": 326
+        },
+        {
+          "kind": "platform",
+          "x": 24,
+          "y": 306,
+          "w": 392,
           "h": 30
         }
       ],
       "labels": [
         {
-          "text": "Sengkang Square",
-          "x": 280,
-          "y": 25
+          "text": "To Sengkang MRT / LRT",
+          "x": 11,
+          "y": 190,
+          "turn": -90
         },
         {
-          "text": "▼",
-          "x": 180,
-          "y": 226
-        },
-        {
-          "text": "▼",
-          "x": 400,
-          "y": 226
-        },
-        {
-          "text": "Concourse to Sengkang MRT / LRT and Compass One",
-          "x": 280,
-          "y": 244
+          "text": "Concourse",
+          "x": 240,
+          "y": 38
         }
       ],
       "boxes": [
         {
-          "id": "A",
-          "x": 14,
-          "y": 58,
-          "w": 100,
-          "h": 50,
-          "bus": [
-            {
-              "x": 22,
-              "y": 118,
-              "w": 64,
-              "h": 22
-            },
-            {
-              "x": 22,
-              "y": 146,
-              "w": 64,
-              "h": 22
-            }
-          ]
-        },
-        {
-          "id": "B1",
-          "x": 130,
-          "y": 58,
-          "w": 100,
-          "h": 58,
-          "bus": {
-            "x": 145,
-            "y": 124,
-            "w": 70,
-            "h": 26
-          }
-        },
-        {
           "id": "B2",
-          "x": 238,
-          "y": 58,
-          "w": 100,
+          "x": 80,
+          "y": 62,
+          "w": 108,
           "h": 58,
           "bus": {
-            "x": 253,
-            "y": 124,
+            "x": 99,
+            "y": 126,
             "w": 70,
             "h": 26
           }
         },
         {
           "id": "B3",
-          "x": 346,
-          "y": 58,
-          "w": 100,
+          "x": 196,
+          "y": 62,
+          "w": 108,
           "h": 58,
           "bus": {
-            "x": 361,
-            "y": 124,
+            "x": 215,
+            "y": 126,
             "w": 70,
             "h": 26
           }
         },
         {
           "id": "B4",
-          "x": 454,
-          "y": 58,
-          "w": 100,
+          "x": 308,
+          "y": 62,
+          "w": 104,
           "h": 58,
           "bus": {
-            "x": 469,
-            "y": 124,
+            "x": 325,
+            "y": 126,
             "w": 70,
             "h": 26
           }
+        },
+        {
+          "id": "B1",
+          "x": 108,
+          "y": 190,
+          "w": 108,
+          "h": 58,
+          "bus": {
+            "x": 74,
+            "y": 186,
+            "w": 26,
+            "h": 72
+          }
+        },
+        {
+          "id": "A",
+          "x": 236,
+          "y": 232,
+          "w": 108,
+          "h": 50,
+          "bus": [
+            {
+              "x": 232,
+              "y": 284,
+              "w": 64,
+              "h": 18
+            },
+            {
+              "x": 304,
+              "y": 284,
+              "w": 64,
+              "h": 18
+            }
+          ]
         }
       ]
     }
