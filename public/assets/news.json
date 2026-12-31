@@ -106,6 +106,18 @@
     "source": "LTA Notice"
   },
   {
+    "id": "2027-01-31-968-new",
+    "poster": "New_Svc_968.pdf",
+    "kind": "new",
+    "title": "New Service 968",
+    "detail": "A loop from Woodlands Temporary Bus Interchange through RTS Link Woodlands North and Admiralty MRT to Woodlands South MRT. After 11.50pm, trips from the interchange run as 968A and end at Woodlands South Station Exit 2.",
+    "from": "2027-01-31",
+    "hours": "5.00am to 12.30am daily, every 10 minutes",
+    "operator": "SMRT",
+    "services": ["968"],
+    "source": "LTA Notice"
+  },
+  {
     "id": "2027-01-24-858-gambas",
     "poster": "Svc_858_temporary_amendment.pdf",
     "kind": "diversion",
