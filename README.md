@@ -45,7 +45,7 @@ The four pages are at the bottom of the screen on phones and at the top on wider
 - When the first bus is standing room only and one with seats is close behind, a line says **Next Bus Has Seats** and how many minutes later it comes
 - In the last hour a row says when the **Last Bus** is. Buses that are not running are listed under **Not Running Now**, with their next first bus. On days when a notice changes the hours, it says so instead of giving the usual time
 - A rain badge appears on a stop when the data.gov.sg 2-hour forecast expects rain nearby
-- At an interchange with a berth plan (Punggol, Sengkang, Toa Payoh, Hougang Central, Ang Mo Kio, Clementi, Bedok, Serangoon, Jurong East, Bukit Batok, Pasir Ris, Woodlands, Eunos and Yio Chu Kang so far), each service says which **Berth** it leaves from, and a map button shows where the berths are
+- At an interchange with a berth plan (Punggol, Sengkang, Toa Payoh, Hougang Central, Ang Mo Kio, Clementi, Bedok, Serangoon, Jurong East, Bukit Batok, Pasir Ris, Woodlands, Eunos, Yio Chu Kang and Sembawang so far), each service says which **Berth** it leaves from, and a map button shows where the berths are
 
 ### My Buses and arrival alerts
 - Two lists, **Going Out** and **Going Home**, each with up to 10 buses at the stops where you take them. A tap switches. It opens on the list used last on that device, or always on the one chosen in **Settings > My Buses Opens On**. Press and hold a stop, or one of several buses at a stop, to drag it to another place. **Edit** removes a bus or moves it to the other list

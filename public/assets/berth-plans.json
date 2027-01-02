@@ -3307,5 +3307,148 @@
         }
       ]
     }
+  },
+  "58009": {
+    "name": "Sembawang Interchange",
+    "checked": "2027-01-02",
+    "source": "Berths from Tower Transit's berth poster for 15 September 2024 and Land Transport Guru, checked against the services LTA lists at this stop (all 17 match; 861M shares 861's berth, as LTA puts a variant with its parent). The drawing is redrawn from the layout in that poster.",
+    "alighting": "No boarding here",
+    "berths": {
+      "B1A": {
+        "services": [
+          "167",
+          "882",
+          "882A"
+        ]
+      },
+      "B1B": {
+        "services": [
+          "861",
+          "861A",
+          "861C",
+          "861M",
+          "980"
+        ]
+      },
+      "B2": {
+        "services": [
+          "859",
+          "859A",
+          "859B",
+          "859T",
+          "981"
+        ]
+      },
+      "B3": {
+        "services": [
+          "117",
+          "117M",
+          "883",
+          "883M"
+        ],
+        "also": "North-South Line bridging buses also board here when they run"
+      }
+    },
+    "layout": {
+      "width": 445,
+      "height": 280,
+      "zones": [
+        {
+          "kind": "road",
+          "points": "70,60 435,28 435,265 80,265 65,150"
+        },
+        {
+          "kind": "platform",
+          "points": "115,28 395,28 395,72 340,72 325,60 310,72 260,72 245,60 230,72 190,72 175,60 160,72 110,75 80,100 70,150 80,190 110,210 295,210 295,265 110,265 50,240 20,150 42,65"
+        }
+      ],
+      "labels": [
+        {
+          "text": "Bus park",
+          "x": 390,
+          "y": 120
+        }
+      ],
+      "boxes": [
+        {
+          "id": "A",
+          "x": 330,
+          "y": 150,
+          "w": 100,
+          "h": 46,
+          "bus": [
+            {
+              "x": 180,
+              "y": 194,
+              "w": 44,
+              "h": 14
+            },
+            {
+              "x": 234,
+              "y": 194,
+              "w": 44,
+              "h": 14
+            }
+          ]
+        },
+        {
+          "id": "B2",
+          "x": 101,
+          "y": 88,
+          "w": 108,
+          "h": 54,
+          "bus": {
+            "x": 123,
+            "y": 71,
+            "w": 44,
+            "h": 14,
+            "turn": -10
+          }
+        },
+        {
+          "id": "B1B",
+          "x": 171,
+          "y": 136,
+          "w": 108,
+          "h": 54,
+          "bus": {
+            "x": 193,
+            "y": 71,
+            "w": 44,
+            "h": 14,
+            "turn": -10
+          }
+        },
+        {
+          "id": "B1A",
+          "x": 245,
+          "y": 88,
+          "w": 100,
+          "h": 40,
+          "bus": {
+            "x": 263,
+            "y": 71,
+            "w": 44,
+            "h": 14,
+            "turn": -10
+          }
+        },
+        {
+          "id": "B3",
+          "x": 92,
+          "y": 146,
+          "w": 76,
+          "h": 54,
+          "cols": 2,
+          "bus": {
+            "x": 63,
+            "y": 168,
+            "w": 44,
+            "h": 14,
+            "turn": 75
+          }
+        }
+      ]
+    }
   }
 }
