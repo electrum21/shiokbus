@@ -177,8 +177,9 @@ function newsFavourites(n) {
 // ── NOTICES ON OTHER PAGES ──
 const NEWS_STOP_TEXT = { skipped: 'Skips', removed: 'No longer stops at', added: 'Also stops at', moved: 'Stop moved' };
 
-// "Skips A, B. Also stops at C."
-function newsStopSummary(stops) {
+// "Skips A, B. Also stops at C." With `html`, the words are escaped and each stop that exists today links to its page.
+function newsStopSummary(stops, html = false) {
+  const esc = html ? escapeHtml : x => x;
   return Object.entries(NEWS_STOP_TEXT).map(([change, text]) => {
     const list = stops.filter(st => st.change === change);
     if (!list.length) return '';
@@ -186,7 +187,12 @@ function newsStopSummary(stops) {
     const codes = [...new Set(list.map(st => st.code))];
     const names = codes.slice(0, 4).map(code => {
       const same = list.filter(st => st.code === code), [st] = same;
-      return `${newsStopName(st)} (${code}${same.length === 1 && st.from ? `, from ${st.from}` : ''})${change === 'moved' ? ` to ${st.to}` : ''}`;
+      const from = same.length === 1 && st.from ? st.from : '';
+      const to = change === 'moved' ? ` to ${esc(st.to)}` : '';
+      if (html && /^\d{5}$/.test(code) && stopByCode(code)) {
+        return `<a class="news-stop" href="?stop=${code}" onclick="event.preventDefault();event.stopPropagation();quickLoad('${code}')">${esc(newsStopName(st))} (${code})</a>${from ? ` (from ${esc(from)})` : ''}${to}`;
+      }
+      return `${esc(newsStopName(st))} (${esc(code)}${from ? `, from ${esc(from)}` : ''})${to}`;
     });
     const more = codes.length - names.length;
     return `${text}${change === 'moved' ? ':' : ''} ${names.join(', ')}${more ? ` and ${more} more` : ''}.`;
@@ -298,13 +304,13 @@ function newsCardHtml(n) {
   const kind = NEWS_KINDS[n.kind];
   const rest = n.services.slice(NEWS_MAX_CHIPS);
   const favs = newsFavourites(n);
-  const stops = newsStopSummary(n.stops || []);
+  const stops = newsStopSummary(n.stops || [], true);
   return `<article class="news-card">
     <div class="news-meta"><span class="news-kind"><i class="fa-solid ${kind.icon}"></i> ${kind.label}</span><span class="news-when">${escapeHtml(newsWhen(n))}</span></div>
     <h3>${escapeHtml(n.title)}</h3>
     ${favs.length ? `<div class="news-fav"><i class="fa-solid fa-star"></i> Affects Your Favourites: ${escapeHtml(favs.join(', '))}</div>` : ''}
     ${n.detail ? `<p>${escapeHtml(n.detail)}</p>` : ''}
-    ${stops ? `<p>${escapeHtml(stops)}</p>` : ''}
+    ${stops ? `<p>${stops}</p>` : ''}
     ${n.kind === 'new' && n.hours ? `<p>Runs ${escapeHtml(n.hours)}</p>` : ''}
     ${newsOperator(n) ? `<p>Operated by ${newsOperator(n)}</p>` : ''}
     ${newsMissing(n) ? `<p>${newsMissing(n)}</p>` : ''}

@@ -200,3 +200,16 @@ test('a new service shows when it runs', () => {
   assert.match(card('5.00am to 12.30am daily, every 10 minutes'), /<p>Runs 5\.00am to 12\.30am daily, every 10 minutes<\/p>/);
   assert.doesNotMatch(card(undefined), /<p>Runs/);
 });
+
+test('in a news card, a stop that exists today links to its page, and other stops stay plain text', () => {
+  const app = loadApp();
+  app.run(`ALL_STOPS = [{ BusStopCode: '46481', Description: "Aft W'lands Ind Pk E6" }]`);
+  const html = app.run(`newsStopSummary([
+    { code: '46481', change: 'skipped' }, { code: '99999', name: 'Gone <b>Stop</b>', change: 'skipped' },
+    { code: '46481', change: 'moved', to: 'Blk 783 <car park>' }], true)`);
+  assert.match(html, /<a class="news-stop" href="\?stop=46481"[^>]*quickLoad\('46481'\)[^>]*>Aft W&#39;lands Ind Pk E6 \(46481\)<\/a>/);
+  assert.match(html, /Gone &lt;b&gt;Stop&lt;\/b&gt; \(99999\)/, 'a stop that does not exist is not a link');
+  assert.equal(html.match(/<a /g).length, 2);
+  assert.match(html, /to Blk 783 &lt;car park&gt;\./);
+  assert.doesNotMatch(app.run(`newsStopSummary([{ code: '46481', change: 'skipped' }])`), /<a /, 'plain text elsewhere');
+});
