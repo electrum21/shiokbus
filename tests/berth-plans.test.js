@@ -112,3 +112,15 @@ test('a service that boards at two berths names both, with the way each one goes
   assert.match(out, /berth-tag two[^>]*>B2\/B5</);
   assert.match(out, /is at Berth B2 \(to Ang Mo Kio Ave 10\) or Berth B5/);
 });
+
+test('Woodlands: the stop code of a card says which of two berths its loop leaves from', () => {
+  const app = loadApp();
+  app.run(`BERTH_PLANS = ${JSON.stringify(plans)};
+    window.slots = [{ dataset: { berthCard: '46009|911' }, innerHTML: '' }, { dataset: { berthCard: '46008|911' }, innerHTML: '' }, { dataset: { berthCard: '46009|960' }, innerHTML: '' }];
+    document.querySelectorAll = sel => sel === '[data-berth-card]' ? window.slots : []; fillBerthSlots();`);
+  const out = plain(app.run('window.slots')).map(s => s.innerHTML);
+  assert.match(out[0], /berth-tag"[^>]*>B6</);
+  assert.match(out[1], /berth-tag"[^>]*>B12</);
+  assert.match(out[2], /berth-tag"[^>]*>B14</);
+  assert.match(app.run(`berthPlanHtml(BERTH_PLANS['46009'], '911')`), /<b>Berth B6<\/b> \(to Woodlands Ave 2\) or <b>Berth B12<\/b>/);
+});
