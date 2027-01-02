@@ -783,5 +783,191 @@
         }
       ]
     }
+  },
+  "64009": {
+    "name": "Hougang Central Interchange",
+    "checked": "2027-01-02",
+    "source": "Berths from Land Transport Guru, checked against the services LTA lists at this stop (all 19 match). The drawing is redrawn from the layout in SBS Transit's May 2024 berth notice.",
+    "alighting": "No boarding here",
+    "berths": {
+      "B1": {
+        "services": [
+          "74",
+          "147",
+          "147A",
+          "329"
+        ]
+      },
+      "B2": {
+        "services": [
+          "89",
+          "89e",
+          "102",
+          "132",
+          "325"
+        ]
+      },
+      "B3": {
+        "services": [
+          "27",
+          "113",
+          "161",
+          "165"
+        ]
+      },
+      "B4": {
+        "services": [
+          "107",
+          "107M",
+          "112",
+          "112A",
+          "112B",
+          "116",
+          "153"
+        ],
+        "also": "Boarding point for the North-East Line bridging bus towards HarbourFront"
+      },
+      "B5": {
+        "services": [],
+        "also": "Closed for Cross Island Line works when last listed"
+      },
+      "B6": {
+        "services": [
+          "51",
+          "151",
+          "324"
+        ],
+        "also": "Boarding point for the North-East Line bridging bus towards Punggol Coast"
+      }
+    },
+    "layout": {
+      "width": 602,
+      "height": 490,
+      "zones": [
+        {
+          "kind": "platform",
+          "points": "82,40 346,39 370,27 430,27 591,181 475,337 475,400 268,400 268,427 25,427 25,353 394,353 430,310 448,262 430,208 418,142 406,94 394,83 82,83"
+        },
+        {
+          "kind": "platform",
+          "points": "130,427 148,466 190,475 232,466 250,427"
+        }
+      ],
+      "labels": [
+        {
+          "text": "To Hougang MRT",
+          "x": 450,
+          "y": 20
+        },
+        {
+          "text": "To Hougang MRT",
+          "x": 190,
+          "y": 458
+        },
+        {
+          "text": "Service office",
+          "x": 500,
+          "y": 196
+        }
+      ],
+      "boxes": [
+        {
+          "id": "A",
+          "x": 90,
+          "y": 112,
+          "w": 110,
+          "h": 46,
+          "bus": [
+            {
+              "x": 90,
+              "y": 86,
+              "w": 66,
+              "h": 18
+            },
+            {
+              "x": 166,
+              "y": 86,
+              "w": 66,
+              "h": 18
+            }
+          ]
+        },
+        {
+          "id": "B1",
+          "x": 250,
+          "y": 112,
+          "w": 96,
+          "h": 54,
+          "cols": 2,
+          "bus": {
+            "x": 256,
+            "y": 86,
+            "w": 64,
+            "h": 18
+          }
+        },
+        {
+          "id": "B2",
+          "x": 296,
+          "y": 170,
+          "w": 100,
+          "h": 54,
+          "bus": {
+            "x": 403,
+            "y": 150,
+            "w": 18,
+            "h": 60
+          }
+        },
+        {
+          "id": "B3",
+          "x": 320,
+          "y": 234,
+          "w": 100,
+          "h": 54,
+          "bus": {
+            "x": 426,
+            "y": 236,
+            "w": 18,
+            "h": 56
+          }
+        },
+        {
+          "id": "B4",
+          "x": 170,
+          "y": 274,
+          "w": 146,
+          "h": 54,
+          "cols": 4,
+          "bus": {
+            "x": 330,
+            "y": 332,
+            "w": 64,
+            "h": 18
+          }
+        },
+        {
+          "id": "B5",
+          "x": 180,
+          "y": 330,
+          "w": 60,
+          "h": 24
+        },
+        {
+          "id": "B6",
+          "x": 60,
+          "y": 272,
+          "w": 80,
+          "h": 54,
+          "cols": 2,
+          "bus": {
+            "x": 72,
+            "y": 332,
+            "w": 64,
+            "h": 18
+          }
+        }
+      ]
+    }
   }
 }
