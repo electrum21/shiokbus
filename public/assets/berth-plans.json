@@ -3664,5 +3664,445 @@
         }
       ]
     }
+  },
+  "22009": {
+    "name": "Boon Lay Interchange",
+    "checked": "2027-01-02",
+    "source": "Berths from Land Transport Guru's list with the changes up to 28 November 2026, checked against LTA's route data (every service that starts or ends here has a berth). The drawing is redrawn from the layout in the interchange's own brochure, whose berth numbers are still used. Berths here are moving often while the interchange is upgraded.",
+    "alighting": "No boarding here",
+    "berths": {
+      "B1": {
+        "services": [
+          "179A",
+          "181",
+          "181A",
+          "181M",
+          "193"
+        ]
+      },
+      "B2": {
+        "services": [
+          "192",
+          "241",
+          "242"
+        ]
+      },
+      "B3": {
+        "services": [
+          "179",
+          "243G",
+          "252",
+          "405"
+        ]
+      },
+      "B4": {
+        "services": [
+          "79",
+          "199",
+          "243W"
+        ]
+      },
+      "B5": {
+        "services": [
+          "178",
+          "187",
+          "251"
+        ]
+      },
+      "B6": {
+        "services": [
+          "172",
+          "180",
+          "180A",
+          "240"
+        ]
+      },
+      "B7": {
+        "services": [
+          "157"
+        ]
+      },
+      "B8": {
+        "services": [
+          "194"
+        ]
+      },
+      "B9": {
+        "services": [
+          "198",
+          "198A"
+        ]
+      },
+      "B10": {
+        "services": [
+          "174e"
+        ]
+      },
+      "B11": {
+        "services": [
+          "154",
+          "154B"
+        ]
+      },
+      "B12": {
+        "services": [
+          "249",
+          "249A"
+        ]
+      },
+      "B13": {
+        "services": [
+          "30"
+        ]
+      },
+      "B14": {
+        "services": [
+          "174"
+        ]
+      },
+      "B15": {
+        "services": [
+          "246"
+        ]
+      },
+      "B16": {
+        "services": [],
+        "also": "Closed for upgrading works from 3 October 2026"
+      },
+      "B17": {
+        "services": [],
+        "also": "Closed for upgrading works from 14 November 2026"
+      }
+    },
+    "layout": {
+      "width": 820,
+      "height": 540,
+      "zones": [
+        {
+          "kind": "road",
+          "x": 30,
+          "y": 14,
+          "w": 786,
+          "h": 10
+        },
+        {
+          "kind": "road",
+          "x": 10,
+          "y": 52,
+          "w": 11,
+          "h": 428
+        },
+        {
+          "kind": "road",
+          "x": 36,
+          "y": 52,
+          "w": 490,
+          "h": 316
+        },
+        {
+          "kind": "road",
+          "x": 462,
+          "y": 24,
+          "w": 64,
+          "h": 28
+        },
+        {
+          "kind": "park",
+          "x": 44,
+          "y": 60,
+          "w": 400,
+          "h": 110
+        },
+        {
+          "kind": "platform",
+          "points": "526,52 760,52 760,480 38,480 38,368 526,368"
+        },
+        {
+          "kind": "road",
+          "x": 772,
+          "y": 24,
+          "w": 32,
+          "h": 456
+        }
+      ],
+      "labels": [
+        {
+          "text": "Jurong West Central 3",
+          "x": 250,
+          "y": 21
+        },
+        {
+          "text": "Jurong West St 64",
+          "x": 15,
+          "y": 266,
+          "turn": -90
+        },
+        {
+          "text": "Bus park",
+          "x": 244,
+          "y": 118
+        },
+        {
+          "text": "To Boon Lay MRT and Jurong Point",
+          "x": 400,
+          "y": 508
+        }
+      ],
+      "boxes": [
+        {
+          "id": "A",
+          "x": 534,
+          "y": 120,
+          "w": 100,
+          "h": 46,
+          "bus": [
+            {
+              "x": 504,
+              "y": 110,
+              "w": 16,
+              "h": 44
+            },
+            {
+              "x": 504,
+              "y": 160,
+              "w": 16,
+              "h": 44
+            },
+            {
+              "x": 504,
+              "y": 210,
+              "w": 16,
+              "h": 44
+            }
+          ]
+        },
+        {
+          "id": "B1",
+          "x": 41,
+          "y": 384,
+          "w": 74,
+          "h": 68,
+          "cols": 2,
+          "bus": {
+            "x": 50,
+            "y": 342,
+            "w": 56,
+            "h": 16
+          }
+        },
+        {
+          "id": "B2",
+          "x": 125,
+          "y": 384,
+          "w": 74,
+          "h": 53,
+          "cols": 2,
+          "bus": {
+            "x": 134,
+            "y": 342,
+            "w": 56,
+            "h": 16
+          }
+        },
+        {
+          "id": "B3",
+          "x": 209,
+          "y": 384,
+          "w": 74,
+          "h": 53,
+          "cols": 2,
+          "bus": {
+            "x": 218,
+            "y": 342,
+            "w": 56,
+            "h": 16
+          }
+        },
+        {
+          "id": "B4",
+          "x": 293,
+          "y": 384,
+          "w": 74,
+          "h": 53,
+          "cols": 2,
+          "bus": {
+            "x": 302,
+            "y": 342,
+            "w": 56,
+            "h": 16
+          }
+        },
+        {
+          "id": "B5",
+          "x": 377,
+          "y": 384,
+          "w": 74,
+          "h": 53,
+          "cols": 2,
+          "bus": {
+            "x": 386,
+            "y": 342,
+            "w": 56,
+            "h": 16
+          }
+        },
+        {
+          "id": "B6",
+          "x": 461,
+          "y": 384,
+          "w": 74,
+          "h": 53,
+          "cols": 2,
+          "bus": {
+            "x": 470,
+            "y": 342,
+            "w": 56,
+            "h": 16
+          }
+        },
+        {
+          "id": "B17",
+          "x": 711,
+          "y": 77,
+          "w": 45,
+          "h": 17,
+          "compact": true
+        },
+        {
+          "id": "B16",
+          "x": 711,
+          "y": 114,
+          "w": 45,
+          "h": 17,
+          "compact": true
+        },
+        {
+          "id": "B15",
+          "x": 688,
+          "y": 151,
+          "w": 68,
+          "h": 17,
+          "compact": true,
+          "bus": {
+            "x": 776,
+            "y": 154,
+            "w": 24,
+            "h": 12
+          }
+        },
+        {
+          "id": "B14",
+          "x": 688,
+          "y": 188,
+          "w": 68,
+          "h": 17,
+          "compact": true,
+          "bus": {
+            "x": 776,
+            "y": 191,
+            "w": 24,
+            "h": 12
+          }
+        },
+        {
+          "id": "B13",
+          "x": 695,
+          "y": 225,
+          "w": 61,
+          "h": 17,
+          "compact": true,
+          "bus": {
+            "x": 776,
+            "y": 228,
+            "w": 24,
+            "h": 12
+          }
+        },
+        {
+          "id": "B12",
+          "x": 651,
+          "y": 262,
+          "w": 105,
+          "h": 17,
+          "compact": true,
+          "bus": {
+            "x": 776,
+            "y": 265,
+            "w": 24,
+            "h": 12
+          }
+        },
+        {
+          "id": "B11",
+          "x": 651,
+          "y": 299,
+          "w": 105,
+          "h": 17,
+          "compact": true,
+          "bus": {
+            "x": 776,
+            "y": 302,
+            "w": 24,
+            "h": 12
+          }
+        },
+        {
+          "id": "B10",
+          "x": 681,
+          "y": 336,
+          "w": 75,
+          "h": 17,
+          "compact": true,
+          "bus": {
+            "x": 776,
+            "y": 339,
+            "w": 24,
+            "h": 12
+          }
+        },
+        {
+          "id": "B9",
+          "x": 660,
+          "y": 373,
+          "w": 96,
+          "h": 17,
+          "compact": true,
+          "bus": {
+            "x": 776,
+            "y": 376,
+            "w": 24,
+            "h": 12
+          }
+        },
+        {
+          "id": "B8",
+          "x": 697,
+          "y": 410,
+          "w": 59,
+          "h": 17,
+          "compact": true,
+          "bus": {
+            "x": 776,
+            "y": 413,
+            "w": 24,
+            "h": 12
+          }
+        },
+        {
+          "id": "B7",
+          "x": 697,
+          "y": 447,
+          "w": 59,
+          "h": 17,
+          "compact": true,
+          "bus": {
+            "x": 776,
+            "y": 450,
+            "w": 24,
+            "h": 12
+          }
+        }
+      ]
+    }
   }
 }
