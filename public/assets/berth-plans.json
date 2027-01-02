@@ -1344,5 +1344,280 @@
         }
       ]
     }
+  },
+  "84009": {
+    "name": "Bedok Interchange",
+    "checked": "2027-01-02",
+    "source": "Berths from SBS Transit's notice for the changes of 5 December 2026, with short trips from Land Transport Guru, checked against the services LTA lists at this stop (all 27 match). The drawing is redrawn from the layout in that notice. Berths here are moving one at a time while the interchange is upgraded.",
+    "alighting": "No boarding here",
+    "berths": {
+      "B1": {
+        "services": [
+          "60",
+          "69",
+          "225G"
+        ]
+      },
+      "B2": {
+        "services": [
+          "35",
+          "35A",
+          "35M",
+          "401",
+          "225W"
+        ]
+      },
+      "B3": {
+        "services": [
+          "168",
+          "196",
+          "196A"
+        ]
+      },
+      "B4": {
+        "services": [
+          "30",
+          "30e",
+          "222",
+          "222A"
+        ]
+      },
+      "B5": {
+        "services": [
+          "197",
+          "228"
+        ]
+      },
+      "B6": {
+        "services": [
+          "14",
+          "14A",
+          "38",
+          "87"
+        ]
+      },
+      "B7": {
+        "services": [
+          "17",
+          "17A",
+          "155",
+          "32"
+        ]
+      },
+      "B8": {
+        "services": [
+          "7",
+          "7A",
+          "16",
+          "16M",
+          "26",
+          "229"
+        ]
+      },
+      "B9": {
+        "services": [],
+        "also": "Closed for upgrading from 5 December 2026"
+      },
+      "B10": {
+        "services": [
+          "9",
+          "9A",
+          "40",
+          "854",
+          "33",
+          "33B"
+        ]
+      }
+    },
+    "layout": {
+      "width": 800,
+      "height": 510,
+      "zones": [
+        {
+          "kind": "platform",
+          "points": "37,40 91,37 130,349 154,388 646,388 697,337 697,115 778,115 790,154 772,412 718,478 103,478 103,424 55,394"
+        }
+      ],
+      "labels": [
+        {
+          "text": "To Bedok North Dr",
+          "x": 64,
+          "y": 22
+        },
+        {
+          "text": "To town centre",
+          "x": 760,
+          "y": 150,
+          "turn": -90
+        },
+        {
+          "text": "To Bedok MRT and mall",
+          "x": 300,
+          "y": 500
+        },
+        {
+          "text": "To Bedok MRT and mall",
+          "x": 735,
+          "y": 440,
+          "turn": 52
+        }
+      ],
+      "boxes": [
+        {
+          "id": "A",
+          "x": 560,
+          "y": 190,
+          "w": 100,
+          "h": 46,
+          "bus": [
+            {
+              "x": 675,
+              "y": 165,
+              "w": 16,
+              "h": 50
+            },
+            {
+              "x": 675,
+              "y": 240,
+              "w": 16,
+              "h": 50
+            }
+          ]
+        },
+        {
+          "id": "B1",
+          "x": 532,
+          "y": 394,
+          "w": 73,
+          "h": 54,
+          "cols": 2,
+          "bus": {
+            "x": 540,
+            "y": 368,
+            "w": 56,
+            "h": 16
+          }
+        },
+        {
+          "id": "B2",
+          "x": 457,
+          "y": 394,
+          "w": 73,
+          "h": 67,
+          "cols": 2,
+          "bus": {
+            "x": 465,
+            "y": 368,
+            "w": 56,
+            "h": 16
+          }
+        },
+        {
+          "id": "B3",
+          "x": 385,
+          "y": 394,
+          "w": 73,
+          "h": 54,
+          "cols": 2,
+          "bus": {
+            "x": 393,
+            "y": 368,
+            "w": 56,
+            "h": 16
+          }
+        },
+        {
+          "id": "B4",
+          "x": 310,
+          "y": 394,
+          "w": 73,
+          "h": 54,
+          "cols": 2,
+          "bus": {
+            "x": 318,
+            "y": 368,
+            "w": 56,
+            "h": 16
+          }
+        },
+        {
+          "id": "B5",
+          "x": 235,
+          "y": 394,
+          "w": 73,
+          "h": 54,
+          "cols": 2,
+          "bus": {
+            "x": 243,
+            "y": 368,
+            "w": 56,
+            "h": 16
+          }
+        },
+        {
+          "id": "B6",
+          "x": 160,
+          "y": 394,
+          "w": 73,
+          "h": 54,
+          "cols": 2,
+          "bus": {
+            "x": 168,
+            "y": 368,
+            "w": 56,
+            "h": 16
+          }
+        },
+        {
+          "id": "B7",
+          "x": 152,
+          "y": 294,
+          "w": 100,
+          "h": 54,
+          "bus": {
+            "x": 130,
+            "y": 291,
+            "w": 16,
+            "h": 50,
+            "turn": -7
+          }
+        },
+        {
+          "id": "B8",
+          "x": 142,
+          "y": 216,
+          "w": 110,
+          "h": 54,
+          "bus": {
+            "x": 120,
+            "y": 216,
+            "w": 16,
+            "h": 50,
+            "turn": -7
+          }
+        },
+        {
+          "id": "B9",
+          "x": 124,
+          "y": 150,
+          "w": 52,
+          "h": 26
+        },
+        {
+          "id": "B10",
+          "x": 124,
+          "y": 66,
+          "w": 100,
+          "h": 54,
+          "bus": {
+            "x": 101,
+            "y": 66,
+            "w": 16,
+            "h": 50,
+            "turn": -7
+          }
+        }
+      ]
+    }
   }
 }
