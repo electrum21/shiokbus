@@ -1,8 +1,8 @@
 {
   "65009": {
     "name": "Punggol Interchange",
-    "checked": "2026-12-31",
-    "source": "Berths from Land Transport Guru, checked against LTA's routes (all 24 services at this stop match). The drawing is redrawn from Go-Ahead Singapore's layout of the interchange.",
+    "checked": "2027-01-02",
+    "source": "Berths from Land Transport Guru and Go-Ahead Singapore's June 2024 berth poster, checked against LTA's routes (all 24 services at this stop match). The drawing is redrawn from the layout in that poster.",
     "alighting": "No boarding here",
     "berths": {
       "B1": {
@@ -53,159 +53,148 @@
       }
     },
     "layout": {
-      "width": 416,
-      "height": 420,
+      "width": 460,
+      "height": 300,
       "zones": [
         {
           "kind": "road",
-          "x": 0,
-          "y": 0,
-          "w": 416,
-          "h": 40
+          "x": 20,
+          "y": 6,
+          "w": 432,
+          "h": 26
         },
         {
           "kind": "park",
           "x": 70,
-          "y": 46,
-          "w": 346,
-          "h": 290
+          "y": 40,
+          "w": 382,
+          "h": 158
         },
         {
           "kind": "platform",
-          "x": 24,
-          "y": 46,
-          "w": 42,
-          "h": 320
-        },
-        {
-          "kind": "platform",
-          "x": 24,
-          "y": 340,
-          "w": 392,
-          "h": 26
+          "points": "20,40 70,40 70,198 366,198 452,144 452,274 20,274"
         }
       ],
       "labels": [
         {
           "text": "Punggol Place",
-          "x": 244,
-          "y": 25
+          "x": 236,
+          "y": 23
         },
         {
           "text": "Punggol Central",
           "x": 11,
-          "y": 200,
+          "y": 160,
           "turn": -90
         },
         {
           "text": "WC",
           "x": 45,
-          "y": 236
-        },
-        {
-          "text": "▼",
-          "x": 136,
-          "y": 386
-        },
-        {
-          "text": "▼",
-          "x": 256,
-          "y": 386
+          "y": 148
         },
         {
           "text": "Linkways to Punggol MRT / LRT",
-          "x": 196,
-          "y": 408
+          "x": 170,
+          "y": 292
         }
       ],
       "boxes": [
         {
+          "id": "A",
+          "x": 300,
+          "y": 90,
+          "w": 100,
+          "h": 46,
+          "bus": [
+            {
+              "x": 282,
+              "y": 180,
+              "w": 32,
+              "h": 16
+            },
+            {
+              "x": 364,
+              "y": 159,
+              "w": 40,
+              "h": 14,
+              "turn": -32
+            },
+            {
+              "x": 396,
+              "y": 139,
+              "w": 40,
+              "h": 14,
+              "turn": -32
+            }
+          ]
+        },
+        {
           "id": "B5",
-          "x": 108,
-          "y": 62,
-          "w": 108,
-          "h": 58,
+          "x": 98,
+          "y": 56,
+          "w": 100,
+          "h": 54,
           "bus": {
-            "x": 72,
+            "x": 74,
             "y": 58,
-            "w": 26,
-            "h": 72
+            "w": 18,
+            "h": 40
           }
         },
         {
           "id": "B4",
-          "x": 108,
-          "y": 150,
-          "w": 108,
-          "h": 58,
+          "x": 98,
+          "y": 116,
+          "w": 100,
+          "h": 54,
           "bus": {
-            "x": 72,
-            "y": 148,
-            "w": 26,
-            "h": 72
+            "x": 74,
+            "y": 119,
+            "w": 18,
+            "h": 40
           }
         },
         {
           "id": "B3",
-          "x": 72,
-          "y": 246,
-          "w": 108,
-          "h": 58,
+          "x": 40,
+          "y": 204,
+          "w": 76,
+          "h": 68,
+          "cols": 2,
           "bus": {
-            "x": 91,
-            "y": 308,
-            "w": 70,
-            "h": 26
+            "x": 79,
+            "y": 178,
+            "w": 48,
+            "h": 16
           }
         },
         {
           "id": "B2",
-          "x": 188,
-          "y": 246,
-          "w": 108,
-          "h": 58,
+          "x": 120,
+          "y": 204,
+          "w": 78,
+          "h": 68,
+          "cols": 2,
           "bus": {
-            "x": 207,
-            "y": 308,
-            "w": 70,
-            "h": 26
+            "x": 133,
+            "y": 178,
+            "w": 48,
+            "h": 16
           }
         },
         {
           "id": "B1",
-          "x": 304,
-          "y": 246,
-          "w": 108,
-          "h": 58,
+          "x": 218,
+          "y": 204,
+          "w": 76,
+          "h": 54,
+          "cols": 2,
           "bus": {
-            "x": 323,
-            "y": 308,
-            "w": 70,
-            "h": 26
+            "x": 232,
+            "y": 178,
+            "w": 48,
+            "h": 16
           }
-        },
-        {
-          "id": "A",
-          "x": 304,
-          "y": 168,
-          "w": 108,
-          "h": 50,
-          "bus": [
-            {
-              "x": 326,
-              "y": 64,
-              "w": 64,
-              "h": 22,
-              "turn": 38
-            },
-            {
-              "x": 334,
-              "y": 120,
-              "w": 64,
-              "h": 22,
-              "turn": 38
-            }
-          ]
         }
       ]
     }

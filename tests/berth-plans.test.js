@@ -45,7 +45,7 @@ test('the drawing picks out the berth of one service, and describes itself in wo
   const svg = app.run(`berthPlanSvg(plan, '62A')`);
   assert.equal(svg.match(/class="bp-box on/g).length, 1, 'one berth is picked out');
   assert.equal(svg.match(/class="bp-bus on/g).length, 1, 'and its bus');
-  assert.match(svg, /<g class="bp-box on"><rect x="72" y="246"/, 'B3');
+  assert.match(svg, /<g class="bp-box on"><rect x="40" y="204"/, 'B3');
   assert.match(svg, /class="bp-svc on"[^>]*>62A</);
   assert.match(svg, /aria-label="Where the berths of Punggol Interchange are: B1 for 3, 50, 84W, 384;/);
   assert.doesNotMatch(app.run(`berthPlanSvg(plan)`), /bp-box on|bp-svc on|bp-bus on/, 'nothing is picked out without a service');
@@ -76,7 +76,7 @@ test('the sheet lists every berth, says when it was checked and where it comes f
   const html = app.run(`berthPlanHtml(plan, '43')`);
   assert.match(html, /Service 43 leaves from <b>Berth B5<\/b>/);
   assert.equal(html.match(/class="bp-row/g).length, 5);
-  assert.match(html, /Checked on 31 Dec 2026/);
+  assert.match(html, /Checked on 2 Jan 2027/);
   assert.equal(html.match(/class="news-chip news-chip-static/g).length, 24, 'every service is a pill');
   assert.match(html, /news-chip-static bp-on">43</, 'the pill of the service is picked out');
   assert.match(html, /Land Transport Guru/);
