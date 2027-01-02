@@ -4353,5 +4353,293 @@
         "also": "Cross-border services CW3, CW4 and CW4S"
       }
     }
+  },
+  "10009": {
+    "name": "Bukit Merah Interchange",
+    "checked": "2027-01-02",
+    "source": "Berths from Land Transport Guru's Bukit Merah Bus Interchange page, checked against LTA's route data (every service that starts or ends here has a berth).",
+    "alighting": "No boarding here",
+    "berths": {
+      "B1": {
+        "services": [
+          "123",
+          "139",
+          "153"
+        ]
+      },
+      "B2": {
+        "services": [
+          "176",
+          "198",
+          "273"
+        ]
+      },
+      "B3": {
+        "services": [
+          "16",
+          "16M",
+          "167",
+          "851"
+        ]
+      },
+      "B4": {
+        "services": [],
+        "also": "No services listed"
+      },
+      "B5": {
+        "services": [
+          "75",
+          "131",
+          "272"
+        ]
+      },
+      "B6": {
+        "services": [
+          "5",
+          "57",
+          "132"
+        ]
+      }
+    }
+  },
+  "14009": {
+    "name": "HarbourFront Interchange",
+    "checked": "2027-01-02",
+    "source": "Berths from Land Transport Guru's HarbourFront Bus Interchange page, checked against LTA's route data (every service that starts or ends here has a berth).",
+    "alighting": "No boarding here",
+    "berths": {
+      "A1": {
+        "services": [
+          "80"
+        ]
+      },
+      "A2": {
+        "services": [],
+        "also": "No services listed"
+      },
+      "A3": {
+        "services": [
+          "65"
+        ]
+      },
+      "A4": {
+        "services": [],
+        "also": "Circle Line bridging bus, clockwise via Buona Vista, when it runs"
+      },
+      "A5": {
+        "services": [
+          "123M"
+        ]
+      },
+      "A6": {
+        "services": [
+          "124"
+        ]
+      },
+      "A7": {
+        "services": [
+          "93"
+        ]
+      },
+      "A8": {
+        "services": [
+          "855"
+        ]
+      },
+      "A9": {
+        "services": [
+          "188",
+          "188e"
+        ]
+      },
+      "A10": {
+        "services": [
+          "963",
+          "963e"
+        ]
+      },
+      "A11": {
+        "services": [],
+        "also": "Shuttle to Brani Base and the Circle Line bridging bus, anticlockwise via Marina Bay, when it runs"
+      },
+      "A12": {
+        "services": [],
+        "also": "Sentosa buses to Sentosa Golf Club and Sentosa Cove"
+      }
+    }
+  },
+  "24009": {
+    "name": "Joo Koon Interchange",
+    "checked": "2027-01-02",
+    "source": "Berths from Land Transport Guru's Joo Koon Bus Interchange page, checked against LTA's route data (every service that starts or ends here has a berth).",
+    "alighting": "No boarding here",
+    "berths": {
+      "B1": {
+        "services": [
+          "254",
+          "255",
+          "258",
+          "258M"
+        ]
+      },
+      "B2": {
+        "services": [
+          "253",
+          "257",
+          "974",
+          "974A"
+        ]
+      },
+      "B3": {
+        "services": [
+          "99",
+          "182",
+          "182M"
+        ]
+      }
+    }
+  },
+  "63009": {
+    "name": "Buangkok Interchange",
+    "checked": "2027-01-02",
+    "source": "Berths from Land Transport Guru's Buangkok Bus Interchange page, checked against LTA's route data (every service that starts or ends here has a berth).",
+    "alighting": "No boarding here",
+    "berths": {
+      "B1": {
+        "services": [],
+        "also": "No services listed"
+      },
+      "B2": {
+        "services": [
+          "965"
+        ]
+      },
+      "B3": {
+        "services": [],
+        "also": "No services listed"
+      },
+      "B4": {
+        "services": [
+          "114",
+          "114A"
+        ]
+      },
+      "B5": {
+        "services": [],
+        "also": "No services listed"
+      },
+      "B6": {
+        "services": [
+          "156"
+        ]
+      },
+      "B7": {
+        "services": [
+          "110"
+        ]
+      }
+    }
+  },
+  "68009": {
+    "name": "Woodleigh Interchange",
+    "checked": "2027-01-02",
+    "source": "Berths from Land Transport Guru's Woodleigh Bus Interchange page, checked against LTA's route data (every service that starts or ends here has a berth).",
+    "alighting": "No boarding here",
+    "berths": {
+      "B1": {
+        "services": [
+          "146"
+        ]
+      },
+      "B2": {
+        "services": [
+          "148"
+        ]
+      },
+      "B3": {
+        "services": [
+          "104"
+        ]
+      }
+    }
+  },
+  "69009": {
+    "name": "Punggol Coast Interchange",
+    "checked": "2027-01-02",
+    "source": "Berths from Land Transport Guru's Punggol Coast Bus Interchange page, checked against LTA's route data (every service that starts or ends here has a berth).",
+    "alighting": "No boarding here",
+    "berths": {
+      "B1": {
+        "services": [
+          "381"
+        ]
+      },
+      "B2": {
+        "services": [
+          "117",
+          "117M"
+        ]
+      },
+      "B3": {
+        "services": [
+          "34",
+          "34A",
+          "44"
+        ]
+      },
+      "B4": {
+        "services": [
+          "104"
+        ],
+        "also": "Also the North East Line bridging bus towards HarbourFront, when it runs"
+      }
+    }
+  },
+  "74009": {
+    "name": "Tampines North Interchange",
+    "checked": "2027-01-02",
+    "source": "Berths from Land Transport Guru's Tampines North Bus Interchange page, checked against LTA's route data (every service that starts or ends here has a berth).",
+    "alighting": "No boarding here",
+    "berths": {
+      "B1": {
+        "services": [
+          "18",
+          "18A"
+        ]
+      },
+      "B2": {
+        "services": [
+          "129",
+          "299"
+        ]
+      },
+      "B3": {
+        "services": [
+          "298",
+          "454"
+        ]
+      },
+      "B4": {
+        "services": [],
+        "also": "No services listed"
+      }
+    }
+  },
+  "75019": {
+    "name": "Tampines Concourse Interchange",
+    "checked": "2027-01-02",
+    "source": "Berths from Land Transport Guru's Tampines Concourse Bus Interchange page, checked against LTA's route data (every service that starts or ends here has a berth).",
+    "alighting": "No boarding here",
+    "berths": {
+      "B1": {
+        "services": [
+          "39"
+        ]
+      },
+      "B2": {
+        "services": [],
+        "also": "No services listed"
+      }
+    }
   }
 }
