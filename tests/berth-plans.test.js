@@ -15,7 +15,8 @@ test('every plan is complete: a box for each berth, and no service on two berths
     assert.deepEqual(plan.layout.boxes.map(b => b.id).filter(id => id !== 'A').sort(), [...ids].sort(), `${code}: boxes and berths agree`);
     const seen = new Set();
     for (const id of ids) for (const s of plan.berths[id].services) {
-      assert.ok(!seen.has(s.toLowerCase()), `${code}: ${s} is on two berths`);
+      const split = Object.keys(plan.split || {}).some(k => k.toLowerCase() === s.toLowerCase());
+      assert.ok(split || !seen.has(s.toLowerCase()), `${code}: ${s} is on two berths`);
       seen.add(s.toLowerCase());
     }
     for (const b of plan.layout.boxes) {
@@ -96,4 +97,18 @@ test('the slots on a stop page are filled when the plans are there, and stay emp
   assert.equal(out[1].innerHTML, '');
   assert.match(out[2].innerHTML, /Berth B5/);
   assert.equal(out[3].innerHTML, '');
+});
+
+test('a service that boards at two berths names both, with the way each one goes', () => {
+  const app = loadApp();
+  app.run(`BERTH_PLANS = ${JSON.stringify(plans)}; var plan = BERTH_PLANS['54009']`);
+  assert.deepEqual(plain(app.run(`berthsOfService(plan, '265')`)), ['B2', 'B5']);
+  const html = app.run(`berthPlanHtml(plan, '265')`);
+  assert.match(html, /Service 265 leaves from <b>Berth B2<\/b> \(to Ang Mo Kio Ave 10\) or <b>Berth B5<\/b> \(to Ang Mo Kio Ave 9\)/);
+  assert.equal(app.run(`berthPlanSvg(plan, '265')`).match(/class="bp-box on/g).length, 2);
+  app.run(`window.slots = [{ dataset: { berthCard: '54009|265' }, innerHTML: '' }];
+    document.querySelectorAll = sel => sel === '[data-berth-card]' ? window.slots : []; fillBerthSlots();`);
+  const out = plain(app.run('window.slots'))[0].innerHTML;
+  assert.match(out, /berth-tag two[^>]*>B2\/B5</);
+  assert.match(out, /is at Berth B2 \(to Ang Mo Kio Ave 10\) or Berth B5/);
 });

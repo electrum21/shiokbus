@@ -969,5 +969,204 @@
         }
       ]
     }
+  },
+  "54009": {
+    "name": "Ang Mo Kio Interchange",
+    "checked": "2027-01-02",
+    "source": "Berths from Land Transport Guru and SBS Transit's May 2025 berth notice, checked against the services LTA lists at this stop. The drawing is redrawn from the layout in that notice. The interchange is being upgraded until 2027, so berths may move.",
+    "alighting": "No boarding here",
+    "split": {
+      "265": {
+        "B2": "to Ang Mo Kio Ave 10",
+        "B5": "to Ang Mo Kio Ave 9"
+      }
+    },
+    "berths": {
+      "B1": {
+        "services": [
+          "86",
+          "130",
+          "138"
+        ]
+      },
+      "B2": {
+        "services": [
+          "25",
+          "73",
+          "73T",
+          "265",
+          "265A"
+        ]
+      },
+      "B3": {
+        "services": [
+          "133",
+          "135",
+          "136",
+          "261"
+        ]
+      },
+      "B4": {
+        "services": [
+          "166",
+          "169",
+          "262",
+          "269",
+          "269A"
+        ]
+      },
+      "B5": {
+        "services": [
+          "22",
+          "24",
+          "265",
+          "138M"
+        ]
+      },
+      "B6": {
+        "services": [],
+        "also": "Closed for upgrading from 5 May 2025 when last listed"
+      }
+    },
+    "layout": {
+      "width": 710,
+      "height": 415,
+      "zones": [
+        {
+          "kind": "road",
+          "points": "548,20 562,16 695,325 680,330"
+        },
+        {
+          "kind": "platform",
+          "points": "65,22 130,20 155,62 132,75 132,280 498,278 535,255 540,232 490,122 490,100 510,75 540,72 560,95 635,280 595,315 595,340 565,370 460,382 260,382 100,360 68,330"
+        },
+        {
+          "kind": "platform",
+          "x": 10,
+          "y": 185,
+          "w": 60,
+          "h": 97
+        }
+      ],
+      "labels": [
+        {
+          "text": "Ang Mo Kio Ave 8",
+          "x": 626,
+          "y": 180,
+          "turn": 66
+        },
+        {
+          "text": "Offices",
+          "x": 38,
+          "y": 236,
+          "turn": -90
+        },
+        {
+          "text": "To shopping centre",
+          "x": 350,
+          "y": 404
+        }
+      ],
+      "boxes": [
+        {
+          "id": "A",
+          "x": 360,
+          "y": 150,
+          "w": 100,
+          "h": 46,
+          "bus": [
+            {
+              "x": 475,
+              "y": 136,
+              "w": 16,
+              "h": 50,
+              "turn": -29
+            },
+            {
+              "x": 502,
+              "y": 185,
+              "w": 16,
+              "h": 50,
+              "turn": -29
+            }
+          ]
+        },
+        {
+          "id": "B1",
+          "x": 158,
+          "y": 100,
+          "w": 100,
+          "h": 40,
+          "bus": {
+            "x": 136,
+            "y": 100,
+            "w": 16,
+            "h": 50
+          }
+        },
+        {
+          "id": "B2",
+          "x": 158,
+          "y": 170,
+          "w": 100,
+          "h": 54,
+          "bus": {
+            "x": 136,
+            "y": 175,
+            "w": 16,
+            "h": 50
+          }
+        },
+        {
+          "id": "B3",
+          "x": 150,
+          "y": 288,
+          "w": 70,
+          "h": 54,
+          "cols": 2,
+          "bus": {
+            "x": 160,
+            "y": 262,
+            "w": 52,
+            "h": 16
+          }
+        },
+        {
+          "id": "B4",
+          "x": 223,
+          "y": 288,
+          "w": 70,
+          "h": 68,
+          "cols": 2,
+          "bus": {
+            "x": 232,
+            "y": 262,
+            "w": 52,
+            "h": 16
+          }
+        },
+        {
+          "id": "B5",
+          "x": 296,
+          "y": 288,
+          "w": 80,
+          "h": 54,
+          "cols": 2,
+          "bus": {
+            "x": 302,
+            "y": 262,
+            "w": 52,
+            "h": 16
+          }
+        },
+        {
+          "id": "B6",
+          "x": 380,
+          "y": 288,
+          "w": 54,
+          "h": 26
+        }
+      ]
+    }
   }
 }

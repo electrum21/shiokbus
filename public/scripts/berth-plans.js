@@ -1,6 +1,8 @@
 // Berth plans for bus interchanges: which berth each service leaves from, and a schematic of where the berths are.
 // assets/berth-plans.json = { "<stop code of the interchange>": { name, checked, source, alighting, berths, layout } }.
 //   berths: { "B1": { services: ["3", "50"], also: "a note about the berth" } }
+//   split: { "265": { "B2": "to Ang Mo Kio Ave 10", "B5": "to Ang Mo Kio Ave 9" } }, for a service that boards at two
+//   berths, one for each way it goes. Only a service named here may be on more than one berth.
 //   layout: { width, height, zones: [{ kind: road | park | platform, x, y, w, h }], labels: [{ text, x, y, turn? }],
 //   boxes: [{ id, x, y, w, h, bus: { x, y, w, h, turn? } or a list of them }] }: a sign for each berth id, and one with id "A" for
 //   the berths where buses only let passengers off. The bus is the one parked at the berth.
@@ -16,10 +18,18 @@ function loadBerthPlans() {
     .then(plans => { BERTH_PLANS = plans; fillBerthSlots(); return plans; });
 }
 
-// The id of the berth a service leaves from at this interchange, or '' when it is not on the plan
-function berthOfService(plan, svc) {
+// The ids of the berths a service leaves from at this interchange: usually one, none when it is not on the plan
+function berthsOfService(plan, svc) {
   const want = String(svc || '').toLowerCase();
-  return Object.keys(plan?.berths || {}).find(id => plan.berths[id].services.some(s => s.toLowerCase() === want)) || '';
+  return Object.keys(plan?.berths || {}).filter(id => plan.berths[id].services.some(s => s.toLowerCase() === want));
+}
+function berthOfService(plan, svc) { return berthsOfService(plan, svc)[0] || ''; }
+// Where a service boards, in words: "Berth B3", or "Berth B2 (to Ang Mo Kio Ave 10) or Berth B5 (to Ang Mo Kio Ave 9)".
+// `wrap` marks up each berth's name.
+function berthWhere(plan, svc, wrap = x => x) {
+  const ids = berthsOfService(plan, svc);
+  const notes = Object.entries(plan?.split || {}).find(([k]) => k.toLowerCase() === String(svc).toLowerCase())?.[1] || {};
+  return ids.map(id => wrap(`Berth ${escapeHtml(id)}`) + (ids.length > 1 && notes[id] ? ` (${escapeHtml(notes[id])})` : '')).join(' or ');
 }
 
 // Up to `cols` (three unless the box says otherwise) services on a row of a berth's box
@@ -51,14 +61,14 @@ function compactSign(b, services, want) {
 // The plan as a drawing: the ground, the platforms, a bus at each berth and a sign with the services of each. `svc` is a
 // service whose berth is picked out.
 function berthPlanSvg(plan, svc = '') {
-  const { layout } = plan, picked = berthOfService(plan, svc), want = String(svc).toLowerCase();
+  const { layout } = plan, picked = berthsOfService(plan, svc), want = String(svc).toLowerCase();
   const zones = (layout.zones || []).map(z => z.points
     ? `<polygon class="bp-${escapeHtml(z.kind)}" points="${escapeHtml(z.points)}"/>`
     : `<rect class="bp-${escapeHtml(z.kind)}" x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="6"/>`).join('');
-  const buses = layout.boxes.map(b => [].concat(b.bus || []).map(bus => berthBusSvg(bus, b.id === picked)).join('')).join('');
+  const buses = layout.boxes.map(b => [].concat(b.bus || []).map(bus => berthBusSvg(bus, picked.includes(b.id))).join('')).join('');
   const signs = layout.boxes.map(b => {
     const berth = plan.berths[b.id];
-    const on = b.id === picked;
+    const on = picked.includes(b.id);
     const text = b.id === 'A' ? `<text class="bp-id" x="${b.x + 10}" y="${b.y + 20}">Alighting</text><text class="bp-note" x="${b.x + 10}" y="${b.y + 37}">${escapeHtml(plan.alighting || '')}</text>`
       : b.compact ? compactSign(b, berth.services, want) : `<text class="bp-id" x="${b.x + 10}" y="${b.y + 18}">${escapeHtml(b.id)}</text>`
         + berthRows(berth.services, b.cols || 3).map((row, r) => { let dx = 10; return row.map(s => { const x = b.x + dx; dx += berthSvcStep(s); return `<text class="bp-svc${s.toLowerCase() === want ? ' on' : ''}" x="${x}" y="${b.y + 36 + r * 15}">${escapeHtml(s)}</text>`; }).join(''); }).join('');
@@ -85,13 +95,13 @@ function berthPill(s, on) {
 
 // What the sheet holds: the drawing, then the same information as a list
 function berthPlanHtml(plan, svc = '') {
-  const picked = berthOfService(plan, svc);
+  const picked = berthsOfService(plan, svc);
   const list = Object.keys(plan.berths).map(id => {
     const b = plan.berths[id];
-    return `<div class="bp-row${id === picked ? ' on' : ''}"><b>${escapeHtml(id)}</b><span><span class="bp-pills">${b.services.map(x => berthPill(x, x.toLowerCase() === String(svc).toLowerCase())).join('')}</span>${b.also ? `<small>${escapeHtml(b.also)}</small>` : ''}</span></div>`;
+    return `<div class="bp-row${picked.includes(id) ? ' on' : ''}"><b>${escapeHtml(id)}</b><span><span class="bp-pills">${b.services.map(x => berthPill(x, x.toLowerCase() === String(svc).toLowerCase())).join('')}</span>${b.also ? `<small>${escapeHtml(b.also)}</small>` : ''}</span></div>`;
   }).join('');
   const date = berthDate(plan.checked);
-  return `${picked ? `<p class="bp-pick">Service ${escapeHtml(svc)} leaves from <b>Berth ${escapeHtml(picked)}</b>.</p>` : ''}
+  return `${picked.length ? `<p class="bp-pick">Service ${escapeHtml(svc)} leaves from ${berthWhere(plan, svc, x => `<b>${x}</b>`)}.</p>` : ''}
     ${berthPlanSvg(plan, svc)}
     <div class="bp-list">${list}</div>
     <p class="bp-foot">Not to scale.${date ? ` Checked on ${date}.` : ''} Berths do change, so follow the signs at the interchange if they say otherwise. ${escapeHtml(plan.source || '')}</p>`;
@@ -118,8 +128,10 @@ function fillBerthSlots() {
   });
   document.querySelectorAll('[data-berth-card]').forEach(el => {
     const [code, svc] = el.dataset.berthCard.split('|');
-    const id = berthOfService(BERTH_PLANS[code], svc);
-    if (id) el.innerHTML = `<button class="berth-tag" onclick="event.stopPropagation();toggleBerthTip(this)" aria-expanded="false" aria-label="${escapeHtml(`Service ${svc} is at Berth ${id}`)}">${escapeHtml(id)}</button><span class="berth-tip" role="tooltip">Service ${escapeHtml(svc)} is at Berth ${escapeHtml(id)}<button onclick="event.stopPropagation();closeBerthTips();openBerthPlan('${code}','${svc}')">Berth Map</button></span>`;
+    const plan = BERTH_PLANS[code], ids = berthsOfService(plan, svc);
+    if (!ids.length) return;
+    const where = berthWhere(plan, svc);
+    el.innerHTML = `<button class="berth-tag${ids.length > 1 ? ' two' : ''}" onclick="event.stopPropagation();toggleBerthTip(this)" aria-expanded="false" aria-label="Service ${escapeHtml(svc)} is at ${where}">${ids.map(escapeHtml).join('/')}</button><span class="berth-tip" role="tooltip">Service ${escapeHtml(svc)} is at ${where}<button onclick="event.stopPropagation();closeBerthTips();openBerthPlan('${code}','${svc}')">Berth Map</button></span>`;
   });
 }
 loadBerthPlans();
