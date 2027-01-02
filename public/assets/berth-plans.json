@@ -3453,5 +3453,216 @@
         }
       ]
     }
+  },
+  "53009": {
+    "name": "Bishan Interchange",
+    "checked": "2027-01-02",
+    "source": "Berths from SBS Transit's layout sign at the interchange (photographed by History By Eisen, 2022) and Land Transport Guru's current list, which agree, checked against the services LTA lists at this stop (all 11 match). The drawing is redrawn from that sign.",
+    "alighting": "No boarding here",
+    "berths": {
+      "B3": {
+        "services": [
+          "52",
+          "57",
+          "410W"
+        ]
+      },
+      "B4": {
+        "services": [
+          "54",
+          "55",
+          "55B",
+          "410G"
+        ]
+      },
+      "B5": {
+        "services": [
+          "50",
+          "53",
+          "56"
+        ],
+        "also": "Boarding point for the Circle Line bridging bus towards HarbourFront"
+      },
+      "B6": {
+        "services": [
+          "58",
+          "59"
+        ],
+        "also": "Boarding point for the Circle Line bridging bus towards Dhoby Ghaut"
+      }
+    },
+    "layout": {
+      "width": 455,
+      "height": 534,
+      "zones": [
+        {
+          "kind": "road",
+          "x": 10,
+          "y": 10,
+          "w": 435,
+          "h": 20
+        },
+        {
+          "kind": "road",
+          "x": 10,
+          "y": 504,
+          "w": 435,
+          "h": 20
+        },
+        {
+          "kind": "road",
+          "x": 10,
+          "y": 10,
+          "w": 20,
+          "h": 514
+        },
+        {
+          "kind": "platform",
+          "x": 54,
+          "y": 51,
+          "w": 292,
+          "h": 424
+        },
+        {
+          "kind": "platform",
+          "x": 331,
+          "y": 48,
+          "w": 83,
+          "h": 427
+        },
+        {
+          "kind": "platform",
+          "points": "443,96 440,113 430,128 415,138 398,141 381,138 366,128 356,113 353,96 356,79 366,64 381,54 398,51 415,54 430,64 440,79"
+        },
+        {
+          "kind": "platform",
+          "points": "444,422 440,440 431,455 416,464 398,468 380,464 365,455 356,440 352,422 356,404 365,389 380,380 398,376 416,380 431,389 440,404"
+        },
+        {
+          "kind": "road",
+          "points": "102,115 316,106 332,149 337,212 355,250 337,280 360,355 324,416 175,416 118,379 85,299 95,201"
+        },
+        {
+          "kind": "road",
+          "x": 30,
+          "y": 119,
+          "w": 72,
+          "h": 78
+        }
+      ],
+      "labels": [
+        {
+          "text": "Bishan Place",
+          "x": 228,
+          "y": 24
+        },
+        {
+          "text": "Bishan Place",
+          "x": 228,
+          "y": 518
+        },
+        {
+          "text": "Bishan St 13",
+          "x": 20,
+          "y": 300,
+          "turn": 90
+        },
+        {
+          "text": "To Bishan MRT (NS17)",
+          "x": 432,
+          "y": 262,
+          "turn": 90
+        },
+        {
+          "text": "To Bishan MRT (CC15)",
+          "x": 210,
+          "y": 494
+        },
+        {
+          "text": "Service office",
+          "x": 270,
+          "y": 76
+        }
+      ],
+      "boxes": [
+        {
+          "id": "A",
+          "x": 130,
+          "y": 140,
+          "w": 100,
+          "h": 46,
+          "bus": [
+            {
+              "x": 125,
+              "y": 118,
+              "w": 56,
+              "h": 16
+            },
+            {
+              "x": 190,
+              "y": 118,
+              "w": 56,
+              "h": 16
+            }
+          ]
+        },
+        {
+          "id": "B3",
+          "x": 228,
+          "y": 218,
+          "w": 86,
+          "h": 40,
+          "bus": {
+            "x": 318,
+            "y": 216,
+            "w": 16,
+            "h": 48,
+            "turn": -18
+          }
+        },
+        {
+          "id": "B4",
+          "x": 236,
+          "y": 300,
+          "w": 76,
+          "h": 54,
+          "cols": 2,
+          "bus": {
+            "x": 317,
+            "y": 300,
+            "w": 16,
+            "h": 52,
+            "turn": -18
+          }
+        },
+        {
+          "id": "B5",
+          "x": 184,
+          "y": 350,
+          "w": 80,
+          "h": 40,
+          "bus": {
+            "x": 188,
+            "y": 396,
+            "w": 56,
+            "h": 16
+          }
+        },
+        {
+          "id": "B6",
+          "x": 134,
+          "y": 298,
+          "w": 56,
+          "h": 40,
+          "bus": {
+            "x": 112,
+            "y": 310,
+            "w": 16,
+            "h": 52,
+            "turn": -20
+          }
+        }
+      ]
+    }
   }
 }
