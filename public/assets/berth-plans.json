@@ -3117,5 +3117,169 @@
         }
       ]
     }
+  },
+  "55509": {
+    "name": "Yio Chu Kang Interchange",
+    "checked": "2027-01-02",
+    "source": "Berths from Land Transport Guru's current list, checked against LTA's route data (all 14 services that start or end here match). The drawing is redrawn from the layout in SBS Transit's November 2019 berth notice; 114 has joined B4 since then.",
+    "alighting": "No boarding here",
+    "berths": {
+      "B1": {
+        "services": [
+          "13",
+          "162",
+          "860",
+          "860T"
+        ]
+      },
+      "B2": {
+        "services": [
+          "71",
+          "72",
+          "72A"
+        ]
+      },
+      "B3": {
+        "services": [
+          "70",
+          "70A",
+          "70M",
+          "76"
+        ]
+      },
+      "B4": {
+        "services": [
+          "72B",
+          "114",
+          "825"
+        ]
+      }
+    },
+    "layout": {
+      "width": 436,
+      "height": 240,
+      "zones": [
+        {
+          "kind": "road",
+          "points": "405,24 415,27 391,160 382,158"
+        },
+        {
+          "kind": "road",
+          "points": "304,201 422,161 425,168 308,210"
+        },
+        {
+          "kind": "road",
+          "points": "242,91 323,36 385,78 329,115 283,140 274,179 233,179 227,140"
+        },
+        {
+          "kind": "platform",
+          "points": "29,53 81,41 215,44 224,72 218,97 184,88 41,88 26,78"
+        },
+        {
+          "kind": "platform",
+          "x": 292,
+          "y": 47,
+          "w": 40,
+          "h": 35
+        }
+      ],
+      "labels": [
+        {
+          "text": "Yio Chu Kang MRT",
+          "x": 312,
+          "y": 40
+        },
+        {
+          "text": "Bus park",
+          "x": 257,
+          "y": 150
+        },
+        {
+          "text": "Ang Mo Kio Ave 8",
+          "x": 420,
+          "y": 175,
+          "turn": -78
+        },
+        {
+          "text": "Ang Mo Kio Ave 6",
+          "x": 372,
+          "y": 214,
+          "turn": -18
+        }
+      ],
+      "boxes": [
+        {
+          "id": "A",
+          "x": 328,
+          "y": 84,
+          "w": 100,
+          "h": 46,
+          "bus": [
+            {
+              "x": 350,
+              "y": 52,
+              "w": 40,
+              "h": 14,
+              "turn": -30
+            }
+          ]
+        },
+        {
+          "id": "B4",
+          "x": 10,
+          "y": 110,
+          "w": 94,
+          "h": 40,
+          "bus": {
+            "x": 36,
+            "y": 94,
+            "w": 44,
+            "h": 14
+          }
+        },
+        {
+          "id": "B3",
+          "x": 69,
+          "y": 168,
+          "w": 64,
+          "h": 54,
+          "cols": 2,
+          "bus": {
+            "x": 79,
+            "y": 94,
+            "w": 44,
+            "h": 14
+          }
+        },
+        {
+          "id": "B2",
+          "x": 106,
+          "y": 110,
+          "w": 88,
+          "h": 40,
+          "bus": {
+            "x": 123,
+            "y": 94,
+            "w": 44,
+            "h": 14
+          }
+        },
+        {
+          "id": "B1",
+          "x": 164,
+          "y": 168,
+          "w": 70,
+          "h": 54,
+          "cols": 2,
+          "bus": {
+            "x": 177,
+            "y": 88,
+            "w": 44,
+            "h": 14,
+            "turn": -15
+          }
+        }
+      ]
+    }
   }
 }
