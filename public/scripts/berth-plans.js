@@ -5,7 +5,7 @@
 //   berths, one for each way it goes. Only a service named here may be on more than one berth.
 //   atCode: { "46008": { "911": "B12" } }, for an interchange with more than one stop code, where the code of a bus's
 //   card already says which of those berths it leaves from. The plan is kept under the code of the stop's page.
-//   layout: { width, height, zones: [{ kind: road | park | platform, x, y, w, h }], labels: [{ text, x, y, turn? }],
+//   layout (left out when no layout map was found): { width, height, zones: [{ kind: road | park | platform, x, y, w, h }], labels: [{ text, x, y, turn? }],
 //   boxes: [{ id, x, y, w, h, bus: { x, y, w, h, turn? } or a list of them }] }: a sign for each berth id, and one with id "A" for
 //   the berths where buses only let passengers off. The bus is the one parked at the berth.
 // LTA's data does not say which berth a service uses, so the berths are written by hand, from a source that is named in the file.
@@ -69,6 +69,7 @@ function compactSign(b, services, want) {
 // The plan as a drawing: the ground, the platforms, a bus at each berth and a sign with the services of each. `svc` is a
 // service whose berth is picked out.
 function berthPlanSvg(plan, svc = '') {
+  if (!plan.layout) return '';
   const { layout } = plan, picked = berthsOfService(plan, svc), want = String(svc).toLowerCase();
   const zones = (layout.zones || []).map(z => z.points
     ? `<polygon class="bp-${escapeHtml(z.kind)}" points="${escapeHtml(z.points)}"/>`
@@ -112,7 +113,7 @@ function berthPlanHtml(plan, svc = '') {
   return `${picked.length ? `<p class="bp-pick">Service ${escapeHtml(svc)} leaves from ${berthWhere(plan, svc, x => `<b>${x}</b>`)}.</p>` : ''}
     ${berthPlanSvg(plan, svc)}
     <div class="bp-list">${list}</div>
-    <p class="bp-foot">Not to scale.${date ? ` Checked on ${date}.` : ''} Berths do change, so follow the signs at the interchange if they say otherwise. ${escapeHtml(plan.source || '')}</p>`;
+    <p class="bp-foot">${plan.layout ? 'Not to scale.' : 'No layout map of this interchange was found, so only the list is shown.'}${date ? ` Checked on ${date}.` : ''} Berths do change, so follow the signs at the interchange if they say otherwise. ${escapeHtml(plan.source || '')}</p>`;
 }
 
 function openBerthPlan(code, svc = '') {
@@ -128,18 +129,22 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeBerthPl
 
 // The stop page leaves empty slots, which are filled once the plans are here: a button by the stop's name, and a line
 // with the berth under each service that is on the plan.
+// A plan with no drawing is a list of berths only
+const berthLabel = plan => plan?.layout ? 'Berth Map' : 'Berth List';
+
 function fillBerthSlots() {
   if (!BERTH_PLANS) return;
   document.querySelectorAll('[data-berth-btn]').forEach(el => {
     const code = el.dataset.berthBtn;
-    if (BERTH_PLANS[code]) el.innerHTML = `<button class="icon-btn" title="Berth Map" aria-label="Berth Map" onclick="openBerthPlan('${code}')"><i class="fa-solid fa-map-location-dot"></i></button>`;
+    const plan = BERTH_PLANS[code], label = berthLabel(plan);
+    if (plan) el.innerHTML = `<button class="icon-btn" title="${label}" aria-label="${label}" onclick="openBerthPlan('${code}')"><i class="fa-solid fa-${plan.layout ? 'map-location-dot' : 'list'}"></i></button>`;
   });
   document.querySelectorAll('[data-berth-card]').forEach(el => {
     const [code, svc] = el.dataset.berthCard.split('|');
     const plan = berthPlanFor(code), ids = berthIdsAt(plan, code, svc);
     if (!ids.length) return;
     const where = berthWhere(plan, svc, x => x, ids);
-    el.innerHTML = `<button class="berth-tag${ids.length > 1 ? ' two' : ''}" onclick="event.stopPropagation();toggleBerthTip(this)" aria-expanded="false" aria-label="Service ${escapeHtml(svc)} is at ${where}">${ids.map(escapeHtml).join('/')}</button><span class="berth-tip" role="tooltip">Service ${escapeHtml(svc)} is at ${where}<button onclick="event.stopPropagation();closeBerthTips();openBerthPlan('${code}','${svc}')">Berth Map</button></span>`;
+    el.innerHTML = `<button class="berth-tag${ids.length > 1 ? ' two' : ''}" onclick="event.stopPropagation();toggleBerthTip(this)" aria-expanded="false" aria-label="Service ${escapeHtml(svc)} is at ${where}">${ids.map(escapeHtml).join('/')}</button><span class="berth-tip" role="tooltip">Service ${escapeHtml(svc)} is at ${where}<button onclick="event.stopPropagation();closeBerthTips();openBerthPlan('${code}','${svc}')">${berthLabel(plan)}</button></span>`;
   });
 }
 loadBerthPlans();

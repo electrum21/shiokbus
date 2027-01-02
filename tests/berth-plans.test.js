@@ -12,14 +12,14 @@ test('every plan is complete: a box for each berth, and no service on two berths
     assert.match(code, /^\d{5}$/);
     for (const k of ['name', 'checked', 'source', 'alighting']) assert.ok(plan[k], `${code} has ${k}`);
     const ids = Object.keys(plan.berths);
-    assert.deepEqual(plan.layout.boxes.map(b => b.id).filter(id => id !== 'A').sort(), [...ids].sort(), `${code}: boxes and berths agree`);
+    if (plan.layout) assert.deepEqual(plan.layout.boxes.map(b => b.id).filter(id => id !== 'A').sort(), [...ids].sort(), `${code}: boxes and berths agree`);
     const seen = new Set();
     for (const id of ids) for (const s of plan.berths[id].services) {
       const split = Object.keys(plan.split || {}).some(k => k.toLowerCase() === s.toLowerCase());
       assert.ok(split || !seen.has(s.toLowerCase()), `${code}: ${s} is on two berths`);
       seen.add(s.toLowerCase());
     }
-    for (const b of plan.layout.boxes) {
+    for (const b of plan.layout?.boxes || []) {
       assert.ok(b.x >= 0 && b.y >= 0 && b.x + b.w <= plan.layout.width && b.y + b.h <= plan.layout.height, `${code} ${b.id} is inside the drawing`);
       if (b.id === 'A') continue;
       const svcs = plan.berths[b.id].services;
@@ -123,4 +123,20 @@ test('Woodlands: the stop code of a card says which of two berths its loop leave
   assert.match(out[1], /berth-tag"[^>]*>B12</);
   assert.match(out[2], /berth-tag"[^>]*>B14</);
   assert.match(app.run(`berthPlanHtml(BERTH_PLANS['46009'], '911')`), /<b>Berth B6<\/b> \(to Woodlands Ave 2\) or <b>Berth B12<\/b>/);
+});
+
+test('an interchange with no layout map has a berth list, with its badge and no drawing', () => {
+  const app = loadApp();
+  app.run(`BERTH_PLANS = ${JSON.stringify(plans)};
+    window.slots = [{ dataset: { berthBtn: '59009' }, innerHTML: '' }, { dataset: { berthCard: '59009|812' }, innerHTML: '' }];
+    document.querySelectorAll = sel => window.slots.filter(e => sel === '[data-berth-btn]' ? 'berthBtn' in e.dataset : 'berthCard' in e.dataset);
+    fillBerthSlots();`);
+  const out = plain(app.run('window.slots'));
+  assert.match(out[0].innerHTML, /title="Berth List"/);
+  assert.match(out[1].innerHTML, />B1\/B3</);
+  assert.match(out[1].innerHTML, />Berth List</);
+  const html = app.run(`berthPlanHtml(BERTH_PLANS['59009'], '856')`);
+  assert.doesNotMatch(html, /<svg/);
+  assert.match(html, /Berth <b>B4<\/b>|<b>Berth B4<\/b>/);
+  assert.match(html, /No layout map/);
 });

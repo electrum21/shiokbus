@@ -4104,5 +4104,254 @@
         }
       ]
     }
+  },
+  "59009": {
+    "name": "Yishun Interchange",
+    "checked": "2027-01-02",
+    "source": "Berths from Land Transport Guru's Yishun Integrated Transport Hub page, checked against LTA's route data (every service that starts or ends here has a berth).",
+    "alighting": "No boarding here",
+    "split": {
+      "812": {
+        "B1": "East loop, by Yishun Ave 4",
+        "B3": "West loop, by Yishun Ave 3"
+      }
+    },
+    "berths": {
+      "B1": {
+        "services": [
+          "803",
+          "812",
+          "852"
+        ]
+      },
+      "B2": {
+        "services": [
+          "39",
+          "85",
+          "85A",
+          "805"
+        ],
+        "also": "Also the free Khoo Teck Puat Hospital shuttle"
+      },
+      "B3": {
+        "services": [
+          "171",
+          "812",
+          "859"
+        ]
+      },
+      "B4": {
+        "services": [
+          "853",
+          "853M",
+          "855",
+          "856"
+        ]
+      },
+      "B5": {
+        "services": [
+          "851",
+          "851e",
+          "854",
+          "854e",
+          "857",
+          "857A",
+          "857B"
+        ]
+      },
+      "B6": {
+        "services": [
+          "103",
+          "806",
+          "811",
+          "811A"
+        ]
+      },
+      "B7": {
+        "services": [
+          "800",
+          "807",
+          "807A",
+          "807B",
+          "860"
+        ]
+      },
+      "B8": {
+        "services": [
+          "801",
+          "804"
+        ],
+        "also": "Also cross-border service AC7 to JB CIQ"
+      }
+    }
+  },
+  "44009": {
+    "name": "Choa Chu Kang Interchange",
+    "checked": "2027-01-02",
+    "source": "Berths from Land Transport Guru's Choa Chu Kang Bus Interchange page, checked against LTA's route data (every service that starts or ends here has a berth).",
+    "alighting": "No boarding here",
+    "berths": {
+      "B1": {
+        "services": [
+          "190",
+          "190A",
+          "985"
+        ],
+        "also": "Also the North-South Line bridging bus towards Marina South Pier, when it runs"
+      },
+      "B2": {
+        "services": [
+          "67",
+          "300",
+          "925"
+        ]
+      },
+      "B3": {
+        "services": [
+          "302",
+          "927",
+          "991",
+          "991B"
+        ]
+      },
+      "B4": {
+        "services": [
+          "188",
+          "188e",
+          "301",
+          "983",
+          "983A"
+        ]
+      },
+      "B5": {
+        "services": [
+          "172",
+          "307",
+          "307A",
+          "976"
+        ],
+        "also": "Also the North-South Line bridging bus towards Jurong East, when it runs"
+      }
+    }
+  },
+  "45009": {
+    "name": "Bukit Panjang Interchange",
+    "checked": "2027-01-02",
+    "source": "Berths from Land Transport Guru's Bukit Panjang Bus Interchange page, checked against LTA's route data (every service that starts or ends here has a berth).",
+    "alighting": "No boarding here",
+    "berths": {
+      "B1": {
+        "services": [
+          "180",
+          "970",
+          "973",
+          "973A"
+        ],
+        "also": "Also LRT Shuttle A"
+      },
+      "B2": {
+        "services": [
+          "922",
+          "972",
+          "972A",
+          "972M",
+          "975",
+          "975C"
+        ],
+        "also": "Also LRT Shuttle B"
+      },
+      "B3": {
+        "services": [
+          "176",
+          "455",
+          "920",
+          "976",
+          "979"
+        ]
+      }
+    }
+  },
+  "41009": {
+    "name": "Tengah Interchange",
+    "checked": "2027-01-02",
+    "source": "Berths from Land Transport Guru's Tengah Bus Interchange page, checked against LTA's route data (every service that starts or ends here has a berth).",
+    "alighting": "No boarding here",
+    "berths": {
+      "B1": {
+        "services": [
+          "97",
+          "97e",
+          "872",
+          "872A"
+        ]
+      },
+      "B2": {
+        "services": [
+          "453",
+          "992"
+        ]
+      },
+      "B3": {
+        "services": [
+          "452",
+          "871",
+          "871A"
+        ]
+      },
+      "B4": {
+        "services": [
+          "831W",
+          "870"
+        ]
+      },
+      "B5": {
+        "services": [
+          "831G",
+          "873",
+          "873M"
+        ]
+      },
+      "B6": {
+        "services": [
+          "181",
+          "874"
+        ]
+      }
+    }
+  },
+  "29009": {
+    "name": "Jurong Town Hall Interchange",
+    "checked": "2027-01-02",
+    "source": "Berths from Land Transport Guru's Jurong Town Hall Bus Interchange page, checked against LTA's route data (every service that starts or ends here has a berth).",
+    "alighting": "No boarding here",
+    "berths": {
+      "B1": {
+        "services": [
+          "78",
+          "78A"
+        ]
+      },
+      "B2": {
+        "services": [
+          "870",
+          "984"
+        ]
+      },
+      "B3": {
+        "services": [
+          "79",
+          "160",
+          "160A"
+        ]
+      },
+      "B4": {
+        "services": [],
+        "also": "No services listed"
+      },
+      "B5": {
+        "services": [],
+        "also": "Cross-border services CW3, CW4 and CW4S"
+      }
+    }
   }
 }
