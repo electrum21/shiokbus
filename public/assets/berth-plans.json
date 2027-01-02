@@ -1619,5 +1619,137 @@
         }
       ]
     }
+  },
+  "66009": {
+    "name": "Serangoon Interchange",
+    "checked": "2027-01-02",
+    "source": "Berths from SBS Transit's notice for the changes of 25 July 2026 (no later change notice was found), with short trips from Land Transport Guru, checked against the services LTA lists at this stop (all 9 match). The drawing is redrawn from the layout in that notice.",
+    "alighting": "No boarding here",
+    "berths": {
+      "B1": {
+        "services": [],
+        "also": "Closed for upgrading from 25 July 2026"
+      },
+      "B2": {
+        "services": [
+          "103",
+          "101",
+          "315",
+          "100",
+          "100A",
+          "158"
+        ]
+      },
+      "B3": {
+        "services": [
+          "109",
+          "109A",
+          "105",
+          "317",
+          "506"
+        ]
+      }
+    },
+    "layout": {
+      "width": 460,
+      "height": 290,
+      "zones": [
+        {
+          "kind": "road",
+          "x": 12,
+          "y": 30,
+          "w": 16,
+          "h": 196
+        },
+        {
+          "kind": "platform",
+          "points": "47,42 212,42 228,28 237,52 284,86 292,75 342,116 333,127 416,187 404,228 200,81 47,81"
+        }
+      ],
+      "labels": [
+        {
+          "text": "Serangoon Ave 2",
+          "x": 20,
+          "y": 128,
+          "turn": 90
+        },
+        {
+          "text": "To Serangoon MRT",
+          "x": 262,
+          "y": 40,
+          "turn": 40
+        },
+        {
+          "text": "To Serangoon MRT",
+          "x": 440,
+          "y": 200,
+          "turn": -60
+        },
+        {
+          "text": "Passenger service",
+          "x": 318,
+          "y": 112,
+          "turn": 36
+        }
+      ],
+      "boxes": [
+        {
+          "id": "A",
+          "x": 40,
+          "y": 104,
+          "w": 100,
+          "h": 46,
+          "bus": [
+            {
+              "x": 58,
+              "y": 84,
+              "w": 56,
+              "h": 14
+            },
+            {
+              "x": 124,
+              "y": 84,
+              "w": 56,
+              "h": 14
+            }
+          ]
+        },
+        {
+          "id": "B1",
+          "x": 150,
+          "y": 105,
+          "w": 52,
+          "h": 26
+        },
+        {
+          "id": "B2",
+          "x": 165,
+          "y": 168,
+          "w": 110,
+          "h": 54,
+          "bus": {
+            "x": 278,
+            "y": 152,
+            "w": 40,
+            "h": 12,
+            "turn": 29
+          }
+        },
+        {
+          "id": "B3",
+          "x": 232,
+          "y": 228,
+          "w": 110,
+          "h": 54,
+          "bus": {
+            "x": 345,
+            "y": 198,
+            "w": 40,
+            "h": 12,
+            "turn": 29
+          }
+        }
+      ]
+    }
   }
 }
