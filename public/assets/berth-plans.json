@@ -508,7 +508,7 @@
           "y": 217
         },
         {
-          "text": "Passenger service office",
+          "text": "Service office",
           "x": 236,
           "y": 260
         },
@@ -2966,6 +2966,153 @@
             "y": 384,
             "w": 44,
             "h": 18
+          }
+        }
+      ]
+    }
+  },
+  "82009": {
+    "name": "Eunos Interchange",
+    "checked": "2027-01-02",
+    "source": "Berths from SBS Transit's berth notice of February 2022 and Land Transport Guru's current list, which agree, checked against the services LTA lists at this stop (all match). The drawing is redrawn from the layout in that notice.",
+    "alighting": "No boarding here",
+    "berths": {
+      "B3": {
+        "services": [
+          "61",
+          "63",
+          "63M"
+        ]
+      },
+      "B4": {
+        "services": [
+          "22",
+          "60",
+          "60A",
+          "60T",
+          "150"
+        ]
+      },
+      "B5": {
+        "services": [
+          "76",
+          "154"
+        ],
+        "also": "East-West Line bridging buses towards Tuas Link also board here when they run"
+      },
+      "B6": {
+        "services": [
+          "93",
+          "94",
+          "94A"
+        ]
+      }
+    },
+    "layout": {
+      "width": 468,
+      "height": 270,
+      "zones": [
+        {
+          "kind": "platform",
+          "points": "28,20 55,20 55,66 453,66 453,135 69,121 69,222 15,222 15,66 28,66"
+        },
+        {
+          "kind": "platform",
+          "x": 348,
+          "y": 23,
+          "w": 114,
+          "h": 44
+        }
+      ],
+      "labels": [
+        {
+          "text": "To Eunos MRT",
+          "x": 46,
+          "y": 104
+        },
+        {
+          "text": "Service office",
+          "x": 405,
+          "y": 48
+        }
+      ],
+      "boxes": [
+        {
+          "id": "A",
+          "x": 95,
+          "y": 218,
+          "w": 100,
+          "h": 46,
+          "bus": [
+            {
+              "x": 117,
+              "y": 134,
+              "w": 44,
+              "h": 14,
+              "turn": -12
+            },
+            {
+              "x": 86,
+              "y": 170,
+              "w": 14,
+              "h": 40
+            }
+          ]
+        },
+        {
+          "id": "B3",
+          "x": 163,
+          "y": 160,
+          "w": 80,
+          "h": 40,
+          "bus": {
+            "x": 181,
+            "y": 136,
+            "w": 44,
+            "h": 14,
+            "turn": -12
+          }
+        },
+        {
+          "id": "B4",
+          "x": 242,
+          "y": 208,
+          "w": 96,
+          "h": 54,
+          "bus": {
+            "x": 248,
+            "y": 134,
+            "w": 44,
+            "h": 14,
+            "turn": -12
+          }
+        },
+        {
+          "id": "B5",
+          "x": 306,
+          "y": 160,
+          "w": 60,
+          "h": 40,
+          "bus": {
+            "x": 314,
+            "y": 134,
+            "w": 44,
+            "h": 14,
+            "turn": -12
+          }
+        },
+        {
+          "id": "B6",
+          "x": 356,
+          "y": 208,
+          "w": 86,
+          "h": 40,
+          "bus": {
+            "x": 377,
+            "y": 136,
+            "w": 44,
+            "h": 14,
+            "turn": -12
           }
         }
       ]
