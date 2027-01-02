@@ -973,7 +973,7 @@
   "54009": {
     "name": "Ang Mo Kio Interchange",
     "checked": "2027-01-02",
-    "source": "Berths from Land Transport Guru and SBS Transit's May 2025 berth notice, checked against the services LTA lists at this stop. The drawing is redrawn from the layout in that notice. The interchange is being upgraded until 2027, so berths may move.",
+    "source": "Berths from SBS Transit's May 2025 berth notice and Land Transport Guru, checked against LTA's service list (every service here is one LTA runs from this stop). The drawing is redrawn from the layout in that notice. The interchange is still being upgraded, so berths may move.",
     "alighting": "No boarding here",
     "split": {
       "265": {
@@ -994,8 +994,7 @@
           "25",
           "73",
           "73T",
-          "265",
-          "265A"
+          "265"
         ]
       },
       "B3": {
@@ -1025,7 +1024,7 @@
       },
       "B6": {
         "services": [],
-        "also": "Closed for upgrading from 5 May 2025 when last listed"
+        "also": "Closed for upgrading since 5 May 2025. LTA said in August 2026 that the upgrading is still going on, and no notice of it reopening was found"
       }
     },
     "layout": {
