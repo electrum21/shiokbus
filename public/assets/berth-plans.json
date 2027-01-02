@@ -1167,5 +1167,182 @@
         }
       ]
     }
+  },
+  "17009": {
+    "name": "Clementi Interchange",
+    "checked": "2027-01-02",
+    "source": "Berths from SBS Transit's notice for the changes of 19 December 2026 and Land Transport Guru, checked against the services LTA lists at this stop (all 15 match). The drawing is redrawn from the layout in that notice.",
+    "alighting": "No boarding here",
+    "berths": {
+      "B1": {
+        "services": [
+          "96",
+          "96A",
+          "156",
+          "173"
+        ]
+      },
+      "B2": {
+        "services": [
+          "166",
+          "175",
+          "285",
+          "147"
+        ]
+      },
+      "B3": {
+        "services": [
+          "7",
+          "7B",
+          "196",
+          "165",
+          "282"
+        ]
+      },
+      "B4": {
+        "services": [],
+        "also": "Closed for works from 19 December 2026"
+      },
+      "B5": {
+        "services": [
+          "14",
+          "99",
+          "284"
+        ]
+      }
+    },
+    "layout": {
+      "width": 641,
+      "height": 310,
+      "zones": [
+        {
+          "kind": "platform",
+          "points": "99,288 112,200 138,152 175,141 175,102 381,102 381,110 565,21 624,20 624,34 580,36 550,85 390,170 305,178 225,175 190,174 160,190 152,220 152,288"
+        }
+      ],
+      "labels": [
+        {
+          "text": "To Clementi MRT and mall",
+          "x": 112,
+          "y": 128,
+          "turn": -30
+        },
+        {
+          "text": "To Clementi MRT",
+          "x": 60,
+          "y": 218
+        },
+        {
+          "text": "To food centre",
+          "x": 360,
+          "y": 82
+        },
+        {
+          "text": "To town centre",
+          "x": 520,
+          "y": 30,
+          "turn": -15
+        },
+        {
+          "text": "Passenger service",
+          "x": 240,
+          "y": 132
+        },
+        {
+          "text": "Clementi Ave 3",
+          "x": 560,
+          "y": 250,
+          "turn": -36
+        }
+      ],
+      "boxes": [
+        {
+          "id": "A",
+          "x": 178,
+          "y": 256,
+          "w": 100,
+          "h": 46,
+          "bus": [
+            {
+              "x": 156,
+              "y": 214,
+              "w": 16,
+              "h": 36
+            },
+            {
+              "x": 156,
+              "y": 254,
+              "w": 16,
+              "h": 36
+            }
+          ]
+        },
+        {
+          "id": "B1",
+          "x": 218,
+          "y": 195,
+          "w": 80,
+          "h": 54,
+          "cols": 2,
+          "bus": {
+            "x": 227,
+            "y": 172,
+            "w": 56,
+            "h": 16,
+            "turn": -9
+          }
+        },
+        {
+          "id": "B2",
+          "x": 302,
+          "y": 195,
+          "w": 80,
+          "h": 54,
+          "cols": 2,
+          "bus": {
+            "x": 304,
+            "y": 172,
+            "w": 56,
+            "h": 16,
+            "turn": -9
+          }
+        },
+        {
+          "id": "B3",
+          "x": 386,
+          "y": 180,
+          "w": 100,
+          "h": 54,
+          "bus": {
+            "x": 397,
+            "y": 155,
+            "w": 56,
+            "h": 16,
+            "turn": -27
+          }
+        },
+        {
+          "id": "B4",
+          "x": 490,
+          "y": 136,
+          "w": 52,
+          "h": 26
+        },
+        {
+          "id": "B5",
+          "x": 548,
+          "y": 92,
+          "w": 90,
+          "h": 40,
+          "bus": {
+            "x": 538,
+            "y": 61,
+            "w": 56,
+            "h": 16,
+            "turn": -54
+          }
+        }
+      ]
+    }
   }
 }
